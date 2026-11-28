@@ -84,6 +84,35 @@ const Set<String> kValueMethods = <String>{
   'capitalAccount',
 };
 
+/// SPEC 9.2, schema version 10: card metadata on one account.
+final class CardDetailsRow {
+  const CardDetailsRow({
+    required this.id,
+    required this.accountId,
+    required this.creditLimitMinor,
+    required this.statementDay,
+    required this.dueDay,
+    required this.minimumRuleJson,
+    required this.revision,
+    this.payingAccountId,
+    this.annualFeeMinor,
+    this.annualFeeDate,
+  });
+
+  final String id;
+  final String accountId;
+  final int creditLimitMinor;
+  final int statementDay;
+  final int dueDay;
+
+  /// DECISIONS `P4-CARD-MINIMUM-RULE`: the minimum comes from each statement.
+  final String minimumRuleJson;
+  final String? payingAccountId;
+  final int? annualFeeMinor;
+  final String? annualFeeDate;
+  final int revision;
+}
+
 /// G01-E: a balance is known from a selected anchor, or Missing.
 sealed class AccountBalance {
   const AccountBalance();
@@ -312,6 +341,157 @@ final class AccountRepository {
           'UPDATE valuation_rules SET method = ?, parameters_json = ?, '
           'updated_at = ?, revision = revision + 1 WHERE id = ?',
           [method, parametersJson, now, current.id],
+        );
+      },
+    );
+  }
+
+  /// The live card metadata of [accountId], or null when none is stored.
+  Future<CardDetailsRow?> cardDetailsFor(String accountId) async {
+    final row = await _db.customSelect(
+      'SELECT id, account_id, credit_limit_minor, statement_day, due_day, '
+      'minimum_rule_json, paying_account_id, annual_fee_minor, '
+      'annual_fee_date, revision FROM card_details '
+      'WHERE account_id = ? AND deleted_at IS NULL',
+      variables: [Variable(accountId)],
+    ).getSingleOrNull();
+    if (row == null) {
+      return null;
+    }
+    return CardDetailsRow(
+      id: row.data['id'] as String,
+      accountId: row.data['account_id'] as String,
+      creditLimitMinor: row.data['credit_limit_minor'] as int,
+      statementDay: row.data['statement_day'] as int,
+      dueDay: row.data['due_day'] as int,
+      minimumRuleJson: row.data['minimum_rule_json'] as String,
+      payingAccountId: row.data['paying_account_id'] as String?,
+      annualFeeMinor: row.data['annual_fee_minor'] as int?,
+      annualFeeDate: row.data['annual_fee_date'] as String?,
+      revision: row.data['revision'] as int,
+    );
+  }
+
+  /// Saves one card metadata row. Pass [current] to edit; null inserts.
+  ///
+  /// The statement and due days are 1 to 31, as the table requires. A paying
+  /// account cannot be the card itself.
+  WritePlan planSaveCardDetails({
+    required String id,
+    required String accountId,
+    required int creditLimitMinor,
+    required int statementDay,
+    required int dueDay,
+    required String minimumRuleJson,
+    String? payingAccountId,
+    int? annualFeeMinor,
+    String? annualFeeDate,
+    CardDetailsRow? current,
+  }) {
+    if (creditLimitMinor < 0) {
+      throw ArgumentError.value(
+        creditLimitMinor,
+        'creditLimitMinor',
+        'Not negative',
+      );
+    }
+    for (final day in <int>[statementDay, dueDay]) {
+      if (day < 1 || day > 31) {
+        throw ArgumentError.value(day, 'day', '1 to 31');
+      }
+    }
+    final decoded = jsonDecode(minimumRuleJson);
+    if (decoded is! Map<String, Object?>) {
+      throw ArgumentError.value(
+        minimumRuleJson,
+        'minimumRuleJson',
+        'Must be a JSON object',
+      );
+    }
+    if ((annualFeeMinor == null) != (annualFeeDate == null)) {
+      throw ArgumentError('The annual fee and its date go together');
+    }
+    if (payingAccountId != null && payingAccountId == accountId) {
+      throw ArgumentError.value(
+        payingAccountId,
+        'payingAccountId',
+        'Cannot be the card itself',
+      );
+    }
+    final now = _nowMs();
+    if (current == null) {
+      return WritePlan(
+        changes: <ChangeLogEntry>[
+          ChangeLogEntry(
+            entityId: id,
+            toRevision: 1,
+            changeKind: 'create',
+            afterJson: jsonEncode(<String, Object?>{
+              'accountId': accountId,
+              'creditLimitMinor': creditLimitMinor,
+              'statementDay': statementDay,
+              'dueDay': dueDay,
+            }),
+            schemaVersion: 1,
+          ),
+        ],
+        apply: () async {
+          await _db.customStatement(
+            'INSERT INTO card_details (id, created_at, updated_at, '
+            'deleted_at, revision, account_id, credit_limit_minor, '
+            'statement_day, due_day, minimum_rule_json, paying_account_id, '
+            'annual_fee_minor, annual_fee_date) '
+            'VALUES (?, ?, ?, NULL, 1, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [
+              id,
+              now,
+              now,
+              accountId,
+              creditLimitMinor,
+              statementDay,
+              dueDay,
+              minimumRuleJson,
+              payingAccountId,
+              annualFeeMinor,
+              annualFeeDate,
+            ],
+          );
+        },
+      );
+    }
+    return WritePlan(
+      changes: <ChangeLogEntry>[
+        ChangeLogEntry(
+          entityId: current.id,
+          fromRevision: current.revision,
+          toRevision: current.revision + 1,
+          changeKind: 'edit',
+          beforeJson: jsonEncode(<String, Object?>{
+            'creditLimitMinor': current.creditLimitMinor,
+          }),
+          afterJson: jsonEncode(<String, Object?>{
+            'creditLimitMinor': creditLimitMinor,
+          }),
+          schemaVersion: 1,
+        ),
+      ],
+      apply: () async {
+        await _db.customStatement(
+          'UPDATE card_details SET credit_limit_minor = ?, statement_day = ?, '
+          'due_day = ?, minimum_rule_json = ?, paying_account_id = ?, '
+          'annual_fee_minor = ?, annual_fee_date = ?, updated_at = ?, '
+          'revision = revision + 1 WHERE id = ?',
+          [
+            creditLimitMinor,
+            statementDay,
+            dueDay,
+            minimumRuleJson,
+            payingAccountId,
+            annualFeeMinor,
+            annualFeeDate,
+            now,
+            current.id,
+          ],
         );
       },
     );

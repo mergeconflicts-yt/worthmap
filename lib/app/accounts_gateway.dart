@@ -26,7 +26,7 @@ import '../features/accounts/account_models.dart';
 /// One [createAccount] call writes the account, the inclusive anchor, the
 /// selected pointer and the ChangeLog entries in one command.
 final class SqlAccountsGateway
-    implements AccountsGateway, DepositGateway, PensionGateway {
+    implements AccountsGateway, DepositGateway, PensionGateway, CardGateway {
   SqlAccountsGateway({
     required this.accounts,
     required this.commands,
@@ -280,6 +280,81 @@ final class SqlAccountsGateway
       kind: AccountKind.pension,
       currencyCode: setup.currencyCode,
       balanceMinor: setup.valueMinor,
+    );
+  }
+
+  /// SPEC 6.6: one credit card with its limit and statement days.
+  ///
+  /// The balance is stored signed (a liability is negative). The minimum rule
+  /// names the statement as its source (DECISIONS `P4-CARD-MINIMUM-RULE`).
+  @override
+  Future<AccountSummary> createCard(CardSetup setup) async {
+    if (setup.balanceMinor < 0 || setup.creditLimitMinor < 0) {
+      throw ArgumentError('A card amount is not negative');
+    }
+    final accountId = newId();
+    final anchorId = newId();
+    final operationId = newId();
+    final create = accounts.planCreateAccount(
+      id: accountId,
+      name: setup.name,
+      type: AccountKind.card.databaseType,
+      currency: setup.currencyCode,
+      isLiability: true,
+      includeInNetWorth: setup.includeInNetWorth,
+    );
+    final opening = accounts.planSetOpeningBalance(
+      accountId: accountId,
+      anchorId: anchorId,
+      date: today().toString(),
+      balanceMinor: -setup.balanceMinor,
+      currency: setup.currencyCode,
+    );
+    final details = accounts.planSaveCardDetails(
+      id: newId(),
+      accountId: accountId,
+      creditLimitMinor: setup.creditLimitMinor,
+      statementDay: setup.statementDay,
+      dueDay: setup.dueDay,
+      minimumRuleJson: '{"v":1,"source":"statement"}',
+      payingAccountId: setup.payingAccountId,
+      annualFeeMinor: setup.annualFeeMinor,
+      annualFeeDate: setup.annualFeeDate?.toString(),
+    );
+    final combined = WritePlan(
+      changes: <ChangeLogEntry>[
+        ...create.changes,
+        ...opening.changes,
+        ...details.changes,
+      ],
+      apply: () async {
+        await create.apply();
+        await opening.apply();
+        await details.apply();
+      },
+    );
+    await commands.prepare(
+      operationId: operationId,
+      commandType: 'account.createCard',
+      draftId: newId(),
+      formType: 'card',
+      payloadJson: '{"v":1}',
+      payloadVersion: 1,
+      codecVersion: 1,
+      schemaVersion: 1,
+    );
+    await commands.execute(
+      operationId: operationId,
+      changes: combined.changes,
+      effects: combined.apply,
+      resultJson: '{}',
+    );
+    return AccountSummary(
+      id: accountId,
+      name: setup.name,
+      kind: AccountKind.card,
+      currencyCode: setup.currencyCode,
+      balanceMinor: -setup.balanceMinor,
     );
   }
 

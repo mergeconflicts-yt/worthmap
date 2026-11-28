@@ -235,6 +235,41 @@ abstract interface class PensionGateway {
   Future<AccountSummary> createPension(PensionSetup setup);
 }
 
+/// SPEC 6.6, X42b: one credit card and its statement facts.
+///
+/// The statement and due days are 1 to 31; the stored row requires both. The
+/// balance is the owed amount, always zero or more.
+final class CardSetup {
+  const CardSetup({
+    required this.name,
+    required this.currencyCode,
+    required this.balanceMinor,
+    required this.creditLimitMinor,
+    required this.statementDay,
+    required this.dueDay,
+    this.payingAccountId,
+    this.annualFeeMinor,
+    this.annualFeeDate,
+    this.includeInNetWorth = true,
+  });
+
+  final String name;
+  final String currencyCode;
+  final int balanceMinor;
+  final int creditLimitMinor;
+  final int statementDay;
+  final int dueDay;
+  final String? payingAccountId;
+  final int? annualFeeMinor;
+  final LocalDate? annualFeeDate;
+  final bool includeInNetWorth;
+}
+
+/// SPEC 6.6: the card save port.
+abstract interface class CardGateway {
+  Future<AccountSummary> createCard(CardSetup setup);
+}
+
 /// The account data port. One call is one commit boundary group.
 abstract interface class AccountsGateway {
   /// Accounts by name. A closed or unreadable store returns an
@@ -262,6 +297,15 @@ class AccountsError implements Exception {
 
   @override
   String toString() => 'AccountsError(${code.name})';
+}
+
+/// The placeholder card gateway before the app composition mounts the vault.
+final class UnavailableCardGateway implements CardGateway {
+  const UnavailableCardGateway();
+
+  @override
+  Future<AccountSummary> createCard(CardSetup setup) async =>
+      throw const AccountsError(AccountsErrorCode.notWired);
 }
 
 /// The placeholder pension gateway before the app composition mounts the

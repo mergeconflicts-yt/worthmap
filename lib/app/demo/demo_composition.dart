@@ -660,6 +660,7 @@ final class DemoComposition {
       accounts: accountsGateway,
       deposits: accountsGateway,
       pensions: accountsGateway,
+      cards: accountsGateway,
       accountDrafts: SqlAccountDraftStore(drafts: drafts, newId: nextId),
       payments: paymentsGateway,
       paymentDrafts: SqlPaymentDraftStore(drafts: drafts, newId: nextId),

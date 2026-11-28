@@ -290,9 +290,16 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
     and the `contribution` rule, with the statement day as the contribution
     day (Appendix A). A contribution without a rate blocks Save. Tests: the
     form (7), two vault cases, and four goldens.
-  - Remaining: the card and loan detail fields, the gold and silver form (it
-    needs the projection read), the broker form (it needs `G03`), shares from
-    work (P4-09), and the Investments group.
+  - The X42b card form is built (`x42b_card_editor.dart`,
+    `card_setup_controller.dart`): owed balance, name, limit, statement day,
+    due day, paying account, annual fee and date. `CardGateway.createCard`
+    writes the account, the owed anchor and the `card_details` row. The
+    minimum comes from each statement (DECISIONS `P4-CARD-MINIMUM-RULE`).
+    Tests: the form (6), one vault case, and four goldens.
+  - Remaining: the loan form (blocked by `SCHEMA-LOAN-RATE`: the
+    `loan_details.rate_decimal` CHECK rejects every decimal rate), the gold
+    and silver form (it needs the projection read), the broker form (it needs
+    `G03`), shares from work (P4-09), and the Investments group.
 
 ### P4-04 — Account detail family (X41, X41c–X41f, X41b)
 

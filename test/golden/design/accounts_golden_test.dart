@@ -7,10 +7,12 @@ import 'package:contour/features/accounts/account_date_sheet.dart';
 import 'package:contour/features/accounts/account_models.dart';
 import 'package:contour/features/accounts/account_picker_sheet.dart';
 import 'package:contour/features/accounts/account_setup_controller.dart';
+import 'package:contour/features/accounts/card_setup_controller.dart';
 import 'package:contour/features/accounts/deposit_setup_controller.dart';
 import 'package:contour/features/accounts/pension_setup_controller.dart';
 import 'package:contour/features/accounts/x42_add_chooser.dart';
 import 'package:contour/features/accounts/x42b_account_editor.dart';
+import 'package:contour/features/accounts/x42b_card_editor.dart';
 import 'package:contour/features/accounts/x42b_deposit_editor.dart';
 import 'package:contour/features/accounts/x42b_pension_editor.dart';
 import 'package:flutter/material.dart';
@@ -100,6 +102,24 @@ DepositSetupController _depositDraft() {
     ..setStart(LocalDate(2026, 2, 12))
     ..setMaturity(LocalDate(2026, 11, 12));
   for (final key in '10000'.split('')) {
+    controller.pressKey(key);
+  }
+  return controller;
+}
+
+final class _CardGateway implements CardGateway {
+  @override
+  Future<AccountSummary> createCard(CardSetup setup) async =>
+      throw UnimplementedError();
+}
+
+CardSetupController _cardDraft() {
+  final controller = CardSetupController(gateway: _CardGateway())
+    ..setName('Visa')
+    ..setLimit('6000')
+    ..setStatementDay('12')
+    ..setDueDay('22');
+  for (final key in '1240'.split('')) {
     controller.pressKey(key);
   }
   return controller;
@@ -264,6 +284,40 @@ void main() {
           find.byType(MaterialApp),
           matchesGoldenFile(
             'screens_x42b_deposit_${theme.$1}_${scale}x.png',
+          ),
+        );
+      });
+
+      testWidgets('card editor ${theme.$1} ${scale}x', (tester) async {
+        await loadContourFonts();
+        await tester.binding.setSurfaceSize(
+          Size(420, scale == 1.0 ? 2400 : 3200),
+        );
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        final controller = _cardDraft();
+        addTearDown(controller.dispose);
+
+        await tester.pumpWidget(
+          goldenApp(
+            theme: theme.$2,
+            section: Section.wealth,
+            textScale: scale,
+            child: X42bCardEditor(
+              gateway: _CardGateway(),
+              accounts: _ChooserGateway(),
+              today: LocalDate(2026, 10, 13),
+              controller: controller,
+              onClose: () {},
+              onSaved: (_) {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile(
+            'screens_x42b_card_${theme.$1}_${scale}x.png',
           ),
         );
       });

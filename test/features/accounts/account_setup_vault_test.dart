@@ -280,4 +280,33 @@ void main() {
     expect(await repository.ruleFor(saved.id), isNull);
     expect((await gateway.listAccounts()).single.balanceMinor, 100000);
   });
+
+  test('a card save writes the account, the owed anchor and the details',
+      () async {
+    final saved = await gateway.createCard(
+      const CardSetup(
+        name: 'Visa',
+        currencyCode: 'USD',
+        balanceMinor: 124000,
+        creditLimitMinor: 600000,
+        statementDay: 12,
+        dueDay: 22,
+      ),
+    );
+    expect(saved.kind, AccountKind.card);
+    expect(saved.balanceMinor, -124000);
+    expect(saved.owes, isTrue);
+
+    final listed = (await gateway.listAccounts()).single;
+    expect(listed.balanceMinor, -124000);
+    expect(listed.owes, isTrue);
+
+    final details = await repository.cardDetailsFor(saved.id);
+    expect(details, isNotNull);
+    expect(details!.creditLimitMinor, 600000);
+    expect(details.statementDay, 12);
+    expect(details.dueDay, 22);
+    expect(details.minimumRuleJson, contains('statement'));
+    expect(details.annualFeeMinor, isNull);
+  });
 }

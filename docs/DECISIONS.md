@@ -186,7 +186,44 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 - Evidence: `test/data/migration_010_test.dart` (3), the rule round-trip in
   `test/data/account_detail_test.dart`, and 197 data tests.
 
+### SCHEMA-LOAN-RATE (open, blocks the loan form)
+
+- Conflict. `loan_details.rate_decimal` has a CHECK that cannot pass for any
+  decimal text. The clause `(instr(rate_decimal,'.') = 0 OR
+  (substr(rate_decimal,-1) < '0' AND ...))` requires the last character to be
+  below `'0'` whenever the text holds a dot, while the same CHECK also
+  requires it to be between `'0'` and `'9'`. `'0.07'` fails; only integer text
+  passes. The same clause appears in `fx_observations`, `transfer_fx`
+  (`executed_rate_decimal`, `comparison_rate_decimal`) and the reference
+  schema.
+- Effect. A loan cannot be saved with a decimal rate: `createLoan` fails on
+  the `loan_details` insert. The card form is unaffected. The loan form and
+  its writer are held out of P4-03 until this closes.
+- Options. (a) Correct the CHECK to reject only a trailing dot, for example
+  `substr(rate_decimal,-1) <> '.'`, in `v010_valuation_rules.dart` and
+  `reference_schema.dart`, with a migration test on a decimal rate. (b) Store
+  percent points as text ("7" for 7%), which passes today but changes the
+  column meaning and still fails for "7.5". (c) Defer loan details to a later
+  phase.
+- Preferred. (a). It keeps one decimal meaning, matches the column name and
+  the `Decimal` rule (AGENTS 2.3), and the fix is a small, testable schema
+  change in its own approved-architecture pull request.
+- DECISION-PENDING: SCHEMA-LOAN-RATE.
+
 ## Decided
+
+### P4-CARD-MINIMUM-RULE
+
+- Decision (2026-11-28, owner). The card minimum is read from each
+  `CardStatement.minimumMinor`; the `card_details.minimum_rule_json` row holds
+  `{"v":1,"source":"statement"}`. The sources define no percent or fixed
+  arithmetic for a card minimum, and X48 shows the statement value ("Minimum
+  $40"). A later rule kind is a new decision.
+- Consequence. The card form states "The minimum comes from each statement."
+  A card without a statement shows Missing, never zero.
+- The form also asks for the statement day and the due day, which SPEC 6.6
+  lists as optional. The stored row requires both (`NOT NULL`, 1 to 31), so a
+  card cannot be saved without them.
 
 ### P4-VALUE-METHOD-BASIS
 
