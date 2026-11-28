@@ -18,6 +18,7 @@ import 'package:sqlite3/sqlite3.dart';
 const String _epoch = '00000000-0000-7000-8000-000000000001';
 const String _account = '00000000-0000-7000-8000-0000000000a1';
 const String _rule = '00000000-0000-7000-8000-0000000000b1';
+const String _loan = '00000000-0000-7000-8000-0000000000c1';
 
 Database _versionNineDatabase() {
   final raw = sqlite3.openInMemory();
@@ -151,6 +152,62 @@ void main() {
       );
       expect(
         () => raw.execute('DELETE FROM valuation_rules WHERE id = ?', [_rule]),
+        throwsA(isA<SqliteException>()),
+      );
+    } finally {
+      raw.close();
+    }
+  });
+
+  test('a decimal loan rate is stored and a trailing dot is refused', () {
+    final raw = sqlite3.openInMemory();
+    try {
+      createFreshVault(raw, dbEpoch: _epoch);
+      raw.execute(
+        'INSERT INTO currencies (code, minor_digits) VALUES (?, 2)',
+        ['USD'],
+      );
+      raw.execute(
+        'INSERT INTO accounts (id, created_at, updated_at, deleted_at, '
+        'revision, name, type, currency, institution, is_liability, '
+        'is_liquid, include_in_net_worth, archived) '
+        "VALUES (?, 1, 1, NULL, 1, 'Car loan', 'loan', 'USD', NULL, "
+        '1, 0, 1, 0)',
+        [_account],
+      );
+
+      // SCHEMA-LOAN-RATE: a decimal rate is the expected value (0.07 is 7%).
+      raw.execute(
+        'INSERT INTO loan_details (id, created_at, updated_at, deleted_at, '
+        'revision, account_id, original_minor, rate_decimal, rate_type, '
+        'next_reset_date, emi_minor, emi_day, end_date, prepayment_rule, '
+        'paying_account_id, linked_asset_id) '
+        "VALUES (?, 1, 1, NULL, 1, ?, 2000000, '0.07', 'fixed', NULL, "
+        '42000, 30, NULL, NULL, NULL, NULL)',
+        [_loan, _account],
+      );
+      final stored = raw.select(
+        'SELECT rate_decimal FROM loan_details WHERE id = ?',
+        [_loan],
+      ).first;
+      expect(stored['rate_decimal'], '0.07');
+
+      // A trailing dot is not a decimal.
+      expect(
+        () => raw.execute(
+          'UPDATE loan_details SET rate_decimal = ?, revision = revision + 1 '
+          'WHERE id = ?',
+          ['0.07.', _loan],
+        ),
+        throwsA(isA<SqliteException>()),
+      );
+      // Two dots are refused too.
+      expect(
+        () => raw.execute(
+          'UPDATE loan_details SET rate_decimal = ?, revision = revision + 1 '
+          'WHERE id = ?',
+          ['0.0.7', _loan],
+        ),
         throwsA(isA<SqliteException>()),
       );
     } finally {

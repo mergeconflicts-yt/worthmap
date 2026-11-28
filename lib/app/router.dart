@@ -354,7 +354,7 @@ final class ContourRouter {
             AppRoute.addAsset,
             X42AddChooser(
               gateway: _accounts,
-              onClose: () => context.pop(),
+              onClose: () => _closeOrHome(context),
               onPick: (AccountKind kind) => context.push(
                 '${AppRoute.accountEditor.path}?kind=${kind.name}',
               ),
@@ -371,7 +371,7 @@ final class ContourRouter {
                 AppRoute.accountEditor,
                 X42bDepositEditor(
                   gateway: _deposits,
-                  onClose: () => context.pop(),
+                  onClose: () => _closeOrHome(context),
                   onSaved: (AccountSummary account) => context.pop(account),
                 ),
               );
@@ -381,7 +381,7 @@ final class ContourRouter {
                 AppRoute.accountEditor,
                 X42bPensionEditor(
                   gateway: _pensions,
-                  onClose: () => context.pop(),
+                  onClose: () => _closeOrHome(context),
                   onSaved: (AccountSummary account) => context.pop(account),
                 ),
               );
@@ -392,7 +392,7 @@ final class ContourRouter {
                 X42bCardEditor(
                   gateway: _cards,
                   accounts: _accounts,
-                  onClose: () => context.pop(),
+                  onClose: () => _closeOrHome(context),
                   onSaved: (AccountSummary account) => context.pop(account),
                 ),
               );
@@ -403,7 +403,7 @@ final class ContourRouter {
                 gateway: _accounts,
                 drafts: _accountDrafts,
                 kind: kind,
-                onClose: () => context.pop(),
+                onClose: () => _closeOrHome(context),
                 onSaved: (AccountSummary account) => context.pop(account),
               ),
             );
@@ -421,7 +421,7 @@ final class ContourRouter {
               initialKind: state.extra is PaymentKind
                   ? state.extra! as PaymentKind
                   : PaymentKind.expense,
-              onClose: () => context.pop(),
+              onClose: () => _closeOrHome(context),
               onSaved: (SavedPayment saved) => context.pop(saved),
               onAddAccount: () => context.push<AccountSummary>(
                 AppRoute.accountEditor.path,
@@ -431,7 +431,7 @@ final class ContourRouter {
                   AppRoute.transferAdd.path,
                 );
                 if (saved != null && context.mounted) {
-                  context.pop();
+                  _closeOrHome(context);
                 }
               },
               onSpeak: () async {
@@ -440,7 +440,7 @@ final class ContourRouter {
                 );
                 if (result is SavedPayment) {
                   if (context.mounted) {
-                    context.pop();
+                    _closeOrHome(context);
                   }
                   return null;
                 }
@@ -458,7 +458,7 @@ final class ContourRouter {
               gateway: _transfers,
               drafts: _transferDrafts,
               today: paymentToday(),
-              onClose: () => context.pop(),
+              onClose: () => _closeOrHome(context),
               onSaved: (SavedTransfer saved) => context.pop(saved),
               onSwitchType: (PaymentKind kind) => context.go(
                 AppRoute.paymentAdd.path,
@@ -510,7 +510,7 @@ final class ContourRouter {
             AppRoute.whereItGoes,
             X30cWhereItGoes(
               gateway: _spending,
-              onClose: () => context.pop(),
+              onClose: () => _closeOrHome(context),
               onCategory: (String id) => context.push(
                 AppRoute.category.path,
                 extra: id,
@@ -525,7 +525,7 @@ final class ContourRouter {
             AppRoute.moneyIn,
             X31MoneyIn(
               gateway: _spending,
-              onClose: () => context.pop(),
+              onClose: () => _closeOrHome(context),
             ),
           ),
         ),
@@ -536,7 +536,7 @@ final class ContourRouter {
             AppRoute.budget,
             X32Budget(
               gateway: _spending,
-              onClose: () => context.pop(),
+              onClose: () => _closeOrHome(context),
               onEditLimits: () => context.push(AppRoute.editLimits.path),
             ),
           ),
@@ -548,8 +548,8 @@ final class ContourRouter {
             AppRoute.editLimits,
             X33EditLimits(
               gateway: _spending,
-              onClose: () => context.pop(),
-              onSaved: () => context.pop(),
+              onClose: () => _closeOrHome(context),
+              onSaved: () => _closeOrHome(context),
             ),
           ),
         ),
@@ -561,7 +561,7 @@ final class ContourRouter {
             X36CategoryDetail(
               gateway: _paymentsRead,
               categoryId: state.extra is String ? state.extra! as String : '',
-              onClose: () => context.pop(),
+              onClose: () => _closeOrHome(context),
               onOpenPayment: (String id) => context.push<DeletedPayment>(
                 AppRoute.paymentDetail.path,
                 extra: id,
@@ -587,7 +587,7 @@ final class ContourRouter {
               initialFilter: state.extra is PaymentFilter
                   ? state.extra! as PaymentFilter
                   : null,
-              onClose: () => context.pop(),
+              onClose: () => _closeOrHome(context),
               onOpenPayment: (String id) => context.push<DeletedPayment>(
                 AppRoute.paymentDetail.path,
                 extra: id,
@@ -603,7 +603,7 @@ final class ContourRouter {
             X39PaymentDetail(
               gateway: _paymentsRead,
               paymentId: state.extra is String ? state.extra! as String : '',
-              onClose: () => context.pop(),
+              onClose: () => _closeOrHome(context),
               onDeleted: (DeletedPayment deleted) => context.pop(deleted),
             ),
           ),
@@ -615,7 +615,7 @@ final class ContourRouter {
             AppRoute.repeating,
             X34Repeating(
               gateway: _repeating,
-              onClose: () => context.pop(),
+              onClose: () => _closeOrHome(context),
               onOpenSchedule: (String id) => context.push(
                 AppRoute.repeatingDetail.path,
                 extra: id,
@@ -631,7 +631,7 @@ final class ContourRouter {
             X35RepeatingDetail(
               gateway: _repeating,
               scheduleId: state.extra is String ? state.extra! as String : '',
-              onClose: () => context.pop(),
+              onClose: () => _closeOrHome(context),
             ),
           ),
         ),
@@ -642,7 +642,7 @@ final class ContourRouter {
             AppRoute.rules,
             X84Rules(
               gateway: _repeating,
-              onClose: () => context.pop(),
+              onClose: () => _closeOrHome(context),
               onAddRule: () => context.push(AppRoute.ruleEditor.path),
             ),
           ),
@@ -654,8 +654,8 @@ final class ContourRouter {
             AppRoute.scheduleEditor,
             C02ScheduleEditor(
               gateway: _repeating,
-              onClose: () => context.pop(),
-              onSaved: () => context.pop(),
+              onClose: () => _closeOrHome(context),
+              onSaved: () => _closeOrHome(context),
             ),
           ),
         ),
@@ -666,8 +666,8 @@ final class ContourRouter {
             AppRoute.ruleEditor,
             C03RuleEditor(
               gateway: _repeating,
-              onClose: () => context.pop(),
-              onSaved: () => context.pop(),
+              onClose: () => _closeOrHome(context),
+              onSaved: () => _closeOrHome(context),
             ),
           ),
         ),
@@ -678,7 +678,7 @@ final class ContourRouter {
             AppRoute.history,
             C06History(
               gateway: _history,
-              onClose: () => context.pop(),
+              onClose: () => _closeOrHome(context),
             ),
           ),
         ),
@@ -689,7 +689,7 @@ final class ContourRouter {
             AppRoute.inbox,
             X60Inbox(
               gateway: _inbox,
-              onClose: () => context.pop(),
+              onClose: () => _closeOrHome(context),
             ),
           ),
         ),
@@ -702,7 +702,7 @@ final class ContourRouter {
               gateway: _imports,
               intake: _importFiles,
               accounts: _accounts,
-              onClose: () => context.pop(),
+              onClose: () => _closeOrHome(context),
               onOpenInbox: () => context.push(AppRoute.inbox.path),
               passwords: _importPasswords,
             ),
@@ -718,7 +718,7 @@ final class ContourRouter {
               speech: _speech,
               drafts: _paymentDrafts,
               today: paymentToday(),
-              onClose: () => context.pop(),
+              onClose: () => _closeOrHome(context),
               onSaved: (SavedPayment saved) => context.pop(saved),
               onContinueWithForm: (String transcript) =>
                   context.pop(transcript),

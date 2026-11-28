@@ -296,10 +296,10 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
     writes the account, the owed anchor and the `card_details` row. The
     minimum comes from each statement (DECISIONS `P4-CARD-MINIMUM-RULE`).
     Tests: the form (6), one vault case, and four goldens.
-  - Remaining: the loan form (blocked by `SCHEMA-LOAN-RATE`: the
-    `loan_details.rate_decimal` CHECK rejects every decimal rate), the gold
-    and silver form (it needs the projection read), the broker form (it needs
-    `G03`), shares from work (P4-09), and the Investments group.
+  - Remaining: the loan form (`SCHEMA-LOAN-RATE` is fixed, so the writer and
+    form can land), the gold and silver form (it needs the projection read),
+    the broker form (it needs `G03`), shares from work (P4-09), and the
+    Investments group.
 
 ### P4-04 — Account detail family (X41, X41c–X41f, X41b)
 
