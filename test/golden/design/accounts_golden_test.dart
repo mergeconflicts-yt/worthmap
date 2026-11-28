@@ -4,6 +4,7 @@ library;
 import 'package:contour/core/dates.dart';
 import 'package:contour/design/design.dart';
 import 'package:contour/features/accounts/account_date_sheet.dart';
+import 'package:contour/features/accounts/account_detail_models.dart';
 import 'package:contour/features/accounts/account_models.dart';
 import 'package:contour/features/accounts/account_picker_sheet.dart';
 import 'package:contour/features/accounts/account_setup_controller.dart';
@@ -11,6 +12,7 @@ import 'package:contour/features/accounts/card_setup_controller.dart';
 import 'package:contour/features/accounts/deposit_setup_controller.dart';
 import 'package:contour/features/accounts/loan_setup_controller.dart';
 import 'package:contour/features/accounts/pension_setup_controller.dart';
+import 'package:contour/features/accounts/x41_account_detail.dart';
 import 'package:contour/features/accounts/x42_add_chooser.dart';
 import 'package:contour/features/accounts/x42b_account_editor.dart';
 import 'package:contour/features/accounts/x42b_card_editor.dart';
@@ -56,6 +58,89 @@ AccountSetupController _draft({
   }
   return controller;
 }
+
+final class _DetailGateway implements AccountDetailGateway {
+  _DetailGateway(this.view);
+
+  final AccountDetailView view;
+
+  @override
+  Future<AccountDetailView?> load(String accountId) async => view;
+
+  @override
+  Future<void> setValue({
+    required String accountId,
+    required int valueMinor,
+    required LocalDate date,
+  }) async {}
+
+  @override
+  Future<void> setCountsAsCash(String accountId, bool value) async {}
+
+  @override
+  Future<void> setIncludeInNetWorth(String accountId, bool value) async {}
+}
+
+AccountDetailView _detailView() => AccountDetailView(
+      id: 'a',
+      name: 'Checking',
+      kind: AccountKind.bank,
+      currencyCode: 'USD',
+      revision: 1,
+      countsAsCash: true,
+      includeInNetWorth: true,
+      institution: 'First Bank',
+      valueMinor: 644360,
+      valueDate: LocalDate(2026, 10, 13),
+      series: <AccountBalancePoint>[
+        AccountBalancePoint(
+          date: LocalDate(2026, 9, 14),
+          amountMinor: 520000,
+        ),
+        AccountBalancePoint(
+          date: LocalDate(2026, 9, 30),
+          amountMinor: 900000,
+        ),
+        AccountBalancePoint(
+          date: LocalDate(2026, 10, 1),
+          amountMinor: 640000,
+        ),
+        AccountBalancePoint(
+          date: LocalDate(2026, 10, 13),
+          amountMinor: 645000,
+        ),
+        AccountBalancePoint(
+          date: LocalDate(2026, 10, 14),
+          amountMinor: 644360,
+        ),
+      ],
+      recent: <AccountRecentPayment>[
+        AccountRecentPayment(
+          id: 'p1',
+          date: LocalDate(2026, 10, 13),
+          amountMinor: -640,
+          currencyCode: 'USD',
+          kind: 'expense',
+          merchantName: 'Starbucks',
+        ),
+        AccountRecentPayment(
+          id: 'p2',
+          date: LocalDate(2026, 10, 1),
+          amountMinor: 820000,
+          currencyCode: 'USD',
+          kind: 'income',
+          merchantName: 'Acme Inc',
+        ),
+        AccountRecentPayment(
+          id: 'p3',
+          date: LocalDate(2026, 10, 1),
+          amountMinor: -180000,
+          currencyCode: 'USD',
+          kind: 'expense',
+          merchantName: 'Rent',
+        ),
+      ],
+    );
 
 final class _ChooserGateway implements AccountsGateway {
   @override
@@ -175,6 +260,33 @@ void main() {
     ('light', AppTheme.light()),
   ]) {
     for (final scale in goldenScales) {
+      testWidgets('account detail ${theme.$1} ${scale}x', (tester) async {
+        await loadContourFonts();
+        await tester.binding
+            .setSurfaceSize(Size(420, scale == 1.0 ? 1800 : 2600));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        await tester.pumpWidget(
+          goldenApp(
+            theme: theme.$2,
+            section: Section.wealth,
+            textScale: scale,
+            child: X41AccountDetail(
+              gateway: _DetailGateway(_detailView()),
+              accountId: 'a',
+              today: LocalDate(2026, 10, 14),
+              onBack: () {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('screens_x41_account_${theme.$1}_${scale}x.png'),
+        );
+      });
+
       testWidgets('add type chooser ${theme.$1} ${scale}x', (tester) async {
         await loadContourFonts();
         await tester.binding.setSurfaceSize(

@@ -275,4 +275,74 @@ void main() {
     expect(row.data['minimum_balance_minor'], isNull);
     expect(row.data['overdraft_limit_minor'], isNull);
   });
+
+  test('the value series uses the anchor, the postings and the read date',
+      () async {
+    await post(_id(2), '2026-10-14', -4500);
+    await post(_id(3), '2026-10-16', -10000);
+    final series = await accounts.valueSeries(
+      accountId: _checking,
+      from: '2026-10-01',
+      to: '2026-10-20',
+    );
+    expect(series.map((point) => point.date), <String>[
+      '2026-10-13',
+      '2026-10-14',
+      '2026-10-16',
+      '2026-10-20',
+    ]);
+    expect(series.map((point) => point.amountMinor), <int>[
+      645000,
+      640500,
+      630500,
+      630500,
+    ]);
+  });
+
+  test('a window before the anchor has no balance point', () async {
+    final series = await accounts.valueSeries(
+      accountId: _checking,
+      from: '2026-09-01',
+      to: '2026-10-12',
+    );
+    expect(series, isEmpty);
+  });
+
+  test('a posting outside the window moves the first point', () async {
+    await post(_id(2), '2026-09-30', -5000);
+    await post(_id(3), '2026-10-15', -2000);
+    final series = await accounts.valueSeries(
+      accountId: _checking,
+      from: '2026-10-01',
+      to: '2026-10-16',
+    );
+    expect(series.map((point) => point.date), <String>[
+      '2026-10-13',
+      '2026-10-15',
+      '2026-10-16',
+    ]);
+    expect(
+      series.map((point) => point.amountMinor),
+      <int>[645000, 643000, 643000],
+    );
+  });
+
+  test('the switches write and bump the account revision', () async {
+    final before = await accounts.findById(
+      id: _checking,
+      asOf: '2026-10-14',
+    );
+    await run(
+      accounts.planUpdateFlags(
+        accountId: _checking,
+        currentRevision: before!.account.revision,
+        countsAsCash: false,
+        includeInNetWorth: false,
+      ),
+    );
+    final after = await accounts.findById(id: _checking, asOf: '2026-10-14');
+    expect(after!.account.isLiquid, isFalse);
+    expect(after.account.includeInNetWorth, isFalse);
+    expect(after.account.revision, 2);
+  });
 }

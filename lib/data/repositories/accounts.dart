@@ -147,6 +147,29 @@ final class LoanDetailsRow {
   final int revision;
 }
 
+/// One recorded balance at a local date (X41 "Last 30 days").
+final class BalancePoint {
+  const BalancePoint({required this.date, required this.amountMinor});
+
+  final String date;
+  final int amountMinor;
+}
+
+/// The selected balance anchor of one account.
+final class AnchorRow {
+  const AnchorRow({
+    required this.id,
+    required this.date,
+    required this.balanceMinor,
+    required this.currency,
+  });
+
+  final String id;
+  final String date;
+  final int balanceMinor;
+  final String currency;
+}
+
 /// G01-E: a balance is known from a selected anchor, or Missing.
 sealed class AccountBalance {
   const AccountBalance();
@@ -231,6 +254,103 @@ final class AccountRepository {
     return AccountDetail(
       account: account,
       balance: await balanceAt(accountId: id, asOf: asOf),
+    );
+  }
+
+  /// The selected anchor of [accountId], or null when none is set.
+  Future<AnchorRow?> currentAnchor(String accountId) async {
+    final row = await _db.customSelect(
+      'SELECT a.id, a.date, a.balance_minor, a.currency '
+      'FROM current_balance_anchors c '
+      'JOIN balance_anchors a ON a.id = c.anchor_id '
+      'WHERE c.account_id = ?',
+      variables: [Variable(accountId)],
+    ).getSingleOrNull();
+    if (row == null) {
+      return null;
+    }
+    return AnchorRow(
+      id: row.data['id'] as String,
+      date: row.data['date'] as String,
+      balanceMinor: row.data['balance_minor'] as int,
+      currency: row.data['currency'] as String,
+    );
+  }
+
+  /// X41: the recorded balance points of one account between [from] and [to].
+  ///
+  /// A point exists only for the selected anchor date, a date with a posting,
+  /// and the read date. A day without a record has no point, never zero.
+  Future<List<BalancePoint>> valueSeries({
+    required String accountId,
+    required String from,
+    required String to,
+  }) async {
+    final anchor = await currentAnchor(accountId);
+    if (anchor == null || to.compareTo(anchor.date) < 0) {
+      return const <BalancePoint>[];
+    }
+    final rows = await _db.customSelect(
+      'SELECT date, SUM(amount_minor) AS delta FROM transactions '
+      'WHERE account_id = ? AND deleted_at IS NULL '
+      'AND date > ? AND date <= ? '
+      'GROUP BY date ORDER BY date',
+      variables: [Variable(accountId), Variable(anchor.date), Variable(to)],
+    ).get();
+    final points = <BalancePoint>[];
+    var running = anchor.balanceMinor;
+    if (anchor.date.compareTo(from) >= 0) {
+      points.add(BalancePoint(date: anchor.date, amountMinor: running));
+    }
+    for (final row in rows) {
+      final date = row.data['date'] as String;
+      running += row.data['delta'] as int;
+      if (date.compareTo(from) < 0) {
+        continue;
+      }
+      points.add(BalancePoint(date: date, amountMinor: running));
+    }
+    final last = points.isEmpty ? null : points.last;
+    if (last == null || last.date != to) {
+      final todayBalance = await balanceAt(accountId: accountId, asOf: to);
+      if (todayBalance is KnownBalance) {
+        points.add(
+          BalancePoint(date: to, amountMinor: todayBalance.amount.minor),
+        );
+      }
+    }
+    return points;
+  }
+
+  /// X41: the two switches. They change aggregates only (F10 step 5).
+  WritePlan planUpdateFlags({
+    required String accountId,
+    required int currentRevision,
+    required bool countsAsCash,
+    required bool includeInNetWorth,
+  }) {
+    final now = _nowMs();
+    return WritePlan(
+      changes: <ChangeLogEntry>[
+        ChangeLogEntry(
+          entityId: accountId,
+          fromRevision: currentRevision,
+          toRevision: currentRevision + 1,
+          changeKind: 'edit',
+          afterJson: jsonEncode(<String, Object?>{
+            'isLiquid': countsAsCash,
+            'includeInNetWorth': includeInNetWorth,
+          }),
+          schemaVersion: 1,
+        ),
+      ],
+      apply: () async {
+        await _db.customStatement(
+          'UPDATE accounts SET is_liquid = ?, include_in_net_worth = ?, '
+          'updated_at = ?, revision = revision + 1 WHERE id = ?',
+          [countsAsCash ? 1 : 0, includeInNetWorth ? 1 : 0, now, accountId],
+        );
+      },
     );
   }
 

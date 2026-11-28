@@ -326,6 +326,21 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   labels follow SPEC 4.9; the X41b cancel keeps the old value; goldens.
 - Evidence: widget tests with Appendix A values, goldens, one test per state.
   Reviewer: product and finance + design and accessibility.
+- Status (2026-11-28): the checking detail and the update-value sheet are
+  built.
+  - `AccountRepository` gains `currentAnchor` and `valueSeries` (the selected
+    anchor date, each date with a posting, and the read date; no point for a
+    day without a record) and `planUpdateFlags`.
+  - `AccountDetailGateway` and `SqlAccountDetailGateway` read the account,
+    the series and the newest postings, and write a real value (a new anchor
+    that supersedes the old) and the two switches.
+  - X41 is built (`x41_account_detail.dart`): hero with the value or Missing,
+    the last-30-days chart, the two switches, Recent (with All payments) and
+    the Update value row. X41b is built (`x41b_update_value_sheet.dart`):
+    amount, value date, Save value and Cancel; Cancel writes nothing.
+  - Remaining: X41c (needs a dashed estimate line in `lib/design/charts`),
+    X41d (needs the cash flow forecast, P4-20), X41e and X41f. Payments due
+    and the last statement wait for the expected reads and the import path.
 
 ### P4-05 — What you owe (X46)
 

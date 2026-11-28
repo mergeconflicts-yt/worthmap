@@ -1,0 +1,199 @@
+// X41 (SPEC 6.6; flow F10): the app composition for the account detail.
+//
+// This is the only adapter between the X41 port and the data layer. It holds
+// no state and logs nothing (AGENTS 2.6).
+library;
+
+import '../core/dates.dart';
+import '../data/db/command_repository.dart';
+import '../data/repositories/accounts.dart';
+import '../data/repositories/payments_read.dart';
+import '../features/accounts/account_detail_models.dart';
+import '../features/accounts/account_models.dart';
+
+/// The window of the X41 "Last 30 days" card.
+const int kAccountDetailWindowDays = 30;
+
+final class SqlAccountDetailGateway implements AccountDetailGateway {
+  SqlAccountDetailGateway({
+    required this.accounts,
+    required this.commands,
+    required this.payments,
+    required this.today,
+    required this.newId,
+  });
+
+  final AccountRepository accounts;
+  final CommandRepository commands;
+  final PaymentReadRepository payments;
+  final LocalDate Function() today;
+  final String Function() newId;
+
+  @override
+  Future<AccountDetailView?> load(String accountId) async {
+    final asOf = today();
+    final detail = await accounts.findById(
+      id: accountId,
+      asOf: asOf.toString(),
+    );
+    if (detail == null) {
+      return null;
+    }
+    final account = detail.account;
+    final from = _daysBefore(asOf, kAccountDetailWindowDays);
+    final points = await accounts.valueSeries(
+      accountId: accountId,
+      from: from.toString(),
+      to: asOf.toString(),
+    );
+    final recent = await payments.recentForAccount(
+      accountId: accountId,
+      from: from.toString(),
+      to: asOf.toString(),
+    );
+    final balance = detail.balance;
+    return AccountDetailView(
+      id: account.id,
+      name: account.name,
+      kind: AccountKind.fromDatabase(account.type),
+      currencyCode: account.currency,
+      revision: account.revision,
+      countsAsCash: account.isLiquid,
+      includeInNetWorth: account.includeInNetWorth,
+      institution: account.institution,
+      valueMinor: balance is KnownBalance ? balance.amount.minor : null,
+      valueDate: balance is KnownBalance
+          ? LocalDate.tryParse(balance.anchorDate)
+          : null,
+      series: <AccountBalancePoint>[
+        for (final point in points)
+          AccountBalancePoint(
+            date: LocalDate.tryParse(point.date) ?? asOf,
+            amountMinor: point.amountMinor,
+          ),
+      ],
+      recent: <AccountRecentPayment>[
+        for (final row in recent)
+          AccountRecentPayment(
+            id: row.id,
+            date: LocalDate.tryParse(row.date) ?? asOf,
+            amountMinor: row.amountMinor,
+            currencyCode: row.currency,
+            kind: row.kind,
+            merchantName: row.merchantName,
+            categoryName: row.categoryName,
+          ),
+      ],
+    );
+  }
+
+  @override
+  Future<void> setValue({
+    required String accountId,
+    required int valueMinor,
+    required LocalDate date,
+  }) async {
+    final detail = await accounts.findById(
+      id: accountId,
+      asOf: today().toString(),
+    );
+    if (detail == null) {
+      throw const AccountsError(AccountsErrorCode.invalidSetup);
+    }
+    final signed = detail.account.isLiability ? -valueMinor : valueMinor;
+    final anchor = await accounts.currentAnchor(accountId);
+    final operationId = newId();
+    final plan = accounts.planSetOpeningBalance(
+      accountId: accountId,
+      anchorId: newId(),
+      date: date.toString(),
+      balanceMinor: signed,
+      currency: detail.account.currency,
+      supersedesAnchorId: anchor?.id,
+    );
+    await commands.prepare(
+      operationId: operationId,
+      commandType: 'account.setValue',
+      draftId: newId(),
+      formType: 'accountValue',
+      payloadJson: '{"v":1}',
+      payloadVersion: 1,
+      codecVersion: 1,
+      schemaVersion: 1,
+    );
+    await commands.execute(
+      operationId: operationId,
+      changes: plan.changes,
+      effects: plan.apply,
+      resultJson: '{}',
+    );
+  }
+
+  @override
+  Future<void> setCountsAsCash(String accountId, bool value) async {
+    final detail = await accounts.findById(
+      id: accountId,
+      asOf: today().toString(),
+    );
+    if (detail == null) {
+      throw const AccountsError(AccountsErrorCode.invalidSetup);
+    }
+    await _applyFlags(
+      detail: detail.account,
+      countsAsCash: value,
+      includeInNetWorth: detail.account.includeInNetWorth,
+    );
+  }
+
+  @override
+  Future<void> setIncludeInNetWorth(String accountId, bool value) async {
+    final detail = await accounts.findById(
+      id: accountId,
+      asOf: today().toString(),
+    );
+    if (detail == null) {
+      throw const AccountsError(AccountsErrorCode.invalidSetup);
+    }
+    await _applyFlags(
+      detail: detail.account,
+      countsAsCash: detail.account.isLiquid,
+      includeInNetWorth: value,
+    );
+  }
+
+  Future<void> _applyFlags({
+    required AccountRow detail,
+    required bool countsAsCash,
+    required bool includeInNetWorth,
+  }) async {
+    final operationId = newId();
+    final plan = accounts.planUpdateFlags(
+      accountId: detail.id,
+      currentRevision: detail.revision,
+      countsAsCash: countsAsCash,
+      includeInNetWorth: includeInNetWorth,
+    );
+    await commands.prepare(
+      operationId: operationId,
+      commandType: 'account.setFlags',
+      draftId: newId(),
+      formType: 'accountFlags',
+      payloadJson: '{"v":1}',
+      payloadVersion: 1,
+      codecVersion: 1,
+      schemaVersion: 1,
+    );
+    await commands.execute(
+      operationId: operationId,
+      changes: plan.changes,
+      effects: plan.apply,
+      resultJson: '{}',
+    );
+  }
+
+  /// A local date [days] before [date], for the 30-day window.
+  LocalDate _daysBefore(LocalDate date, int days) {
+    final value = DateTime.utc(date.year, date.month, date.day - days);
+    return LocalDate(value.year, value.month, value.day);
+  }
+}

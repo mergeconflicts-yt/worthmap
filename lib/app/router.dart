@@ -21,8 +21,10 @@ import 'package:go_router/go_router.dart';
 
 import '../data/speech/speech.dart';
 import '../design/design.dart';
+import '../features/accounts/account_detail_models.dart';
 import '../features/accounts/account_draft.dart';
 import '../features/accounts/account_models.dart';
+import '../features/accounts/x41_account_detail.dart';
 import '../features/accounts/x42_add_chooser.dart';
 import '../features/accounts/x42b_account_editor.dart';
 import '../features/accounts/x42b_card_editor.dart';
@@ -81,6 +83,7 @@ enum AppRoute {
   home('/x03', 'X03'),
   addAsset('/x42', 'X42'),
   accountEditor('/x42b', 'X42b'),
+  accountDetail('/x41', 'X41'),
   paymentAdd('/x20', 'X20'),
   transferAdd('/x26', 'X26'),
   voiceCapture('/x24', 'X24'),
@@ -151,6 +154,7 @@ final class ContourRouter {
     PensionGateway? pensions,
     CardGateway? cards,
     LoanGateway? loans,
+    AccountDetailGateway? accountDetails,
     AccountDraftStore? accountDrafts,
     PaymentsGateway? payments,
     PaymentDraftStore? paymentDrafts,
@@ -180,6 +184,8 @@ final class ContourRouter {
         _pensions = pensions ?? const UnavailablePensionGateway(),
         _cards = cards ?? const UnavailableCardGateway(),
         _loans = loans ?? const UnavailableLoanGateway(),
+        _accountDetails =
+            accountDetails ?? const UnavailableAccountDetailGateway(),
         _accountDrafts = accountDrafts,
         _payments = payments ?? const UnavailablePaymentsGateway(),
         _paymentDrafts = paymentDrafts,
@@ -216,6 +222,9 @@ final class ContourRouter {
 
   /// The loan port for X42b. The default is the factual unavailable state.
   final LoanGateway _loans;
+
+  /// The X41 port. The default is the factual unavailable state.
+  final AccountDetailGateway _accountDetails;
 
   /// The C01 draft store. The app composition injects the P13 adapter; null
   /// keeps the form in memory only.
@@ -425,6 +434,23 @@ final class ContourRouter {
               ),
             );
           },
+        ),
+        GoRoute(
+          path: AppRoute.accountDetail.path,
+          name: AppRoute.accountDetail.screenId,
+          builder: (context, state) => _screenScaffold(
+            AppRoute.accountDetail,
+            X41AccountDetail(
+              gateway: _accountDetails,
+              accountId: state.uri.queryParameters['account'] ?? '',
+              onBack: () => _closeOrHome(context),
+              onOpenPayment: (String id) => context.push<DeletedPayment>(
+                AppRoute.paymentDetail.path,
+                extra: id,
+              ),
+              onOpenAllPayments: () => context.push(AppRoute.allPayments.path),
+            ),
+          ),
         ),
         GoRoute(
           path: AppRoute.paymentAdd.path,

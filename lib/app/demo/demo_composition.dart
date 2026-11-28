@@ -33,6 +33,7 @@ import '../../domain/periods/budget_month.dart';
 import '../../domain/periods/period_math.dart';
 import '../../domain/periods/period_range.dart';
 import '../../features/import/import_models.dart';
+import '../account_detail_gateway.dart';
 import '../account_draft_store.dart';
 import '../accounts_gateway.dart';
 import '../history_gateway.dart';
@@ -577,9 +578,17 @@ final class DemoComposition {
       today: () => today,
       newId: nextId,
     );
+    final paymentReads = PaymentReadRepository(db: db);
+    final accountDetailGateway = SqlAccountDetailGateway(
+      accounts: accounts,
+      commands: commands,
+      payments: paymentReads,
+      today: () => today,
+      newId: nextId,
+    );
     final paymentsReadGateway = SqlPaymentsReadGateway(
       payments: payments,
-      paymentReads: PaymentReadRepository(db: db),
+      paymentReads: paymentReads,
       categoryReads: CategoryReadRepository(db: db),
       budgets: budgets,
       accounts: accounts,
@@ -662,6 +671,7 @@ final class DemoComposition {
       pensions: accountsGateway,
       cards: accountsGateway,
       loans: accountsGateway,
+      accountDetails: accountDetailGateway,
       accountDrafts: SqlAccountDraftStore(drafts: drafts, newId: nextId),
       payments: paymentsGateway,
       paymentDrafts: SqlPaymentDraftStore(drafts: drafts, newId: nextId),

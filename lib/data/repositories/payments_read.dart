@@ -146,6 +146,50 @@ final class PaymentReadRepository {
     ];
   }
 
+  /// X41: the newest recorded postings of one account, newest first.
+  ///
+  /// It takes every kind (money in, money out and transfers), unlike the X37
+  /// list, because X41 "Recent" shows the account's own record.
+  Future<List<PaymentListRow>> recentForAccount({
+    required String accountId,
+    required String from,
+    required String to,
+    int limit = 5,
+  }) async {
+    final rows = await _db.customSelect(
+      'SELECT t.id, t.date, t.amount_minor, t.currency, t.kind, '
+      't.merchant_name, t.category_id, t.revision, '
+      'a.name AS account_name, c.name AS category_name '
+      'FROM transactions t '
+      'JOIN accounts a ON a.id = t.account_id '
+      'LEFT JOIN categories c ON c.id = t.category_id '
+      'WHERE t.deleted_at IS NULL AND t.account_id = ? '
+      'AND t.date >= ? AND t.date <= ? '
+      'ORDER BY t.date DESC, t.id DESC LIMIT ?',
+      variables: <Variable<Object>>[
+        Variable(accountId),
+        Variable(from),
+        Variable(to),
+        Variable(limit),
+      ],
+    ).get();
+    return <PaymentListRow>[
+      for (final row in rows)
+        PaymentListRow(
+          id: row.data['id'] as String,
+          date: row.data['date'] as String,
+          amountMinor: row.data['amount_minor'] as int,
+          currency: row.data['currency'] as String,
+          kind: row.data['kind'] as String,
+          revision: row.data['revision'] as int,
+          merchantName: row.data['merchant_name'] as String?,
+          categoryId: row.data['category_id'] as String?,
+          categoryName: row.data['category_name'] as String?,
+          accountName: row.data['account_name'] as String,
+        ),
+    ];
+  }
+
   /// The exact row count of the applied filter (X38 "Show N payments").
   Future<int> count(PaymentQuery query) async {
     final row = await _db

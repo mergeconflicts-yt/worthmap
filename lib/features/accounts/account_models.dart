@@ -347,6 +347,7 @@ enum AccountsErrorCode {
   notWired,
   invalidSetup,
   saveFailed,
+  loadFailed,
 }
 
 class AccountsError implements Exception {
