@@ -27,6 +27,9 @@ const List<_Group> _groups = <_Group>[
     AccountKind.bank,
     AccountKind.cash,
   ]),
+  _Group(AccountGroup.retirement, <AccountKind>[
+    AccountKind.pension,
+  ]),
   _Group(AccountGroup.deposits, <AccountKind>[
     AccountKind.deposit,
   ]),
@@ -111,7 +114,7 @@ class X42AddChooser extends StatelessWidget {
       switch (group) {
         AccountGroup.cash => l.x42GroupCash,
         AccountGroup.investments => l.accountTypeOther,
-        AccountGroup.retirement => l.accountTypeOther,
+        AccountGroup.retirement => l.x42GroupRetirement,
         AccountGroup.deposits => l.x42GroupDeposits,
         AccountGroup.things => l.x42GroupThings,
         AccountGroup.owe => l.x42GroupOwe,
@@ -124,6 +127,7 @@ class X42AddChooser extends StatelessWidget {
         AccountKind.cash => l.accountTypeCash,
         AccountKind.card => l.accountTypeCard,
         AccountKind.deposit => l.accountTypeDeposit,
+        AccountKind.pension => l.accountTypePension,
         AccountKind.property => l.accountTypeProperty,
         AccountKind.vehicle => l.accountTypeVehicle,
         AccountKind.loan => l.accountTypeLoan,
@@ -139,6 +143,7 @@ class X42AddChooser extends StatelessWidget {
         AccountKind.cash => l.x42HintCash,
         AccountKind.card => l.x42HintCard,
         AccountKind.deposit => l.x42HintDeposit,
+        AccountKind.pension => l.x42HintPension,
         AccountKind.property => l.x42HintProperty,
         AccountKind.vehicle => l.x42HintVehicle,
         AccountKind.loan => l.x42HintLoan,

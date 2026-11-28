@@ -65,7 +65,9 @@ void main() {
     expect(find.text('Things'), findsOneWidget);
     expect(find.text('You owe'), findsOneWidget);
     expect(find.text('Other'), findsWidgets);
+    expect(find.text('Retirement'), findsOneWidget);
     expect(find.text('Term deposit'), findsOneWidget);
+    expect(find.text('Pension'), findsOneWidget);
     expect(find.text('2 ACCOUNTS'), findsOneWidget);
     expect(find.text('1 ACCOUNT'), findsOneWidget);
     expect(find.text('NONE YET'), findsWidgets);

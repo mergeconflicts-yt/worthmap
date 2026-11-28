@@ -232,4 +232,52 @@ void main() {
     );
     expect(await gateway.listAccounts(), isEmpty);
   });
+
+  test('a pension save writes the account, the statement anchor and the rule',
+      () async {
+    final saved = await gateway.createPension(
+      PensionSetup(
+        name: 'Workplace pension',
+        currencyCode: 'USD',
+        valueMinor: 2270000,
+        statementDate: LocalDate(2026, 7, 31),
+        contributionMinor: 50000,
+        annualRate: Decimal.parse('0.05'),
+      ),
+    );
+    expect(saved.kind, AccountKind.pension);
+    expect(saved.balanceMinor, 2270000);
+
+    final listed = await gateway.listAccounts();
+    expect(listed.single.kind, AccountKind.pension);
+    expect(listed.single.balanceMinor, 2270000);
+
+    final rule = await repository.ruleFor(saved.id);
+    expect(rule, isNotNull);
+    expect(rule!.method, 'contribution');
+    final parameters = jsonDecode(rule.parametersJson) as Map<String, Object?>;
+    expect(parameters['monthlyContributionMinor'], 50000);
+    expect(parameters['employerContributionMinor'], 0);
+    expect(parameters['annualRate'], '0.05');
+    expect(parameters['contributionDay'], 31);
+
+    final balance = await repository.balanceAt(
+      accountId: saved.id,
+      asOf: '2026-10-13',
+    ) as KnownBalance;
+    expect(balance.anchorDate, '2026-07-31');
+  });
+
+  test('a pension without a rate writes no rule', () async {
+    final saved = await gateway.createPension(
+      PensionSetup(
+        name: 'Old pension',
+        currencyCode: 'USD',
+        valueMinor: 100000,
+        statementDate: LocalDate(2026, 7, 31),
+      ),
+    );
+    expect(await repository.ruleFor(saved.id), isNull);
+    expect((await gateway.listAccounts()).single.balanceMinor, 100000);
+  });
 }

@@ -26,6 +26,7 @@ import '../features/accounts/account_models.dart';
 import '../features/accounts/x42_add_chooser.dart';
 import '../features/accounts/x42b_account_editor.dart';
 import '../features/accounts/x42b_deposit_editor.dart';
+import '../features/accounts/x42b_pension_editor.dart';
 import '../features/add/payment_draft.dart';
 import '../features/add/payment_models.dart';
 import '../features/add/transfer_draft.dart';
@@ -145,6 +146,7 @@ final class ContourRouter {
     this.onLog,
     AccountsGateway? accounts,
     DepositGateway? deposits,
+    PensionGateway? pensions,
     AccountDraftStore? accountDrafts,
     PaymentsGateway? payments,
     PaymentDraftStore? paymentDrafts,
@@ -171,6 +173,7 @@ final class ContourRouter {
         _gate = gate ?? const AlwaysOpenGate(),
         _accounts = accounts ?? const UnavailableAccountsGateway(),
         _deposits = deposits ?? const UnavailableDepositGateway(),
+        _pensions = pensions ?? const UnavailablePensionGateway(),
         _accountDrafts = accountDrafts,
         _payments = payments ?? const UnavailablePaymentsGateway(),
         _paymentDrafts = paymentDrafts,
@@ -198,6 +201,9 @@ final class ContourRouter {
   /// The deposit port for X42b. The app composition injects the SQL gateway
   /// when the vault is open; the default is the factual unavailable state.
   final DepositGateway _deposits;
+
+  /// The pension port for X42b. The default is the factual unavailable state.
+  final PensionGateway _pensions;
 
   /// The C01 draft store. The app composition injects the P13 adapter; null
   /// keeps the form in memory only.
@@ -359,6 +365,16 @@ final class ContourRouter {
                 AppRoute.accountEditor,
                 X42bDepositEditor(
                   gateway: _deposits,
+                  onClose: () => context.pop(),
+                  onSaved: (AccountSummary account) => context.pop(account),
+                ),
+              );
+            }
+            if (kind == AccountKind.pension) {
+              return _screenScaffold(
+                AppRoute.accountEditor,
+                X42bPensionEditor(
+                  gateway: _pensions,
                   onClose: () => context.pop(),
                   onSaved: (AccountSummary account) => context.pop(account),
                 ),

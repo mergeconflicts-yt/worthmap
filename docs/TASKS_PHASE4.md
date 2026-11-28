@@ -275,14 +275,24 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
     inclusive anchor and the `interest` rule with bounded JSON parameters in
     one commit. Tests: `test/features/accounts/account_setup_vault_test.dart`
     (two new cases).
-  - The X42 chooser is built with the groups Cash, Things, You owe and
-    Other. It shows the account count per group and returns the chosen type.
-    The editor accepts a fixed type, so nine types save today: bank, cash,
-    card, property, vehicle, loan, money borrowed, money lent and other.
-    Tests: `test/features/accounts/x42_add_chooser_test.dart` (2), the fixed
-    type case in `x42b_account_editor_test.dart`, and four X42 goldens.
-  - Remaining: the deposit, pension, gold and broker forms, the card and loan
-    detail fields, and the Retirement, Deposits and Investments groups.
+  - The X42 chooser is built with the groups Cash, Retirement, Deposits,
+    Things, You owe and Other. It shows the account count per group and
+    returns the chosen type.
+  - The X42b deposit form is built (`x42b_deposit_editor.dart`,
+    `deposit_setup_controller.dart`): amount, name, rate per year, interest
+    added, start, maturity, renewal and the locked cash switch. The preview
+    reads the P4-01 projection (value today, interest so far, value at
+    maturity). Tests: `x42b_deposit_editor_test.dart` (8) and four goldens.
+  - The X42b pension form is built (`x42b_pension_editor.dart`,
+    `pension_setup_controller.dart`): statement value, name, monthly
+    contribution, employer part, rate and statement date.
+    `PensionGateway.createPension` writes the account, the statement anchor
+    and the `contribution` rule, with the statement day as the contribution
+    day (Appendix A). A contribution without a rate blocks Save. Tests: the
+    form (7), two vault cases, and four goldens.
+  - Remaining: the card and loan detail fields, the gold and silver form (it
+    needs the projection read), the broker form (it needs `G03`), shares from
+    work (P4-09), and the Investments group.
 
 ### P4-04 — Account detail family (X41, X41c–X41f, X41b)
 

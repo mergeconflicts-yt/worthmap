@@ -25,7 +25,8 @@ import '../features/accounts/account_models.dart';
 ///
 /// One [createAccount] call writes the account, the inclusive anchor, the
 /// selected pointer and the ChangeLog entries in one command.
-final class SqlAccountsGateway implements AccountsGateway, DepositGateway {
+final class SqlAccountsGateway
+    implements AccountsGateway, DepositGateway, PensionGateway {
   SqlAccountsGateway({
     required this.accounts,
     required this.commands,
@@ -197,6 +198,88 @@ final class SqlAccountsGateway implements AccountsGateway, DepositGateway {
       kind: AccountKind.deposit,
       currencyCode: setup.currencyCode,
       balanceMinor: setup.amountMinor,
+    );
+  }
+
+  /// SPEC 6.6, X42b: the pension, its statement anchor and its contribution
+  /// rule. The contribution day is the statement day, clamped to the month end
+  /// (Appendix A).
+  @override
+  Future<AccountSummary> createPension(PensionSetup setup) async {
+    if (setup.valueMinor < 0) {
+      throw ArgumentError.value(setup.valueMinor, 'valueMinor', 'Negative');
+    }
+    final rate = setup.annualRate;
+    if (rate != null && rate < Decimal.zero) {
+      throw ArgumentError.value(rate, 'annualRate', 'Negative');
+    }
+    final accountId = newId();
+    final anchorId = newId();
+    final operationId = newId();
+    final create = accounts.planCreateAccount(
+      id: accountId,
+      name: setup.name,
+      type: AccountKind.pension.databaseType,
+      currency: setup.currencyCode,
+      includeInNetWorth: setup.includeInNetWorth,
+    );
+    final opening = accounts.planSetOpeningBalance(
+      accountId: accountId,
+      anchorId: anchorId,
+      date: setup.statementDate.toString(),
+      balanceMinor: setup.valueMinor,
+      currency: setup.currencyCode,
+    );
+    final rule = setup.hasRule
+        ? accounts.planSaveRule(
+            id: newId(),
+            accountId: accountId,
+            method: 'contribution',
+            parametersJson: jsonEncode(<String, Object?>{
+              'v': 1,
+              'monthlyContributionMinor': setup.contributionMinor ?? 0,
+              'employerContributionMinor': setup.employerContributionMinor ?? 0,
+              'annualRate': rate!.toString(),
+              'contributionDay': setup.statementDate.day,
+            }),
+          )
+        : null;
+    final combined = WritePlan(
+      changes: <ChangeLogEntry>[
+        ...create.changes,
+        ...opening.changes,
+        if (rule != null) ...rule.changes,
+      ],
+      apply: () async {
+        await create.apply();
+        await opening.apply();
+        if (rule != null) {
+          await rule.apply();
+        }
+      },
+    );
+    await commands.prepare(
+      operationId: operationId,
+      commandType: 'account.createPension',
+      draftId: newId(),
+      formType: 'pension',
+      payloadJson: '{"v":1}',
+      payloadVersion: 1,
+      codecVersion: 1,
+      schemaVersion: 1,
+    );
+    await commands.execute(
+      operationId: operationId,
+      changes: combined.changes,
+      effects: combined.apply,
+      resultJson: '{}',
+    );
+    return AccountSummary(
+      id: accountId,
+      name: setup.name,
+      kind: AccountKind.pension,
+      currencyCode: setup.currencyCode,
+      balanceMinor: setup.valueMinor,
     );
   }
 

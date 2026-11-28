@@ -186,6 +186,55 @@ abstract interface class DepositGateway {
   Future<AccountSummary> createDeposit(DepositSetup setup);
 }
 
+/// SPEC 6.6, X42b: one pension and its contribution rule.
+///
+/// The value today is the last statement value and its date. The optional
+/// parts add a monthly contribution at the statement day, clamped to the
+/// month end (Appendix A: 31 July to 13 October). A rule needs a rate; without
+/// one the account keeps its statement value.
+final class PensionSetup {
+  const PensionSetup({
+    required this.name,
+    required this.currencyCode,
+    required this.valueMinor,
+    required this.statementDate,
+    this.contributionMinor,
+    this.employerContributionMinor,
+    this.annualRate,
+    this.includeInNetWorth = true,
+  });
+
+  final String name;
+  final String currencyCode;
+
+  /// The statement value on [statementDate].
+  final int valueMinor;
+  final LocalDate statementDate;
+
+  /// The monthly contribution and the employer part, in minor units.
+  final int? contributionMinor;
+  final int? employerContributionMinor;
+
+  /// The growth rate as a fraction (0.05 is 5%). Null with no contributions
+  /// means no rule.
+  final Decimal? annualRate;
+
+  final bool includeInNetWorth;
+
+  /// A rule exists only when a contribution and a rate are both present.
+  bool get hasRule =>
+      annualRate != null &&
+      ((contributionMinor ?? 0) > 0 || (employerContributionMinor ?? 0) > 0);
+}
+
+/// SPEC 6.6: the pension save port.
+///
+/// One call writes the account, its statement anchor and its contribution rule
+/// in one commit.
+abstract interface class PensionGateway {
+  Future<AccountSummary> createPension(PensionSetup setup);
+}
+
 /// The account data port. One call is one commit boundary group.
 abstract interface class AccountsGateway {
   /// Accounts by name. A closed or unreadable store returns an
@@ -213,6 +262,16 @@ class AccountsError implements Exception {
 
   @override
   String toString() => 'AccountsError(${code.name})';
+}
+
+/// The placeholder pension gateway before the app composition mounts the
+/// vault.
+final class UnavailablePensionGateway implements PensionGateway {
+  const UnavailablePensionGateway();
+
+  @override
+  Future<AccountSummary> createPension(PensionSetup setup) async =>
+      throw const AccountsError(AccountsErrorCode.notWired);
 }
 
 /// The placeholder deposit gateway before the app composition mounts the
