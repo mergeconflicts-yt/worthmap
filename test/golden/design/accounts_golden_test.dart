@@ -7,8 +7,10 @@ import 'package:contour/features/accounts/account_date_sheet.dart';
 import 'package:contour/features/accounts/account_models.dart';
 import 'package:contour/features/accounts/account_picker_sheet.dart';
 import 'package:contour/features/accounts/account_setup_controller.dart';
+import 'package:contour/features/accounts/deposit_setup_controller.dart';
 import 'package:contour/features/accounts/x42_add_chooser.dart';
 import 'package:contour/features/accounts/x42b_account_editor.dart';
+import 'package:contour/features/accounts/x42b_deposit_editor.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -78,6 +80,27 @@ final class _ChooserGateway implements AccountsGateway {
   @override
   Future<AccountSummary> createAccount(AccountSetup setup) async =>
       throw UnimplementedError();
+}
+
+final class _DepositGateway implements DepositGateway {
+  @override
+  Future<AccountSummary> createDeposit(DepositSetup setup) async =>
+      throw UnimplementedError();
+}
+
+DepositSetupController _depositDraft() {
+  final controller = DepositSetupController(
+    gateway: _DepositGateway(),
+    today: LocalDate(2026, 10, 13),
+  )
+    ..setName('12-month deposit')
+    ..setRate('4.1')
+    ..setStart(LocalDate(2026, 2, 12))
+    ..setMaturity(LocalDate(2026, 11, 12));
+  for (final key in '10000'.split('')) {
+    controller.pressKey(key);
+  }
+  return controller;
 }
 
 void main() {
@@ -184,6 +207,39 @@ void main() {
           find.byType(MaterialApp),
           matchesGoldenFile(
             'screens_x42b_account_card_${theme.$1}_${scale}x.png',
+          ),
+        );
+      });
+
+      testWidgets('deposit editor ${theme.$1} ${scale}x', (tester) async {
+        await loadContourFonts();
+        await tester.binding.setSurfaceSize(
+          Size(420, scale == 1.0 ? 2200 : 3000),
+        );
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        final controller = _depositDraft();
+        addTearDown(controller.dispose);
+
+        await tester.pumpWidget(
+          goldenApp(
+            theme: theme.$2,
+            section: Section.wealth,
+            textScale: scale,
+            child: X42bDepositEditor(
+              gateway: _DepositGateway(),
+              today: LocalDate(2026, 10, 13),
+              controller: controller,
+              onClose: () {},
+              onSaved: (_) {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile(
+            'screens_x42b_deposit_${theme.$1}_${scale}x.png',
           ),
         );
       });

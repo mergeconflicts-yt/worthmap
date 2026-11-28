@@ -13,6 +13,7 @@ import '../../core/dates.dart';
 import '../../core/money.dart';
 import '../../design/design.dart';
 import '../../l10n/generated/app_localizations.dart';
+import 'account_currency_sheet.dart';
 import 'account_date_sheet.dart';
 import 'account_draft.dart';
 import 'account_models.dart';
@@ -66,15 +67,6 @@ class _X42bAccountEditorState extends State<X42bAccountEditor> {
       );
   late final TextEditingController _nameField =
       TextEditingController(text: _controller.name);
-
-  static const List<String> _currencies = <String>[
-    'USD',
-    'EUR',
-    'GBP',
-    'JPY',
-    'INR',
-    'TWD',
-  ];
 
   @override
   void initState() {
@@ -313,26 +305,9 @@ class _X42bAccountEditorState extends State<X42bAccountEditor> {
   }
 
   Future<void> _chooseCurrency(BuildContext context) async {
-    final l = AppLocalizations.of(context);
-    final selected = await showAppSheet<String>(
+    final selected = await showAccountCurrencySheet(
       context,
-      title: l.accountCurrencyTitle,
-      semanticLabel: l.accountCurrencySpoken,
-      children: <Widget>[
-        Wrap(
-          spacing: Space.s,
-          runSpacing: Space.s,
-          children: <Widget>[
-            for (final code in _currencies)
-              PillPicker(
-                label: code,
-                semanticLabel: l.accountCurrencySemantic(code),
-                selected: code == _controller.currencyCode,
-                onPressed: () => Navigator.of(context).pop(code),
-              ),
-          ],
-        ),
-      ],
+      current: _controller.currencyCode,
     );
     if (selected != null) {
       _controller.setCurrency(selected);

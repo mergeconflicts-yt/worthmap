@@ -21,11 +21,14 @@ final class _Group {
 
 /// SPEC 6.6: the groups the forms cover today.
 ///
-/// Investments, retirement and deposits wait for their forms (P4-03).
+/// Investments and retirement wait for their forms (P4-03).
 const List<_Group> _groups = <_Group>[
   _Group(AccountGroup.cash, <AccountKind>[
     AccountKind.bank,
     AccountKind.cash,
+  ]),
+  _Group(AccountGroup.deposits, <AccountKind>[
+    AccountKind.deposit,
   ]),
   _Group(AccountGroup.things, <AccountKind>[
     AccountKind.property,
@@ -109,7 +112,7 @@ class X42AddChooser extends StatelessWidget {
         AccountGroup.cash => l.x42GroupCash,
         AccountGroup.investments => l.accountTypeOther,
         AccountGroup.retirement => l.accountTypeOther,
-        AccountGroup.deposits => l.accountTypeOther,
+        AccountGroup.deposits => l.x42GroupDeposits,
         AccountGroup.things => l.x42GroupThings,
         AccountGroup.owe => l.x42GroupOwe,
         AccountGroup.other => l.x42GroupOther,
@@ -120,6 +123,7 @@ class X42AddChooser extends StatelessWidget {
         AccountKind.bank => l.accountTypeBank,
         AccountKind.cash => l.accountTypeCash,
         AccountKind.card => l.accountTypeCard,
+        AccountKind.deposit => l.accountTypeDeposit,
         AccountKind.property => l.accountTypeProperty,
         AccountKind.vehicle => l.accountTypeVehicle,
         AccountKind.loan => l.accountTypeLoan,
@@ -134,6 +138,7 @@ class X42AddChooser extends StatelessWidget {
         AccountKind.bank => l.x42HintBank,
         AccountKind.cash => l.x42HintCash,
         AccountKind.card => l.x42HintCard,
+        AccountKind.deposit => l.x42HintDeposit,
         AccountKind.property => l.x42HintProperty,
         AccountKind.vehicle => l.x42HintVehicle,
         AccountKind.loan => l.x42HintLoan,

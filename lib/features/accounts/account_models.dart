@@ -215,6 +215,16 @@ class AccountsError implements Exception {
   String toString() => 'AccountsError(${code.name})';
 }
 
+/// The placeholder deposit gateway before the app composition mounts the
+/// vault.
+final class UnavailableDepositGateway implements DepositGateway {
+  const UnavailableDepositGateway();
+
+  @override
+  Future<AccountSummary> createDeposit(DepositSetup setup) async =>
+      throw const AccountsError(AccountsErrorCode.notWired);
+}
+
 /// The placeholder gateway before the app composition mounts the vault.
 final class UnavailableAccountsGateway implements AccountsGateway {
   const UnavailableAccountsGateway();

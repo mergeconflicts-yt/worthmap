@@ -25,6 +25,7 @@ import '../features/accounts/account_draft.dart';
 import '../features/accounts/account_models.dart';
 import '../features/accounts/x42_add_chooser.dart';
 import '../features/accounts/x42b_account_editor.dart';
+import '../features/accounts/x42b_deposit_editor.dart';
 import '../features/add/payment_draft.dart';
 import '../features/add/payment_models.dart';
 import '../features/add/transfer_draft.dart';
@@ -143,6 +144,7 @@ final class ContourRouter {
     LockGate? gate,
     this.onLog,
     AccountsGateway? accounts,
+    DepositGateway? deposits,
     AccountDraftStore? accountDrafts,
     PaymentsGateway? payments,
     PaymentDraftStore? paymentDrafts,
@@ -168,6 +170,7 @@ final class ContourRouter {
         _gallery = gallery,
         _gate = gate ?? const AlwaysOpenGate(),
         _accounts = accounts ?? const UnavailableAccountsGateway(),
+        _deposits = deposits ?? const UnavailableDepositGateway(),
         _accountDrafts = accountDrafts,
         _payments = payments ?? const UnavailablePaymentsGateway(),
         _paymentDrafts = paymentDrafts,
@@ -191,6 +194,10 @@ final class ContourRouter {
   /// The account port for C01. The app composition injects the SQL gateway
   /// when the vault is open; the default is the factual unavailable state.
   final AccountsGateway _accounts;
+
+  /// The deposit port for X42b. The app composition injects the SQL gateway
+  /// when the vault is open; the default is the factual unavailable state.
+  final DepositGateway _deposits;
 
   /// The C01 draft store. The app composition injects the P13 adapter; null
   /// keeps the form in memory only.
@@ -345,16 +352,29 @@ final class ContourRouter {
         GoRoute(
           path: AppRoute.accountEditor.path,
           name: AppRoute.accountEditor.screenId,
-          builder: (context, state) => _screenScaffold(
-            AppRoute.accountEditor,
-            X42bAccountEditor(
-              gateway: _accounts,
-              drafts: _accountDrafts,
-              kind: _accountKind(state.uri.queryParameters['kind']),
-              onClose: () => context.pop(),
-              onSaved: (AccountSummary account) => context.pop(account),
-            ),
-          ),
+          builder: (context, state) {
+            final kind = _accountKind(state.uri.queryParameters['kind']);
+            if (kind == AccountKind.deposit) {
+              return _screenScaffold(
+                AppRoute.accountEditor,
+                X42bDepositEditor(
+                  gateway: _deposits,
+                  onClose: () => context.pop(),
+                  onSaved: (AccountSummary account) => context.pop(account),
+                ),
+              );
+            }
+            return _screenScaffold(
+              AppRoute.accountEditor,
+              X42bAccountEditor(
+                gateway: _accounts,
+                drafts: _accountDrafts,
+                kind: kind,
+                onClose: () => context.pop(),
+                onSaved: (AccountSummary account) => context.pop(account),
+              ),
+            );
+          },
         ),
         GoRoute(
           path: AppRoute.paymentAdd.path,
