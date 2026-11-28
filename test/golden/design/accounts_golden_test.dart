@@ -9,11 +9,13 @@ import 'package:contour/features/accounts/account_picker_sheet.dart';
 import 'package:contour/features/accounts/account_setup_controller.dart';
 import 'package:contour/features/accounts/card_setup_controller.dart';
 import 'package:contour/features/accounts/deposit_setup_controller.dart';
+import 'package:contour/features/accounts/loan_setup_controller.dart';
 import 'package:contour/features/accounts/pension_setup_controller.dart';
 import 'package:contour/features/accounts/x42_add_chooser.dart';
 import 'package:contour/features/accounts/x42b_account_editor.dart';
 import 'package:contour/features/accounts/x42b_card_editor.dart';
 import 'package:contour/features/accounts/x42b_deposit_editor.dart';
+import 'package:contour/features/accounts/x42b_loan_editor.dart';
 import 'package:contour/features/accounts/x42b_pension_editor.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -120,6 +122,26 @@ CardSetupController _cardDraft() {
     ..setStatementDay('12')
     ..setDueDay('22');
   for (final key in '1240'.split('')) {
+    controller.pressKey(key);
+  }
+  return controller;
+}
+
+final class _LoanGateway implements LoanGateway {
+  @override
+  Future<AccountSummary> createLoan(LoanSetup setup) async =>
+      throw UnimplementedError();
+}
+
+LoanSetupController _loanDraft() {
+  final controller = LoanSetupController(gateway: _LoanGateway())
+    ..setName('Car loan')
+    ..setEmi('420')
+    ..setRate('7')
+    ..setEmiDay('30')
+    ..setOriginal('20000')
+    ..setLender('Harbor Bank');
+  for (final key in '8400'.split('')) {
     controller.pressKey(key);
   }
   return controller;
@@ -318,6 +340,39 @@ void main() {
           find.byType(MaterialApp),
           matchesGoldenFile(
             'screens_x42b_card_${theme.$1}_${scale}x.png',
+          ),
+        );
+      });
+
+      testWidgets('loan editor ${theme.$1} ${scale}x', (tester) async {
+        await loadContourFonts();
+        await tester.binding.setSurfaceSize(
+          Size(420, scale == 1.0 ? 2400 : 3400),
+        );
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        final controller = _loanDraft();
+        addTearDown(controller.dispose);
+
+        await tester.pumpWidget(
+          goldenApp(
+            theme: theme.$2,
+            section: Section.wealth,
+            textScale: scale,
+            child: X42bLoanEditor(
+              gateway: _LoanGateway(),
+              accounts: _ChooserGateway(),
+              controller: controller,
+              onClose: () {},
+              onSaved: (_) {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile(
+            'screens_x42b_loan_${theme.$1}_${scale}x.png',
           ),
         );
       });

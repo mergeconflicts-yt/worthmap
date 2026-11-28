@@ -296,9 +296,14 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
     writes the account, the owed anchor and the `card_details` row. The
     minimum comes from each statement (DECISIONS `P4-CARD-MINIMUM-RULE`).
     Tests: the form (6), one vault case, and four goldens.
-  - Remaining: the loan form (`SCHEMA-LOAN-RATE` is fixed, so the writer and
-    form can land), the gold and silver form (it needs the projection read),
-    the broker form (it needs `G03`), shares from work (P4-09), and the
+  - The X42b loan form is built (`x42b_loan_editor.dart`,
+    `loan_setup_controller.dart`): amount left, name, EMI, rate, rate type,
+    EMI day, original amount, lender, end date and paying account.
+    `LoanGateway.createLoan` writes the account, the owed anchor and the
+    `loan_details` row with the decimal rate. `SCHEMA-LOAN-RATE` fixed the
+    rate check first. Tests: the form (6), two vault cases, and four goldens.
+  - Remaining: the gold and silver form (it needs the projection read), the
+    broker form (it needs `G03`), shares from work (P4-09), and the
     Investments group.
 
 ### P4-04 — Account detail family (X41, X41c–X41f, X41b)

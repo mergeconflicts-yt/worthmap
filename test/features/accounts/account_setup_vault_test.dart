@@ -309,4 +309,56 @@ void main() {
     expect(details.minimumRuleJson, contains('statement'));
     expect(details.annualFeeMinor, isNull);
   });
+
+  test('a loan save writes the account, the owed anchor and the details',
+      () async {
+    final saved = await gateway.createLoan(
+      LoanSetup(
+        name: 'Car loan',
+        currencyCode: 'USD',
+        amountLeftMinor: 840000,
+        emiMinor: 42000,
+        annualRate: Decimal.parse('0.07'),
+        rateType: LoanRateType.fixed,
+        emiDay: 30,
+        originalMinor: 2000000,
+        lender: 'Harbor Bank',
+        endDate: LocalDate(2028, 8, 30),
+      ),
+    );
+    expect(saved.kind, AccountKind.loan);
+    expect(saved.balanceMinor, -840000);
+
+    final row = await vault.database.customSelect(
+      'SELECT institution FROM accounts WHERE id = ?',
+      variables: <Variable<Object>>[Variable<String>(saved.id)],
+    ).getSingle();
+    expect(row.data['institution'], 'Harbor Bank');
+
+    final details = await repository.loanDetailsFor(saved.id);
+    expect(details, isNotNull);
+    expect(details!.originalMinor, 2000000);
+    expect(details.rateDecimal, '0.07');
+    expect(details.rateType, 'fixed');
+    expect(details.emiMinor, 42000);
+    expect(details.emiDay, 30);
+    expect(details.endDate, '2028-08-30');
+  });
+
+  test('a loan without an original amount uses the amount left', () async {
+    final saved = await gateway.createLoan(
+      LoanSetup(
+        name: 'Small loan',
+        currencyCode: 'USD',
+        amountLeftMinor: 100000,
+        emiMinor: 10000,
+        annualRate: Decimal.parse('0.05'),
+        rateType: LoanRateType.floating,
+        emiDay: 1,
+      ),
+    );
+    final details = await repository.loanDetailsFor(saved.id);
+    expect(details!.originalMinor, 100000);
+    expect(details.rateType, 'floating');
+  });
 }

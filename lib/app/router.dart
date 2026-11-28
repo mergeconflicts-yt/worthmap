@@ -27,6 +27,7 @@ import '../features/accounts/x42_add_chooser.dart';
 import '../features/accounts/x42b_account_editor.dart';
 import '../features/accounts/x42b_card_editor.dart';
 import '../features/accounts/x42b_deposit_editor.dart';
+import '../features/accounts/x42b_loan_editor.dart';
 import '../features/accounts/x42b_pension_editor.dart';
 import '../features/add/payment_draft.dart';
 import '../features/add/payment_models.dart';
@@ -149,6 +150,7 @@ final class ContourRouter {
     DepositGateway? deposits,
     PensionGateway? pensions,
     CardGateway? cards,
+    LoanGateway? loans,
     AccountDraftStore? accountDrafts,
     PaymentsGateway? payments,
     PaymentDraftStore? paymentDrafts,
@@ -177,6 +179,7 @@ final class ContourRouter {
         _deposits = deposits ?? const UnavailableDepositGateway(),
         _pensions = pensions ?? const UnavailablePensionGateway(),
         _cards = cards ?? const UnavailableCardGateway(),
+        _loans = loans ?? const UnavailableLoanGateway(),
         _accountDrafts = accountDrafts,
         _payments = payments ?? const UnavailablePaymentsGateway(),
         _paymentDrafts = paymentDrafts,
@@ -210,6 +213,9 @@ final class ContourRouter {
 
   /// The card port for X42b. The default is the factual unavailable state.
   final CardGateway _cards;
+
+  /// The loan port for X42b. The default is the factual unavailable state.
+  final LoanGateway _loans;
 
   /// The C01 draft store. The app composition injects the P13 adapter; null
   /// keeps the form in memory only.
@@ -391,6 +397,17 @@ final class ContourRouter {
                 AppRoute.accountEditor,
                 X42bCardEditor(
                   gateway: _cards,
+                  accounts: _accounts,
+                  onClose: () => _closeOrHome(context),
+                  onSaved: (AccountSummary account) => context.pop(account),
+                ),
+              );
+            }
+            if (kind == AccountKind.loan) {
+              return _screenScaffold(
+                AppRoute.accountEditor,
+                X42bLoanEditor(
+                  gateway: _loans,
                   accounts: _accounts,
                   onClose: () => _closeOrHome(context),
                   onSaved: (AccountSummary account) => context.pop(account),

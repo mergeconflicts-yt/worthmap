@@ -9,6 +9,7 @@
 
 import 'dart:convert';
 
+import 'package:decimal/decimal.dart';
 import 'package:drift/drift.dart';
 
 import '../../core/money.dart';
@@ -110,6 +111,39 @@ final class CardDetailsRow {
   final String? payingAccountId;
   final int? annualFeeMinor;
   final String? annualFeeDate;
+  final int revision;
+}
+
+/// SPEC 9.2, schema version 10: loan metadata on one account.
+final class LoanDetailsRow {
+  const LoanDetailsRow({
+    required this.id,
+    required this.accountId,
+    required this.originalMinor,
+    required this.rateDecimal,
+    required this.rateType,
+    required this.emiMinor,
+    required this.emiDay,
+    required this.revision,
+    this.nextResetDate,
+    this.endDate,
+    this.prepaymentRule,
+    this.payingAccountId,
+    this.linkedAssetId,
+  });
+
+  final String id;
+  final String accountId;
+  final int originalMinor;
+  final String rateDecimal;
+  final String rateType;
+  final String? nextResetDate;
+  final int emiMinor;
+  final int emiDay;
+  final String? endDate;
+  final String? prepaymentRule;
+  final String? payingAccountId;
+  final String? linkedAssetId;
   final int revision;
 }
 
@@ -489,6 +523,149 @@ final class AccountRepository {
             payingAccountId,
             annualFeeMinor,
             annualFeeDate,
+            now,
+            current.id,
+          ],
+        );
+      },
+    );
+  }
+
+  /// The live loan metadata of [accountId], or null when none is stored.
+  Future<LoanDetailsRow?> loanDetailsFor(String accountId) async {
+    final row = await _db.customSelect(
+      'SELECT id, account_id, original_minor, rate_decimal, rate_type, '
+      'next_reset_date, emi_minor, emi_day, end_date, prepayment_rule, '
+      'paying_account_id, linked_asset_id, revision FROM loan_details '
+      'WHERE account_id = ? AND deleted_at IS NULL',
+      variables: [Variable(accountId)],
+    ).getSingleOrNull();
+    if (row == null) {
+      return null;
+    }
+    return LoanDetailsRow(
+      id: row.data['id'] as String,
+      accountId: row.data['account_id'] as String,
+      originalMinor: row.data['original_minor'] as int,
+      rateDecimal: row.data['rate_decimal'] as String,
+      rateType: row.data['rate_type'] as String,
+      nextResetDate: row.data['next_reset_date'] as String?,
+      emiMinor: row.data['emi_minor'] as int,
+      emiDay: row.data['emi_day'] as int,
+      endDate: row.data['end_date'] as String?,
+      prepaymentRule: row.data['prepayment_rule'] as String?,
+      payingAccountId: row.data['paying_account_id'] as String?,
+      linkedAssetId: row.data['linked_asset_id'] as String?,
+      revision: row.data['revision'] as int,
+    );
+  }
+
+  /// Saves one loan metadata row. Pass [current] to edit; null inserts.
+  WritePlan planSaveLoanDetails({
+    required String id,
+    required String accountId,
+    required int originalMinor,
+    required Decimal rate,
+    required String rateType,
+    required int emiMinor,
+    required int emiDay,
+    String? endDate,
+    String? payingAccountId,
+    LoanDetailsRow? current,
+  }) {
+    if (originalMinor < 0) {
+      throw ArgumentError.value(originalMinor, 'originalMinor', 'Not negative');
+    }
+    if (rate < Decimal.zero) {
+      throw ArgumentError.value(rate, 'rate', 'Not negative');
+    }
+    if (rateType != 'fixed' && rateType != 'floating') {
+      throw ArgumentError.value(rateType, 'rateType', 'fixed or floating');
+    }
+    if (emiMinor < 0) {
+      throw ArgumentError.value(emiMinor, 'emiMinor', 'Not negative');
+    }
+    if (emiDay < 1 || emiDay > 31) {
+      throw ArgumentError.value(emiDay, 'emiDay', '1 to 31');
+    }
+    if (payingAccountId != null && payingAccountId == accountId) {
+      throw ArgumentError.value(
+        payingAccountId,
+        'payingAccountId',
+        'Cannot be the loan itself',
+      );
+    }
+    final now = _nowMs();
+    final rateText = rate.toString();
+    if (current == null) {
+      return WritePlan(
+        changes: <ChangeLogEntry>[
+          ChangeLogEntry(
+            entityId: id,
+            toRevision: 1,
+            changeKind: 'create',
+            afterJson: jsonEncode(<String, Object?>{
+              'accountId': accountId,
+              'originalMinor': originalMinor,
+              'rate': rateText,
+              'rateType': rateType,
+            }),
+            schemaVersion: 1,
+          ),
+        ],
+        apply: () async {
+          await _db.customStatement(
+            'INSERT INTO loan_details (id, created_at, updated_at, '
+            'deleted_at, revision, account_id, original_minor, rate_decimal, '
+            'rate_type, next_reset_date, emi_minor, emi_day, end_date, '
+            'prepayment_rule, paying_account_id, linked_asset_id) '
+            'VALUES (?, ?, ?, NULL, 1, ?, ?, ?, ?, NULL, ?, ?, ?, NULL, ?, '
+            'NULL)',
+            [
+              id,
+              now,
+              now,
+              accountId,
+              originalMinor,
+              rateText,
+              rateType,
+              emiMinor,
+              emiDay,
+              endDate,
+              payingAccountId,
+            ],
+          );
+        },
+      );
+    }
+    return WritePlan(
+      changes: <ChangeLogEntry>[
+        ChangeLogEntry(
+          entityId: current.id,
+          fromRevision: current.revision,
+          toRevision: current.revision + 1,
+          changeKind: 'edit',
+          beforeJson: jsonEncode(<String, Object?>{
+            'emiMinor': current.emiMinor,
+          }),
+          afterJson: jsonEncode(<String, Object?>{'emiMinor': emiMinor}),
+          schemaVersion: 1,
+        ),
+      ],
+      apply: () async {
+        await _db.customStatement(
+          'UPDATE loan_details SET original_minor = ?, rate_decimal = ?, '
+          'rate_type = ?, emi_minor = ?, emi_day = ?, end_date = ?, '
+          'paying_account_id = ?, updated_at = ?, revision = revision + 1 '
+          'WHERE id = ?',
+          [
+            originalMinor,
+            rateText,
+            rateType,
+            emiMinor,
+            emiDay,
+            endDate,
+            payingAccountId,
             now,
             current.id,
           ],

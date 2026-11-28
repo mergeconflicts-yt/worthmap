@@ -235,6 +235,65 @@ abstract interface class PensionGateway {
   Future<AccountSummary> createPension(PensionSetup setup);
 }
 
+/// SPEC 9.2: how a loan rate moves.
+enum LoanRateType {
+  fixed('fixed'),
+  floating('floating');
+
+  const LoanRateType(this.databaseValue);
+
+  final String databaseValue;
+
+  /// Maps a stored type. An unknown value reads as fixed, never a guess.
+  static LoanRateType fromDatabase(String value) =>
+      value == floating.databaseValue ? floating : fixed;
+}
+
+/// SPEC 6.6, X42b: one loan and its repayment facts.
+///
+/// The amount left is owed, always zero or more. The original amount is the
+/// amount borrowed; a new loan defaults it to the amount left.
+final class LoanSetup {
+  const LoanSetup({
+    required this.name,
+    required this.currencyCode,
+    required this.amountLeftMinor,
+    required this.emiMinor,
+    required this.annualRate,
+    required this.rateType,
+    required this.emiDay,
+    this.originalMinor,
+    this.lender,
+    this.endDate,
+    this.payingAccountId,
+    this.includeInNetWorth = true,
+  });
+
+  final String name;
+  final String currencyCode;
+  final int amountLeftMinor;
+  final int emiMinor;
+
+  /// The rate as a fraction (0.07 is 7%).
+  final Decimal annualRate;
+  final LoanRateType rateType;
+  final int emiDay;
+
+  /// The amount borrowed. Null uses [amountLeftMinor].
+  final int? originalMinor;
+  final String? lender;
+  final LocalDate? endDate;
+  final String? payingAccountId;
+  final bool includeInNetWorth;
+
+  int get originalAmountMinor => originalMinor ?? amountLeftMinor;
+}
+
+/// SPEC 6.6: the loan save port.
+abstract interface class LoanGateway {
+  Future<AccountSummary> createLoan(LoanSetup setup);
+}
+
 /// SPEC 6.6, X42b: one credit card and its statement facts.
 ///
 /// The statement and due days are 1 to 31; the stored row requires both. The
@@ -297,6 +356,15 @@ class AccountsError implements Exception {
 
   @override
   String toString() => 'AccountsError(${code.name})';
+}
+
+/// The placeholder loan gateway before the app composition mounts the vault.
+final class UnavailableLoanGateway implements LoanGateway {
+  const UnavailableLoanGateway();
+
+  @override
+  Future<AccountSummary> createLoan(LoanSetup setup) async =>
+      throw const AccountsError(AccountsErrorCode.notWired);
 }
 
 /// The placeholder card gateway before the app composition mounts the vault.

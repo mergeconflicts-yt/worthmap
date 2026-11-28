@@ -26,7 +26,12 @@ import '../features/accounts/account_models.dart';
 /// One [createAccount] call writes the account, the inclusive anchor, the
 /// selected pointer and the ChangeLog entries in one command.
 final class SqlAccountsGateway
-    implements AccountsGateway, DepositGateway, PensionGateway, CardGateway {
+    implements
+        AccountsGateway,
+        DepositGateway,
+        PensionGateway,
+        CardGateway,
+        LoanGateway {
   SqlAccountsGateway({
     required this.accounts,
     required this.commands,
@@ -355,6 +360,83 @@ final class SqlAccountsGateway
       kind: AccountKind.card,
       currencyCode: setup.currencyCode,
       balanceMinor: -setup.balanceMinor,
+    );
+  }
+
+  /// SPEC 6.6: one loan with its repayment facts.
+  ///
+  /// The amount left is stored signed (a liability is negative). The original
+  /// amount defaults to the amount left for a new loan. The rate stays a
+  /// decimal fraction in the stored row (SCHEMA-LOAN-RATE).
+  @override
+  Future<AccountSummary> createLoan(LoanSetup setup) async {
+    if (setup.amountLeftMinor < 0 || setup.emiMinor < 0) {
+      throw ArgumentError('A loan amount is not negative');
+    }
+    final accountId = newId();
+    final anchorId = newId();
+    final operationId = newId();
+    final create = accounts.planCreateAccount(
+      id: accountId,
+      name: setup.name,
+      type: AccountKind.loan.databaseType,
+      currency: setup.currencyCode,
+      institution: setup.lender,
+      isLiability: true,
+      includeInNetWorth: setup.includeInNetWorth,
+    );
+    final opening = accounts.planSetOpeningBalance(
+      accountId: accountId,
+      anchorId: anchorId,
+      date: today().toString(),
+      balanceMinor: -setup.amountLeftMinor,
+      currency: setup.currencyCode,
+    );
+    final details = accounts.planSaveLoanDetails(
+      id: newId(),
+      accountId: accountId,
+      originalMinor: setup.originalAmountMinor,
+      rate: setup.annualRate,
+      rateType: setup.rateType.databaseValue,
+      emiMinor: setup.emiMinor,
+      emiDay: setup.emiDay,
+      endDate: setup.endDate?.toString(),
+      payingAccountId: setup.payingAccountId,
+    );
+    final combined = WritePlan(
+      changes: <ChangeLogEntry>[
+        ...create.changes,
+        ...opening.changes,
+        ...details.changes,
+      ],
+      apply: () async {
+        await create.apply();
+        await opening.apply();
+        await details.apply();
+      },
+    );
+    await commands.prepare(
+      operationId: operationId,
+      commandType: 'account.createLoan',
+      draftId: newId(),
+      formType: 'loan',
+      payloadJson: '{"v":1}',
+      payloadVersion: 1,
+      codecVersion: 1,
+      schemaVersion: 1,
+    );
+    await commands.execute(
+      operationId: operationId,
+      changes: combined.changes,
+      effects: combined.apply,
+      resultJson: '{}',
+    );
+    return AccountSummary(
+      id: accountId,
+      name: setup.name,
+      kind: AccountKind.loan,
+      currencyCode: setup.currencyCode,
+      balanceMinor: -setup.amountLeftMinor,
     );
   }
 
