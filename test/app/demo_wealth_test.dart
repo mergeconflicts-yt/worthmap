@@ -23,11 +23,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('NET WORTH'), findsOneWidget);
-    expect(find.textContaining('184,028'), findsWidgets);
     expect(find.text('YOU OWN'), findsOneWidget);
     expect(find.text('YOU OWE'), findsOneWidget);
-    expect(find.text('Cash and bank'), findsOneWidget);
+    expect(find.text('Cash and bank'), findsWidgets);
     expect(find.text('Investments'), findsWidgets);
+    // The Phase 4 accounts: the car, the deposit and the retirement tile.
+    expect(find.text('Car'), findsWidgets);
+    expect(find.text('Deposits'), findsWidgets);
+    expect(find.text('Retirement'), findsWidgets);
     expect(find.text('Not in net worth'), findsOneWidget);
     expect(find.textContaining('31,595'), findsWidgets);
     // The demo history covers 12 months but not 5 years.

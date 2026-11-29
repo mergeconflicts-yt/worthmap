@@ -9,6 +9,9 @@
 // DECISION-PENDING: PF-01, T07-CIPHER-BUILD.
 library;
 
+import 'dart:convert';
+
+import 'package:decimal/decimal.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../core/dates.dart';
@@ -36,10 +39,12 @@ import '../../features/import/import_models.dart';
 import '../account_detail_gateway.dart';
 import '../account_draft_store.dart';
 import '../accounts_gateway.dart';
+import '../cash_flow_gateway.dart';
 import '../history_gateway.dart';
 import '../home_gateway.dart';
 import '../import_gateway.dart';
 import '../inbox_gateway.dart';
+import '../owe_gateway.dart';
 import '../payment_draft_store.dart';
 import '../payments_gateway.dart';
 import '../payments_read_gateway.dart';
@@ -231,6 +236,112 @@ final class DemoComposition {
       );
       // Keep the brokerage id used by the closing balance read.
       assert(brokerage.isNotEmpty);
+      final car = await createAccount('Car', 'vehicle', 'USD', 1200000);
+      final loan = await createAccount(
+        'Car loan',
+        'loan',
+        'USD',
+        840000,
+        liability: true,
+      );
+      final deposit = await createAccount(
+        'Harbor term deposit',
+        'deposit',
+        'USD',
+        1000000,
+      );
+      final pension = await createAccount(
+        'Workplace pension',
+        'pension',
+        'USD',
+        2270000,
+      );
+
+      // Value rules and debt details (SPEC 9.2; P4-VALUE-METHOD-BASIS).
+      LocalDate thisYear(int month, int dayOfMonth) =>
+          LocalDate(today.year, month, dayOfMonth);
+      Future<void> saveRule(
+        String accountId,
+        String method,
+        Map<String, Object?> parameters,
+      ) async {
+        await run(
+          accounts.planSaveRule(
+            id: nextId(),
+            accountId: accountId,
+            method: method,
+            parametersJson:
+                jsonEncode(<String, Object?>{'v': 1, ...parameters}),
+          ),
+          'account.saveRule',
+          'rule',
+          '{"v":1}',
+        );
+      }
+
+      await saveRule(car, 'depreciation', <String, Object?>{
+        'annualRate': '0.10',
+      });
+      await saveRule(deposit, 'interest', <String, Object?>{
+        'annualRate': '0.041',
+        'compounding': 'monthly',
+        'start': thisYear(2, 12).toString(),
+        'maturity': thisYear(11, 12).toString(),
+        'renewsAutomatically': false,
+      });
+      await saveRule(pension, 'contribution', <String, Object?>{
+        'monthlyContributionMinor': 50000,
+        'employerContributionMinor': 0,
+        'annualRate': '0.05',
+        'contributionDay': 31,
+      });
+      await run(
+        accounts.planSaveLoanDetails(
+          id: nextId(),
+          accountId: loan,
+          originalMinor: 2000000,
+          rate: Decimal.parse('0.07'),
+          rateType: 'fixed',
+          emiMinor: 42000,
+          emiDay: 30,
+          endDate: '2028-08-30',
+          payingAccountId: checking,
+        ),
+        'account.saveLoanDetails',
+        'loan',
+        '{"v":1}',
+      );
+      await run(
+        accounts.planSaveCardDetails(
+          id: nextId(),
+          accountId: card,
+          creditLimitMinor: 600000,
+          statementDay: 12,
+          dueDay: 22,
+          minimumRuleJson: '{"v":1,"source":"statement"}',
+          payingAccountId: checking,
+          annualFeeMinor: 9500,
+          annualFeeDate: LocalDate(today.year + 1, 2, 2).toString(),
+        ),
+        'account.saveCardDetails',
+        'card',
+        '{"v":1}',
+      );
+      // The newest card statement: the current month's close and due date.
+      await db.customStatement(
+        'INSERT INTO card_statements (id, created_at, updated_at, deleted_at, '
+        'revision, account_id, close_date, due_date, full_amount_minor, '
+        'minimum_minor, currency, source_identity_id, supersedes_statement_id) '
+        "VALUES (?, ?, ?, NULL, 1, ?, ?, ?, 124000, 4000, 'USD', NULL, NULL)",
+        [
+          nextId(),
+          clockUtc().millisecondsSinceEpoch,
+          clockUtc().millisecondsSinceEpoch,
+          card,
+          thisYear(today.month, 12).toString(),
+          thisYear(today.month, 22).toString(),
+        ],
+      );
 
       // Categories.
       const expenseNames = <String>[
@@ -656,6 +767,18 @@ final class DemoComposition {
       owedToYouMinor: 264000,
       dividendsMinor: 24500,
     );
+    final cashFlowGateway = SqlCashFlowGateway(
+      accounts: accounts,
+      occurrences: occurrences,
+      today: () => today,
+    );
+    final oweGateway = SqlOweGateway(
+      accounts: accounts,
+      payments: paymentReads,
+      today: () => today,
+      cashFlow: cashFlowGateway,
+      spending: spendingGateway,
+    );
     final historyGateway = SqlHistoryGateway(
       history: historyRepository,
       payments: payments,
@@ -671,7 +794,10 @@ final class DemoComposition {
       pensions: accountsGateway,
       cards: accountsGateway,
       loans: accountsGateway,
+      vehicles: accountsGateway,
       accountDetails: accountDetailGateway,
+      cashFlow: cashFlowGateway,
+      owe: oweGateway,
       accountDrafts: SqlAccountDraftStore(drafts: drafts, newId: nextId),
       payments: paymentsGateway,
       paymentDrafts: SqlPaymentDraftStore(drafts: drafts, newId: nextId),
