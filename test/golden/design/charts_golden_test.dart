@@ -19,7 +19,7 @@ void main() {
       testWidgets('charts ${theme.$1} ${scale}x', (tester) async {
         await loadContourFonts();
         await tester.binding.setSurfaceSize(
-          Size(420, scale == 1.0 ? 3400 : 4400),
+          Size(420, scale == 1.0 ? 3900 : 5100),
         );
         addTearDown(() => tester.binding.setSurfaceSize(null));
 

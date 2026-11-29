@@ -4,6 +4,7 @@ import 'package:contour/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'fake_cash_flow_gateway.dart';
 import 'fake_plan_gateway.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
@@ -45,6 +46,32 @@ void main() {
 
     expect(find.text('30 November 2026'), findsOneWidget);
     expect(find.text('Rent'), findsWidgets);
+  });
+
+  testWidgets('X50 shows the cash flow row and opens X50b', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(600, 3200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    var opened = 0;
+    await tester.pumpWidget(
+      _wrap(
+        X50Plan(
+          gateway: FakePlanGateway(),
+          cashFlow: FakeCashFlowGateway(current: cashFlowPlanRowView()),
+          onOpenCashFlow: () => opened++,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cash flow until 1 Dec'), findsOneWidget);
+    expect(
+      find.text(r'Checking lowest · 30 Nov · $4,650'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Cash flow until 1 Dec'));
+    await tester.pumpAndSettle();
+    expect(opened, 1);
   });
 
   testWidgets('X50 shows the load failure state', (tester) async {

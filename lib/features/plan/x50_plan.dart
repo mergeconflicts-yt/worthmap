@@ -12,13 +12,25 @@ import '../../core/dates.dart';
 import '../../core/money.dart';
 import '../../design/design.dart';
 import '../../l10n/generated/app_localizations.dart';
+import 'cash_flow_models.dart';
 import 'plan_models.dart';
 
 /// X50: the calendar, the glyphs and the payment list.
 class X50Plan extends StatefulWidget {
-  const X50Plan({required this.gateway, super.key});
+  const X50Plan({
+    required this.gateway,
+    this.cashFlow,
+    this.onOpenCashFlow,
+    super.key,
+  });
 
   final PlanGateway gateway;
+
+  /// X50b: the cash flow summary behind the calendar row. Null shows no row.
+  final CashFlowGateway? cashFlow;
+
+  /// Opens X50b. Null leaves the row without a route.
+  final VoidCallback? onOpenCashFlow;
 
   @override
   State<X50Plan> createState() => _X50PlanState();
@@ -26,6 +38,7 @@ class X50Plan extends StatefulWidget {
 
 class _X50PlanState extends State<X50Plan> {
   PlanView? _view;
+  CashFlowView? _cashFlow;
   bool _loading = true;
   bool _failed = false;
 
@@ -42,11 +55,22 @@ class _X50PlanState extends State<X50Plan> {
     });
     try {
       final view = await widget.gateway.load();
+      CashFlowView? cashFlow;
+      final gateway = widget.cashFlow;
+      if (gateway != null) {
+        try {
+          cashFlow = await gateway.load();
+        } on Object {
+          // A failed summary leaves no row; the calendar still shows.
+          cashFlow = null;
+        }
+      }
       if (!mounted) {
         return;
       }
       setState(() {
         _view = view;
+        _cashFlow = cashFlow;
         _loading = false;
       });
     } on Object {
@@ -90,26 +114,34 @@ class _X50PlanState extends State<X50Plan> {
         variant: GlassCardVariant.stage,
         title: formatMonthYear(view.today),
         meta: l.planMeta(formatDate(view.rangeEnd, DateStyle.short)),
-        child: SymbolCalendar(
-          first: view.rangeStart,
-          last: view.rangeEnd,
-          today: view.today,
-          entries: <CalendarEntry>[
-            for (final event in view.events)
-              CalendarEntry(
-                date: event.date,
-                mark: switch (event.kind) {
-                  PlanEventKind.income => CalendarMark.income,
-                  PlanEventKind.investing => CalendarMark.investing,
-                  PlanEventKind.spending => CalendarMark.spending,
-                },
+        child: Column(
+          children: <Widget>[
+            SymbolCalendar(
+              first: view.rangeStart,
+              last: view.rangeEnd,
+              today: view.today,
+              entries: <CalendarEntry>[
+                for (final event in view.events)
+                  CalendarEntry(
+                    date: event.date,
+                    mark: switch (event.kind) {
+                      PlanEventKind.income => CalendarMark.income,
+                      PlanEventKind.investing => CalendarMark.investing,
+                      PlanEventKind.spending => CalendarMark.spending,
+                    },
+                  ),
+              ],
+              onDay: (LocalDate date) => _openDay(l, view, date),
+              spokenLabel: (LocalDate date, int count) => l.calendarSpoken(
+                count,
+                formatDate(date, DateStyle.monthYear),
               ),
+            ),
+            if (_cashFlow != null) ...<Widget>[
+              const VSpace(Space.s),
+              _cashFlowRow(l, _cashFlow!),
+            ],
           ],
-          onDay: (LocalDate date) => _openDay(l, view, date),
-          spokenLabel: (LocalDate date, int count) => l.calendarSpoken(
-            count,
-            formatDate(date, DateStyle.monthYear),
-          ),
         ),
       ),
       const VSpace(Space.card),
@@ -142,6 +174,28 @@ class _X50PlanState extends State<X50Plan> {
         ),
       ],
     ];
+  }
+
+  Widget _cashFlowRow(AppLocalizations l, CashFlowView view) {
+    final forecast = view.forecast;
+    final lowest = forecast.lowest;
+    final amount = lowest == null
+        ? l.wealthMissing
+        : formatValueState(
+            ValueSpec.real(lowest.balance!),
+            trimZeroFraction: true,
+          ).text;
+    final day = lowest == null
+        ? formatDate(view.horizonEnd, DateStyle.short)
+        : formatDate(lowest.date, DateStyle.short);
+    return SelectRow(
+      name: l.x50bRowTitle(
+        formatDate(view.horizonEnd, DateStyle.short),
+      ),
+      line: l.x50bRowLine(view.accountName, day, amount),
+      semanticLabel: l.x50bRowLine(view.accountName, day, amount),
+      onTap: widget.onOpenCashFlow,
+    );
   }
 
   Widget _row(AppLocalizations l, PlanEvent event, String currencyCode) {

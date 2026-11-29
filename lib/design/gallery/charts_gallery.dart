@@ -7,6 +7,7 @@ import '../charts/chart_tone.dart';
 import '../charts/period_bar_chart.dart';
 import '../charts/ring_meter.dart';
 import '../charts/split_bar.dart';
+import '../charts/step_chart.dart';
 import '../components/hero/ob_hero.dart';
 import '../format/hidden_amounts.dart';
 import '../format/money_format.dart';
@@ -74,6 +75,16 @@ class ChartsGallery extends StatelessWidget {
     BillingMark(day: 10, name: 'Spotify', amount: _usd(11), paid: true),
     BillingMark(day: 18, name: 'Netflix', amount: _usd(18)),
     BillingMark(day: 20, name: 'Phone', amount: _usd(45)),
+  ];
+
+  /// The Appendix A cash flow: event days only (SCREENS X50b).
+  static final List<StepPoint> _steps = <StepPoint>[
+    StepPoint(label: '13 Oct', amount: _usd(6450)),
+    StepPoint(label: '20 Oct', amount: _usd(6405)),
+    StepPoint(label: '22 Oct', amount: _usd(5165)),
+    StepPoint(label: '25 Oct', amount: _usd(4665)),
+    StepPoint(label: '28 Oct', amount: _usd(4455)),
+    StepPoint(label: '30 Oct', amount: _usd(4035)),
   ];
 
   static Widget _periodBars({bool hidden = false, bool hero = false}) =>
@@ -191,6 +202,12 @@ class ChartsGallery extends StatelessWidget {
             const _Heading('BillingStrip · empty'),
             _emptyBilling(),
             const VSpace(Space.xxl),
+            const _Heading('StepChart'),
+            StepChart(
+              title: 'Cash flow: 6,450 today, lowest 4,035 on 30 Oct',
+              points: _steps,
+            ),
+            const VSpace(Space.xxl),
             const _Heading('0bHero · period'),
             ObHero(
               kicker: 'SPENT',
@@ -249,6 +266,12 @@ class ChartsGallery extends StatelessWidget {
                       'State',
                     ],
                     marks: _billing,
+                  ),
+                  const VSpace(Space.xxl),
+                  StepChart(
+                    title: 'Cash flow: 6,450 today, lowest 4,035 on 30 Oct',
+                    points: _steps,
+                    hidden: true,
                   ),
                   const VSpace(Space.xxl),
                   ObHero(

@@ -51,8 +51,10 @@ import '../features/import/import_models.dart';
 import '../features/import/x63_import.dart';
 import '../features/inbox/inbox_models.dart';
 import '../features/inbox/x60_inbox.dart';
+import '../features/plan/cash_flow_models.dart';
 import '../features/plan/plan_models.dart';
 import '../features/plan/x50_plan.dart';
+import '../features/plan/x50b_cash_flow.dart';
 import '../features/settings/x80_settings.dart';
 import '../features/settings/x86_privacy.dart';
 import '../features/spending/c02_schedule_editor.dart';
@@ -91,6 +93,7 @@ enum AppRoute {
   retirementDetail('/x41c', 'X41c'),
   depositDetail('/x41f', 'X41f'),
   carDetail('/x41e', 'X41e'),
+  cashFlow('/x50b', 'X50b'),
   paymentAdd('/x20', 'X20'),
   transferAdd('/x26', 'X26'),
   voiceCapture('/x24', 'X24'),
@@ -177,6 +180,7 @@ final class ContourRouter {
     HomeGateway? home,
     WealthGateway? wealth,
     PlanGateway? plan,
+    CashFlowGateway? cashFlow,
     ImportGateway? imports,
     ImportFileIntake? importFiles,
     ImportPasswordVault? importPasswords,
@@ -209,6 +213,7 @@ final class ContourRouter {
         _home = home,
         _wealth = wealth ?? const UnavailableWealthGateway(),
         _plan = plan ?? const UnavailablePlanGateway(),
+        _cashFlow = cashFlow ?? const UnavailableCashFlowGateway(),
         _imports = imports ?? const UnavailableImportGateway(),
         _importFiles = importFiles ?? const PlatformImportFileIntake(),
         _importPasswords = importPasswords;
@@ -231,6 +236,9 @@ final class ContourRouter {
 
   /// The loan port for X42b. The default is the factual unavailable state.
   final LoanGateway _loans;
+
+  /// The X50b port. The default is the unavailable state.
+  final CashFlowGateway _cashFlow;
 
   /// The vehicle port for X42b. The default is the unavailable state.
   final VehicleGateway _vehicles;
@@ -601,7 +609,22 @@ final class ContourRouter {
           name: AppRoute.plan.screenId,
           builder: (context, state) => _screenScaffold(
             AppRoute.plan,
-            X50Plan(gateway: _plan),
+            X50Plan(
+              gateway: _plan,
+              cashFlow: _cashFlow,
+              onOpenCashFlow: () => context.push(AppRoute.cashFlow.path),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoute.cashFlow.path,
+          name: AppRoute.cashFlow.screenId,
+          builder: (context, state) => _screenScaffold(
+            AppRoute.cashFlow,
+            X50bCashFlow(
+              gateway: _cashFlow,
+              onBack: () => _closeOrHome(context),
+            ),
           ),
         ),
         GoRoute(

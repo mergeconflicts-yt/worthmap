@@ -24,7 +24,7 @@ Section sectionForRoute(AppRoute route) {
     AppRoute.depositDetail ||
     AppRoute.carDetail =>
       Section.wealth,
-    AppRoute.plan => Section.plan,
+    AppRoute.plan || AppRoute.cashFlow => Section.plan,
     AppRoute.paymentAdd => Section.spending,
     AppRoute.transferAdd ||
     AppRoute.voiceCapture ||

@@ -50,12 +50,15 @@ backup":
     an inclusive opening balance (P21). The deposit form is not built.
   - X10 Home with data in the debug demo (DECISIONS `P4-HOME-DATA`). The
     release path still shows X03 until the vault composition.
+  - P4-20 cash flow: the domain forecast, `StepChart`, X50b and the X50 row
+    (2026-11-29). The X51 before/after rows and the dated Add wait for a dated
+    payment draft.
 - Absent and needed in this phase:
   - The rest of the account detail family (X41d), X40b, X46, X47, X48 and
     X49.
   - The whole investments model: securities, holdings, lots, investment
     transactions, realised gain, quotes and FX.
-  - The X43 family, X89, X11–X15, X50b, X70, X71 and X83.
+  - The X43 family, X89, X11–X15, X70, X71 and X83.
 - Schema: the reference DDL already holds `accounts`, `balance_anchors`,
   `current_balance_anchors`, `securities`, `price_quotes`, `current_quotes`,
   `manual_quotes`, `fx_observations`, `holdings`, `investment_transactions`,
@@ -632,6 +635,29 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   the step chart and the table agree; goldens.
 - Evidence: forecast unit tests, widget tests, goldens. Reviewer: product and
   finance.
+- Status (2026-11-29): the forecast, the step chart, X50b and the X50 row are
+  built.
+  - `lib/domain/forecast/cash_forecast.dart` projects one account day by day
+    on event days only. A Missing opening balance or amount keeps every later
+    balance Missing (F14-C); the lowest balance includes the opening point.
+    Tests: `test/domain/forecast/cash_forecast_test.dart` (12).
+  - `lib/design/charts/step_chart.dart` (`StepChart`): the step shape, the
+    lowest point's end-point mark, a zero line below zero, the hidden state.
+    Added to the charts gallery and its four goldens.
+  - `SqlCashFlowGateway` (`lib/app/cash_flow_gateway.dart`) picks the first
+    cash account, reads its balance and the occurrences to the next income
+    (or 30 days), and applies the kinds in DECISIONS `X50B-CASH-KINDS`.
+    Tests: `test/features/plan/cash_flow_gateway_test.dart` (7): F14-A figures,
+    the card charge on the card, the 30-day horizon, a Missing amount, an
+    estimated amount, no cash account and no balance.
+  - `X50bCashFlow` (`lib/features/plan/x50b_cash_flow.dart`) shows the hero,
+    the step chart, the payments card with its meta and caption, and the three
+    states. Tests: `test/features/plan/x50b_cash_flow_test.dart` (5), plus four
+    goldens. The X50 calendar gains the cash flow row that opens it (one test,
+    four updated goldens).
+- Remaining: the X51 before/after balance rows and "Add a payment on [date]"
+  need a dated payment draft (F14-E); the day sheet already keeps the caller
+  month and day. A dividend schedule needs a decision (`X50B-CASH-KINDS`).
 
 ### P4-21 — Monthly close and month summary (X70, X71)
 

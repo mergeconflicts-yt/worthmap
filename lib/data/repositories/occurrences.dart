@@ -838,18 +838,24 @@ final class OccurrenceRepository {
     ).toString();
   }
 
-  /// Upcoming occurrences in a date window, with the schedule name.
+  /// Unsettled occurrences in a date window, with the schedule name.
+  ///
+  /// An occurrence with a current decision is settled (accepted, edited,
+  /// matched, skipped or cancelled), so it is not returned: its payment is
+  /// already in a balance and must not be forecast twice (F14-B).
   Future<List<UpcomingOccurrenceRow>> upcomingBetween({
     required LocalDate from,
     required LocalDate to,
   }) async {
     final rows = await _db.customSelect(
       'SELECT o.id, o.schedule_id, o.date, o.amount_minor, o.currency, '
-      's.name, s.kind '
+      'o.amount_state, s.name, s.kind, s.account_id '
       'FROM scheduled_occurrences o '
       'JOIN schedules s ON s.id = o.schedule_id '
       'WHERE o.deleted_at IS NULL AND s.deleted_at IS NULL '
       'AND o.date >= ? AND o.date <= ? '
+      'AND NOT EXISTS (SELECT 1 FROM current_occurrence_decisions c '
+      'WHERE c.occurrence_id = o.id) '
       'ORDER BY o.date, o.id',
       variables: <Variable<Object>>[
         Variable<String>(from.toString()),
@@ -866,6 +872,8 @@ final class OccurrenceRepository {
           date: row.data['date'] as String,
           amountMinor: row.data['amount_minor'] as int?,
           currency: row.data['currency'] as String,
+          accountId: row.data['account_id'] as String?,
+          amountState: row.data['amount_state'] as String? ?? 'known',
         ),
     ];
   }
@@ -1198,6 +1206,8 @@ final class UpcomingOccurrenceRow {
     required this.date,
     required this.amountMinor,
     required this.currency,
+    this.accountId,
+    this.amountState = 'known',
   });
 
   final String id;
@@ -1207,4 +1217,10 @@ final class UpcomingOccurrenceRow {
   final String date;
   final int? amountMinor;
   final String currency;
+
+  /// The paying account of the rule, or null when the rule names none.
+  final String? accountId;
+
+  /// `scheduled_occurrences.amount_state`: known, estimated or missing.
+  final String amountState;
 }
