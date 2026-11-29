@@ -540,6 +540,20 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   idempotent; incomplete broker rows stay drafts.
 - Evidence: domain tests with 13.12 fixtures, repository tests. Reviewer:
   product and finance + privacy and security.
+- Status (2026-11-29): the `G03` gate is closed (DECISIONS `CLOSED-G03`). The
+  domain half is built in `lib/domain/investments/`:
+  - `position.dart`: the average-cost engine over the eight transaction
+    types. Buy fees and taxes stay in cost; a sale's fees and tax reduce its
+    proceeds; the realised gain is fixed at the sale; a split changes the
+    quantity only; an in-kind transfer keeps the basis; a vest adds shares at
+    the vest value; a dividend changes no position. A missing price leaves the
+    value Missing. Tests: 11, including the Appendix A VTI and NVDA values.
+  - `position_observation.dart`: an observation carries quantity or value
+    only, never cost; a repeated source identity is dropped (F12-A, F12-B);
+    the latest observation per security wins. Tests: 7.
+  - The data half is next: the typed reads and writers over `securities`,
+    `holdings`, `investment_transactions`, `lots`, `lot_allocations` and
+    `position_observations`, with the Appendix A fixture and F12-C to F12-E.
 
 ### P4-12 — Prices, FX and the offline state (X89)
 
