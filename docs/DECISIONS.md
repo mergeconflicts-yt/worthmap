@@ -244,6 +244,31 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 
 ## Decided
 
+### P4-COST-BASIS
+
+- Decision (2026-11-29). Invested and realised are held in the main currency:
+  - Each acquisition adds its cost (shares × price, plus buy fees and tax) at
+    the purchase-date rate. A vest and a transfer in follow the same rule.
+  - A sale removes the average-cost share of the accumulated cost and fixes
+    its gain at the sale: net proceeds (less fees and tax) at the sale-date
+    rate, less the removed cost. The average is proportional, so a part sale
+    leaves the same cost per share.
+  - A split changes the quantity only. A transfer out removes its share of
+    the cost and takes no gain. A dividend does not change cost or invested;
+    dividends are a separate number.
+  - A missing rate for any acquisition, sale or transfer makes the invested
+    and realised result Missing, never zero. The screen shows Missing.
+  - Cash in an investment account is money put in: it adds to invested and
+    contributes no gain. Unrealised = value − invested. Unrealised % =
+    unrealised ÷ invested.
+  - Realised is reported for the asked year and all time.
+- Appendix A check. The demo ledger gives invested $98,199.74 (holdings
+  $92,200 + cash $5,999.74), unrealised +$31,600.26 (32.2% on cost) and 2026
+  realised +$2,140. The screen shows $31,600 and $2,140.
+- Files: `lib/domain/investments/invested.dart`,
+  `lib/data/repositories/portfolio.dart` (the FX history),
+  `lib/app/portfolio_gateway.dart`.
+
 ### P4-DEMO-PORTFOLIO
 
 - Decision (2026-11-29). The demo composition seeds the Appendix A portfolio

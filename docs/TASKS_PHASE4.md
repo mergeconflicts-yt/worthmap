@@ -677,6 +677,19 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
     DECISIONS `P4-DEMO-PORTFOLIO`.
   - Remaining: the cost basis (Unrealised, Realised), the Bubbles and Tree
     views, the period history, Regular investments and the total gain parts.
+- Status (2026-11-29, fourth step): the cost basis is built.
+  - `lib/domain/investments/invested.dart`: invested and realised in the main
+    currency at the purchase-date rates, average-cost removal on a sale, a
+    fixed realised gain, Missing on a missing rate. Tests:
+    `test/domain/investments/invested_test.dart` (10).
+  - `PortfolioRepository` reads the FX history for each foreign holding;
+    `preparePortfolio` fills Unrealised, its percent and Realised this year.
+    The gateway tests cover the arithmetic (11).
+  - X43 shows "+$31,600 · 32.2% on cost" and "+$2,140 · in 2026"; the demo
+    matches Appendix A. DECISIONS `P4-COST-BASIS`.
+  - Remaining: the Bubbles and Tree views, the period history, Regular
+    investments, the total gain parts, the rows to X43e/f/g/h/j, the holding
+    rows to X44 and the class badge.
 
 ### P4-14 — Holding detail (X44)
 
