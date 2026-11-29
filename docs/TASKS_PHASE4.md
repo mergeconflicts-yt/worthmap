@@ -668,8 +668,15 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
     (`X43-PERIOD-HISTORY`). The holdings card is List only (`X43-VIEWS`).
   - Remaining: the Bubbles and Tree views, the period history, Regular
     investments (`REGULAR-INVEST`), the total gain parts, the rows to X43e/f/
-    g/h/j, the holding rows to X44, the class badge, the demo portfolio
-    fixture and the X89 screen.
+    g/h/j, the holding rows to X44 and the class badge.
+- Status (2026-11-29, third step): the demo portfolio fixture is built.
+  - `lib/app/demo/investment_sample.dart` seeds the Appendix A holdings,
+    trades, quotes and FX in the demo vault. X43 in the demo now shows
+    $129,800, +$550, 12 holdings and the currency split. The sold VXUS holding
+    is skipped by the read. Test: `test/app/demo_investments_test.dart` (1).
+    DECISIONS `P4-DEMO-PORTFOLIO`.
+  - Remaining: the cost basis (Unrealised, Realised), the Bubbles and Tree
+    views, the period history, Regular investments and the total gain parts.
 
 ### P4-14 — Holding detail (X44)
 
