@@ -21,7 +21,8 @@ Section sectionForRoute(AppRoute route) {
     AppRoute.accountEditor ||
     AppRoute.accountDetail ||
     AppRoute.retirementDetail ||
-    AppRoute.depositDetail =>
+    AppRoute.depositDetail ||
+    AppRoute.carDetail =>
       Section.wealth,
     AppRoute.plan => Section.plan,
     AppRoute.paymentAdd => Section.spending,

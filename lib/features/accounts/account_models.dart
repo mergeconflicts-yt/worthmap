@@ -329,6 +329,44 @@ abstract interface class CardGateway {
   Future<AccountSummary> createCard(CardSetup setup);
 }
 
+/// SPEC 6.6, X42b: one vehicle and its depreciation rule.
+///
+/// The value is the last valuation and its date is the save date. A rate
+/// above zero makes a straight-line rule from that value (SPEC 9.2). An empty
+/// rate, or a zero, writes no rule: a rule that changes nothing adds no
+/// information, so the value stays real.
+final class VehicleSetup {
+  const VehicleSetup({
+    required this.name,
+    required this.currencyCode,
+    required this.valueMinor,
+    this.annualDepreciationRate,
+    this.includeInNetWorth = true,
+  });
+
+  final String name;
+  final String currencyCode;
+
+  /// The value at the valuation date.
+  final int valueMinor;
+
+  /// The loss as a fraction of the value each year (0.10 is 10%).
+  final Decimal? annualDepreciationRate;
+
+  final bool includeInNetWorth;
+
+  /// A rule exists only when the rate is above zero.
+  bool get hasRule {
+    final rate = annualDepreciationRate;
+    return rate != null && rate > Decimal.zero;
+  }
+}
+
+/// SPEC 6.6: the vehicle save port.
+abstract interface class VehicleGateway {
+  Future<AccountSummary> createVehicle(VehicleSetup setup);
+}
+
 /// The account data port. One call is one commit boundary group.
 abstract interface class AccountsGateway {
   /// Accounts by name. A closed or unreadable store returns an
@@ -384,6 +422,16 @@ final class UnavailablePensionGateway implements PensionGateway {
 
   @override
   Future<AccountSummary> createPension(PensionSetup setup) async =>
+      throw const AccountsError(AccountsErrorCode.notWired);
+}
+
+/// The placeholder vehicle gateway before the app composition mounts the
+/// vault.
+final class UnavailableVehicleGateway implements VehicleGateway {
+  const UnavailableVehicleGateway();
+
+  @override
+  Future<AccountSummary> createVehicle(VehicleSetup setup) async =>
       throw const AccountsError(AccountsErrorCode.notWired);
 }
 

@@ -356,4 +356,74 @@ void main() {
     expect(view.valueDate, LocalDate(2026, 9, 1));
     expect(view.daysPassed, 244);
   });
+
+  test('a vehicle depreciates from its last valuation', () async {
+    const car = '00000000-0000-7000-8000-0000000000d1';
+    await vault.database.customStatement(
+      'INSERT INTO accounts (id, created_at, updated_at, deleted_at, '
+      'revision, name, type, currency, institution, is_liability, is_liquid, '
+      'include_in_net_worth, archived) '
+      "VALUES (?, ?, ?, NULL, 1, 'Car', 'vehicle', 'USD', NULL, 0, 0, 1, 0)",
+      [car, nowMs, nowMs],
+    );
+    await vault.database.customStatement(
+      'INSERT INTO balance_anchors (id, created_at, updated_at, deleted_at, '
+      'revision, account_id, date, balance_minor, currency, source, '
+      'source_identity_id, inclusive, supersedes_anchor_id) '
+      "VALUES (?, ?, ?, NULL, 1, ?, '2026-05-21', 1250000, 'USD', 'manual', "
+      'NULL, 1, NULL)',
+      [_id(70), nowMs, nowMs, car],
+    );
+    await vault.database.customStatement(
+      'INSERT INTO current_balance_anchors (account_id, anchor_id, '
+      'selected_operation_id) VALUES (?, ?, ?)',
+      [car, _id(70), receipt],
+    );
+    await vault.database.customStatement(
+      'INSERT INTO valuation_rules (id, created_at, updated_at, deleted_at, '
+      'revision, account_id, method, parameters_json) '
+      "VALUES (?, ?, ?, NULL, 1, ?, 'depreciation', ?)",
+      [_id(71), nowMs, nowMs, car, '{"v":1,"annualRate":"0.10"}'],
+    );
+
+    final view = await gateway.loadVehicle(car);
+    expect(view, isNotNull);
+    expect(view!.anchorValueMinor, 1250000);
+    expect(view.anchorDate, LocalDate(2026, 5, 21));
+    // 146 days at 10% a year: 12,500 less 500.
+    expect(view.valueMinor, 1200000);
+    expect(view.annualRateText, '0.10');
+    expect(view.hasEstimate, isTrue);
+  });
+
+  test('a vehicle without a rule keeps its last valuation', () async {
+    const car = '00000000-0000-7000-8000-0000000000d2';
+    await vault.database.customStatement(
+      'INSERT INTO accounts (id, created_at, updated_at, deleted_at, '
+      'revision, name, type, currency, institution, is_liability, is_liquid, '
+      'include_in_net_worth, archived) '
+      "VALUES (?, ?, ?, NULL, 1, 'Old car', 'vehicle', 'USD', NULL, 0, 0, 1, "
+      '0)',
+      [car, nowMs, nowMs],
+    );
+    await vault.database.customStatement(
+      'INSERT INTO balance_anchors (id, created_at, updated_at, deleted_at, '
+      'revision, account_id, date, balance_minor, currency, source, '
+      'source_identity_id, inclusive, supersedes_anchor_id) '
+      "VALUES (?, ?, ?, NULL, 1, ?, '2026-09-30', 500000, 'USD', 'manual', "
+      'NULL, 1, NULL)',
+      [_id(72), nowMs, nowMs, car],
+    );
+    await vault.database.customStatement(
+      'INSERT INTO current_balance_anchors (account_id, anchor_id, '
+      'selected_operation_id) VALUES (?, ?, ?)',
+      [car, _id(72), receipt],
+    );
+
+    final view = await gateway.loadVehicle(car);
+    expect(view!.valueMinor, 500000);
+    expect(view.anchorDate, LocalDate(2026, 9, 30));
+    expect(view.hasEstimate, isFalse);
+    expect(view.annualRateText, isNull);
+  });
 }

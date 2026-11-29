@@ -167,6 +167,38 @@ final class DepositDetailView {
   bool get hasRule => start != null && maturity != null;
 }
 
+/// X41e: one vehicle and its depreciation estimate.
+final class VehicleDetailView {
+  const VehicleDetailView({
+    required this.id,
+    required this.name,
+    required this.currencyCode,
+    required this.includeInNetWorth,
+    required this.anchorValueMinor,
+    required this.anchorDate,
+    required this.valueMinor,
+    this.annualRateText,
+  });
+
+  final String id;
+  final String name;
+  final String currencyCode;
+  final bool includeInNetWorth;
+
+  /// The last real valuation (the solid point) and its date.
+  final int anchorValueMinor;
+  final LocalDate anchorDate;
+
+  /// The value today. It equals [anchorValueMinor] when no rule exists.
+  final int valueMinor;
+
+  /// The depreciation as a fraction (0.10 is 10%).
+  final String? annualRateText;
+
+  /// True when a rule projects the value.
+  bool get hasEstimate => annualRateText != null;
+}
+
 /// The X41 data port. One call is one commit boundary group.
 abstract interface class AccountDetailGateway {
   /// One account, or null when it is absent.
@@ -177,6 +209,9 @@ abstract interface class AccountDetailGateway {
 
   /// X41f: one term deposit with its estimate, or null when absent.
   Future<DepositDetailView?> loadDeposit(String accountId);
+
+  /// X41e: one vehicle with its estimate, or null when absent.
+  Future<VehicleDetailView?> loadVehicle(String accountId);
 
   /// X41b: records a real value and its date. The estimate restarts here.
   Future<void> setValue({
@@ -206,6 +241,10 @@ final class UnavailableAccountDetailGateway implements AccountDetailGateway {
 
   @override
   Future<DepositDetailView?> loadDeposit(String accountId) async =>
+      throw const AccountsError(AccountsErrorCode.notWired);
+
+  @override
+  Future<VehicleDetailView?> loadVehicle(String accountId) async =>
       throw const AccountsError(AccountsErrorCode.notWired);
 
   @override

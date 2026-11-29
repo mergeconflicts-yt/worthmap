@@ -296,6 +296,58 @@ final class SqlAccountDetailGateway implements AccountDetailGateway {
       };
 
   @override
+  Future<VehicleDetailView?> loadVehicle(String accountId) async {
+    final asOf = today();
+    final detail = await accounts.findById(
+      id: accountId,
+      asOf: asOf.toString(),
+    );
+    if (detail == null) {
+      return null;
+    }
+    final anchor = await accounts.currentAnchor(accountId);
+    if (anchor == null) {
+      return null;
+    }
+    final account = detail.account;
+    final currency = Currency.of(account.currency);
+    final anchorDate = LocalDate.tryParse(anchor.date) ?? asOf;
+    final anchorValue = Money.fromMinor(anchor.balanceMinor, currency);
+    final rule = await accounts.ruleFor(accountId);
+    final rateText = rule == null || rule.method != 'depreciation'
+        ? null
+        : (jsonDecode(rule.parametersJson)
+            as Map<String, Object?>?)?['annualRate'] as String?;
+    if (rateText == null) {
+      return VehicleDetailView(
+        id: account.id,
+        name: account.name,
+        currencyCode: account.currency,
+        includeInNetWorth: account.includeInNetWorth,
+        anchorValueMinor: anchorValue.minor,
+        anchorDate: anchorDate,
+        valueMinor: anchorValue.minor,
+      );
+    }
+    final projected = projectDepreciation(
+      purchaseValue: anchorValue,
+      purchaseDate: anchorDate,
+      yearlyRate: Decimal.parse(rateText),
+      asOf: asOf,
+    );
+    return VehicleDetailView(
+      id: account.id,
+      name: account.name,
+      currencyCode: account.currency,
+      includeInNetWorth: account.includeInNetWorth,
+      anchorValueMinor: anchorValue.minor,
+      anchorDate: anchorDate,
+      valueMinor: _amountOf(projected)?.minor ?? anchorValue.minor,
+      annualRateText: rateText,
+    );
+  }
+
+  @override
   Future<void> setValue({
     required String accountId,
     required int valueMinor,

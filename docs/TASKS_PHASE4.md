@@ -51,7 +51,8 @@ backup":
   - X10 Home with data in the debug demo (DECISIONS `P4-HOME-DATA`). The
     release path still shows X03 until the vault composition.
 - Absent and needed in this phase:
-  - The account detail family, X40b, X46, X47, X48 and X49.
+  - The rest of the account detail family (X41d), X40b, X46, X47, X48 and
+    X49.
   - The whole investments model: securities, holdings, lots, investment
     transactions, realised gain, quotes and FX.
   - The X43 family, X89, X11–X15, X50b, X70, X71 and X83.
@@ -128,6 +129,10 @@ task starts:
   needs is P4-01b.
 - `P4-RULE-STORAGE` — decided 28 Nov 2026. Schema version 10 holds the
   value rule, card details and loan details.
+- `X41E-LOAN-LINK` — recorded 29 Nov 2026 with X41e. The car shows its value
+  only and the loan row shows Missing. The link needs a "Linked asset" field
+  in the loan form (no schema change: `loan_details.linked_asset_id` exists)
+  and a SPEC 6.6 change in its own pull request, with X47 (P4-06).
 
 ## Order and parallel tracks
 
@@ -352,7 +357,17 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
     reads the anchor, the `interest` rule and the P4-01 projection; the
     estimate restarts from a new real value. Tests: the screen (4), two
     vault cases, and four goldens.
-  - Remaining: X41d (needs the cash flow forecast, P4-20), X41e, the
+  - X41e is built (`x41e_car.dart`, `vehicle_detail_controller.dart`): the
+    estimated value with Est., the estimate chart from the last valuation,
+    the value facts and the depreciation rule. `AccountDetailGateway` gains
+    `loadVehicle`, which reads the anchor, the `depreciation` rule and the
+    P4-01 projection. The X42b vehicle form is built
+    (`x42b_vehicle_editor.dart`, `vehicle_setup_controller.dart`) and
+    `VehicleGateway.createVehicle` writes the account, the valuation anchor
+    and the rule. The loan part of "Value and loan" shows Missing
+    (DECISIONS `X41E-LOAN-LINK`). Tests: the screen (4), the draft (3), the
+    save (3), two vault reads, and eight goldens.
+  - Remaining: X41d (needs the cash flow forecast, P4-20), the
     retirement type tiles (SPEC-SYNC-001) and the paying-account rows.
     Payments due and the last statement wait for the expected reads and the
     import path.

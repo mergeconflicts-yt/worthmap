@@ -26,6 +26,7 @@ import '../features/accounts/account_draft.dart';
 import '../features/accounts/account_models.dart';
 import '../features/accounts/x41_account_detail.dart';
 import '../features/accounts/x41c_retirement.dart';
+import '../features/accounts/x41e_car.dart';
 import '../features/accounts/x41f_deposit.dart';
 import '../features/accounts/x42_add_chooser.dart';
 import '../features/accounts/x42b_account_editor.dart';
@@ -33,6 +34,7 @@ import '../features/accounts/x42b_card_editor.dart';
 import '../features/accounts/x42b_deposit_editor.dart';
 import '../features/accounts/x42b_loan_editor.dart';
 import '../features/accounts/x42b_pension_editor.dart';
+import '../features/accounts/x42b_vehicle_editor.dart';
 import '../features/add/payment_draft.dart';
 import '../features/add/payment_models.dart';
 import '../features/add/transfer_draft.dart';
@@ -88,6 +90,7 @@ enum AppRoute {
   accountDetail('/x41', 'X41'),
   retirementDetail('/x41c', 'X41c'),
   depositDetail('/x41f', 'X41f'),
+  carDetail('/x41e', 'X41e'),
   paymentAdd('/x20', 'X20'),
   transferAdd('/x26', 'X26'),
   voiceCapture('/x24', 'X24'),
@@ -158,6 +161,7 @@ final class ContourRouter {
     PensionGateway? pensions,
     CardGateway? cards,
     LoanGateway? loans,
+    VehicleGateway? vehicles,
     AccountDetailGateway? accountDetails,
     AccountDraftStore? accountDrafts,
     PaymentsGateway? payments,
@@ -188,6 +192,7 @@ final class ContourRouter {
         _pensions = pensions ?? const UnavailablePensionGateway(),
         _cards = cards ?? const UnavailableCardGateway(),
         _loans = loans ?? const UnavailableLoanGateway(),
+        _vehicles = vehicles ?? const UnavailableVehicleGateway(),
         _accountDetails =
             accountDetails ?? const UnavailableAccountDetailGateway(),
         _accountDrafts = accountDrafts,
@@ -226,6 +231,9 @@ final class ContourRouter {
 
   /// The loan port for X42b. The default is the factual unavailable state.
   final LoanGateway _loans;
+
+  /// The vehicle port for X42b. The default is the unavailable state.
+  final VehicleGateway _vehicles;
 
   /// The X41 port. The default is the factual unavailable state.
   final AccountDetailGateway _accountDetails;
@@ -427,6 +435,16 @@ final class ContourRouter {
                 ),
               );
             }
+            if (kind == AccountKind.vehicle) {
+              return _screenScaffold(
+                AppRoute.accountEditor,
+                X42bVehicleEditor(
+                  gateway: _vehicles,
+                  onClose: () => _closeOrHome(context),
+                  onSaved: (AccountSummary account) => context.pop(account),
+                ),
+              );
+            }
             return _screenScaffold(
               AppRoute.accountEditor,
               X42bAccountEditor(
@@ -474,6 +492,18 @@ final class ContourRouter {
           builder: (context, state) => _screenScaffold(
             AppRoute.depositDetail,
             X41fDeposit(
+              gateway: _accountDetails,
+              accountId: state.uri.queryParameters['account'] ?? '',
+              onBack: () => _closeOrHome(context),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoute.carDetail.path,
+          name: AppRoute.carDetail.screenId,
+          builder: (context, state) => _screenScaffold(
+            AppRoute.carDetail,
+            X41eCar(
               gateway: _accountDetails,
               accountId: state.uri.queryParameters['account'] ?? '',
               onBack: () => _closeOrHome(context),

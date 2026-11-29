@@ -13,9 +13,11 @@ import 'package:contour/features/accounts/card_setup_controller.dart';
 import 'package:contour/features/accounts/deposit_setup_controller.dart';
 import 'package:contour/features/accounts/loan_setup_controller.dart';
 import 'package:contour/features/accounts/pension_setup_controller.dart';
+import 'package:contour/features/accounts/vehicle_setup_controller.dart';
 import 'package:contour/features/accounts/x41_account_detail.dart';
 import 'package:contour/features/accounts/x41b_update_value_sheet.dart';
 import 'package:contour/features/accounts/x41c_retirement.dart';
+import 'package:contour/features/accounts/x41e_car.dart';
 import 'package:contour/features/accounts/x41f_deposit.dart';
 import 'package:contour/features/accounts/x42_add_chooser.dart';
 import 'package:contour/features/accounts/x42b_account_editor.dart';
@@ -23,6 +25,7 @@ import 'package:contour/features/accounts/x42b_card_editor.dart';
 import 'package:contour/features/accounts/x42b_deposit_editor.dart';
 import 'package:contour/features/accounts/x42b_loan_editor.dart';
 import 'package:contour/features/accounts/x42b_pension_editor.dart';
+import 'package:contour/features/accounts/x42b_vehicle_editor.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -76,6 +79,9 @@ final class _DetailGateway implements AccountDetailGateway {
 
   @override
   Future<DepositDetailView?> loadDeposit(String accountId) async => null;
+
+  @override
+  Future<VehicleDetailView?> loadVehicle(String accountId) async => null;
 
   @override
   Future<void> setValue({
@@ -176,6 +182,9 @@ final class _RetirementGateway implements AccountDetailGateway {
   Future<DepositDetailView?> loadDeposit(String accountId) async => null;
 
   @override
+  Future<VehicleDetailView?> loadVehicle(String accountId) async => null;
+
+  @override
   Future<void> setValue({
     required String accountId,
     required int valueMinor,
@@ -215,6 +224,46 @@ final class _DepositDetailGateway implements AccountDetailGateway {
         compounding: 'monthly',
         daysPassed: 243,
         termDays: 273,
+      );
+
+  @override
+  Future<VehicleDetailView?> loadVehicle(String accountId) async => null;
+
+  @override
+  Future<void> setValue({
+    required String accountId,
+    required int valueMinor,
+    required LocalDate date,
+  }) async {}
+
+  @override
+  Future<void> setCountsAsCash(String accountId, bool value) async {}
+
+  @override
+  Future<void> setIncludeInNetWorth(String accountId, bool value) async {}
+}
+
+final class _VehicleDetailGateway implements AccountDetailGateway {
+  @override
+  Future<AccountDetailView?> load(String accountId) async => null;
+
+  @override
+  Future<RetirementDetailView?> loadRetirement(String accountId) async => null;
+
+  @override
+  Future<DepositDetailView?> loadDeposit(String accountId) async => null;
+
+  @override
+  Future<VehicleDetailView?> loadVehicle(String accountId) async =>
+      VehicleDetailView(
+        id: 'v',
+        name: 'Car',
+        currencyCode: 'USD',
+        includeInNetWorth: true,
+        anchorValueMinor: 1250000,
+        anchorDate: LocalDate(2026, 5, 20),
+        valueMinor: 1200000,
+        annualRateText: '0.10',
       );
 
   @override
@@ -321,6 +370,22 @@ LoanSetupController _loanDraft() {
   return controller;
 }
 
+final class _VehicleGateway implements VehicleGateway {
+  @override
+  Future<AccountSummary> createVehicle(VehicleSetup setup) async =>
+      throw UnimplementedError();
+}
+
+VehicleSetupController _vehicleDraft() {
+  final controller = VehicleSetupController(gateway: _VehicleGateway())
+    ..setName('Car')
+    ..setRate('10');
+  for (final key in '12000'.split('')) {
+    controller.pressKey(key);
+  }
+  return controller;
+}
+
 final class _PensionGateway implements PensionGateway {
   @override
   Future<AccountSummary> createPension(PensionSetup setup) async =>
@@ -402,6 +467,32 @@ void main() {
           matchesGoldenFile(
             'screens_x41f_deposit_${theme.$1}_${scale}x.png',
           ),
+        );
+      });
+
+      testWidgets('car detail ${theme.$1} ${scale}x', (tester) async {
+        await loadContourFonts();
+        await tester.binding
+            .setSurfaceSize(Size(420, scale == 1.0 ? 1800 : 2600));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        await tester.pumpWidget(
+          goldenApp(
+            theme: theme.$2,
+            section: Section.wealth,
+            textScale: scale,
+            child: X41eCar(
+              gateway: _VehicleDetailGateway(),
+              accountId: 'v',
+              onBack: () {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('screens_x41e_car_${theme.$1}_${scale}x.png'),
         );
       });
 
@@ -707,6 +798,38 @@ void main() {
           find.byType(MaterialApp),
           matchesGoldenFile(
             'screens_x42b_pension_${theme.$1}_${scale}x.png',
+          ),
+        );
+      });
+
+      testWidgets('vehicle editor ${theme.$1} ${scale}x', (tester) async {
+        await loadContourFonts();
+        await tester.binding.setSurfaceSize(
+          Size(420, scale == 1.0 ? 1800 : 2600),
+        );
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        final controller = _vehicleDraft();
+        addTearDown(controller.dispose);
+
+        await tester.pumpWidget(
+          goldenApp(
+            theme: theme.$2,
+            section: Section.wealth,
+            textScale: scale,
+            child: X42bVehicleEditor(
+              gateway: _VehicleGateway(),
+              controller: controller,
+              onClose: () {},
+              onSaved: (_) {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile(
+            'screens_x42b_vehicle_${theme.$1}_${scale}x.png',
           ),
         );
       });

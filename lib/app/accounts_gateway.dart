@@ -31,7 +31,8 @@ final class SqlAccountsGateway
         DepositGateway,
         PensionGateway,
         CardGateway,
-        LoanGateway {
+        LoanGateway,
+        VehicleGateway {
   SqlAccountsGateway({
     required this.accounts,
     required this.commands,
@@ -203,6 +204,92 @@ final class SqlAccountsGateway
       kind: AccountKind.deposit,
       currencyCode: setup.currencyCode,
       balanceMinor: setup.amountMinor,
+    );
+  }
+
+  /// SPEC 6.6, X42b: the vehicle, its valuation anchor and its depreciation
+  /// rule.
+  ///
+  /// A car never counts as cash you can use (SPEC 4.2). A rate above zero
+  /// writes the `depreciation` rule; an empty rate or a zero writes none.
+  @override
+  Future<AccountSummary> createVehicle(VehicleSetup setup) async {
+    if (setup.valueMinor < 0) {
+      throw ArgumentError.value(setup.valueMinor, 'valueMinor', 'Negative');
+    }
+    final rate = setup.annualDepreciationRate;
+    if (rate != null && rate < Decimal.zero) {
+      throw ArgumentError.value(
+        rate,
+        'annualDepreciationRate',
+        'Negative',
+      );
+    }
+    final accountId = newId();
+    final anchorId = newId();
+    final operationId = newId();
+    final create = accounts.planCreateAccount(
+      id: accountId,
+      name: setup.name,
+      type: AccountKind.vehicle.databaseType,
+      currency: setup.currencyCode,
+      isLiquid: false,
+      includeInNetWorth: setup.includeInNetWorth,
+    );
+    final opening = accounts.planSetOpeningBalance(
+      accountId: accountId,
+      anchorId: anchorId,
+      date: today().toString(),
+      balanceMinor: setup.valueMinor,
+      currency: setup.currencyCode,
+    );
+    final rule = setup.hasRule
+        ? accounts.planSaveRule(
+            id: newId(),
+            accountId: accountId,
+            method: 'depreciation',
+            parametersJson: jsonEncode(<String, Object?>{
+              'v': 1,
+              'annualRate': rate!.toString(),
+            }),
+          )
+        : null;
+    final combined = WritePlan(
+      changes: <ChangeLogEntry>[
+        ...create.changes,
+        ...opening.changes,
+        if (rule != null) ...rule.changes,
+      ],
+      apply: () async {
+        await create.apply();
+        await opening.apply();
+        if (rule != null) {
+          await rule.apply();
+        }
+      },
+    );
+    await commands.prepare(
+      operationId: operationId,
+      commandType: 'account.createVehicle',
+      draftId: newId(),
+      formType: 'vehicle',
+      payloadJson: '{"v":1}',
+      payloadVersion: 1,
+      codecVersion: 1,
+      schemaVersion: 1,
+    );
+    await commands.execute(
+      operationId: operationId,
+      changes: combined.changes,
+      effects: combined.apply,
+      resultJson: '{}',
+    );
+    return AccountSummary(
+      id: accountId,
+      name: setup.name,
+      kind: AccountKind.vehicle,
+      currencyCode: setup.currencyCode,
+      balanceMinor: setup.valueMinor,
     );
   }
 
