@@ -258,6 +258,23 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 - The chart steps on event days only (DESIGN_REFERENCE 7.2) and the lowest
   point carries the end-point mark.
 
+### X46-DEBT-FACTS
+
+- Decision (2026-11-29, owner delegated this session). Two X46 facts have no
+  definition in the sources, so the read uses these rules:
+  - **Payments a month** = the loan EMIs plus each card's newest statement
+    amount. A card with no statement and no balance adds nothing; a card with
+    a balance and no statement makes the fact Missing. The "N% of money in"
+    line divides by the month's money in (SPEC 4.4) and rounds to a whole
+    percent.
+  - **Interest and fees** = the fees recorded this year (`kind = 'fee'`,
+    SPEC 4.10). Loan interest needs the P4-06 amortisation schedule, so the
+    total shows Missing and the line names the known fees until P4-06 lands.
+- X46 uses `ChartMark.debt`, which maps to the existing `data.debt` token
+  (DESIGN 2.4). The token existed; only the chart mark mapping was missing.
+- The loan and card rows have no target until X47 (P4-06) and X48 (P4-07)
+  ship. A disabled or absent feature is absent from navigation.
+
 ### X41D-ACCOUNT-ROLE
 
 - Decision (2026-11-29, owner delegated this session). SCREENS X41d shows the
