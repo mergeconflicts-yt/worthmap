@@ -27,6 +27,11 @@ enum LineChartVariant {
   /// One plain line and its end dot, with no fill, baseline or axis labels
   /// (X10 Home top section).
   line,
+
+  /// A filled area and the first and last axis labels, with no baseline
+  /// (X43 hero). The labels carry the period ends, for example "9:30 AM" and
+  /// "4:00 PM".
+  hero,
 }
 
 /// One point of the line. A null [amount] is Missing and leaves a gap.
@@ -58,6 +63,7 @@ class AreaLineChart extends StatelessWidget {
     this.emptyLabel,
     this.hidden,
     this.mark = ChartMark.neutral,
+    this.tone = ChartTone.onCard,
     this.height = 96,
     this.variant = LineChartVariant.area,
     super.key,
@@ -70,6 +76,9 @@ class AreaLineChart extends StatelessWidget {
   final String? emptyLabel;
   final bool? hidden;
   final ChartMark mark;
+
+  /// DESIGN 7.2: where the chart sits. It changes the neutral chrome only.
+  final ChartTone tone;
   final double height;
   final LineChartVariant variant;
 
@@ -103,7 +112,10 @@ class AreaLineChart extends StatelessWidget {
             formatMoney(last),
             title,
           );
-    final area = variant == LineChartVariant.area;
+    final area = variant != LineChartVariant.line;
+    final baseline = variant == LineChartVariant.area;
+    final colours = ChartColours.of(context, tone);
+    final markColour = colours.mark(mark);
     return ChartFrame(
       preview: true,
       label: label,
@@ -113,15 +125,11 @@ class AreaLineChart extends StatelessWidget {
         child: CustomPaint(
           painter: _LinePainter(
             points: points,
-            mark: ChartColours.of(context, ChartTone.onCard).mark(mark),
-            grid: ChartColours.of(context, ChartTone.onCard).chrome.grid,
-            axis: ChartColours.of(context, ChartTone.onCard).chrome.axis,
-            fill: area
-                ? ChartColours.of(context, ChartTone.onCard)
-                    .mark(mark)
-                    .withValues(alpha: 0.16)
-                : null,
-            showBaseline: area,
+            mark: markColour,
+            grid: colours.chrome.grid,
+            axis: colours.chrome.axis,
+            fill: area ? markColour.withValues(alpha: 0.16) : null,
+            showBaseline: baseline,
             showAxisLabels: area,
           ),
         ),

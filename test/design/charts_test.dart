@@ -23,6 +23,28 @@ Widget _wrap(Widget child, {bool hidden = false}) {
 Money _money(int major) => Money.fromMinor(major * 100, Currency.usd);
 
 void main() {
+  group('P4 hero line', () {
+    testWidgets('the hero variant draws the line and no table row',
+        (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          AreaLineChart(
+            title: 'Investments',
+            variant: LineChartVariant.hero,
+            tone: ChartTone.heroBackground,
+            points: <LinePoint>[
+              LinePoint(label: '9:30 AM', amount: _money(100)),
+              LinePoint(label: '4:00 PM', amount: _money(120)),
+            ],
+          ),
+        ),
+      );
+
+      expect(find.byType(AreaLineChart), findsOneWidget);
+      expect(find.text('Show as table'.toUpperCase()), findsNothing);
+    });
+  });
+
   group('P19 ChartFrame', () {
     testWidgets('a chart has one label and no table by default',
         (tester) async {

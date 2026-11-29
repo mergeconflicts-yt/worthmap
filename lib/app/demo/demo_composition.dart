@@ -767,6 +767,7 @@ final class DemoComposition {
       accounts: accounts,
       schedules: schedules,
       today: () => today,
+      heroSeries: InvestmentSample.heroSeries(),
     );
     final homeGateway = SqlHomeGateway(
       accounts: accounts,

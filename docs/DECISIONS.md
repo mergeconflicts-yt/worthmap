@@ -353,6 +353,26 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   no history says Missing, not a zero change.
 - DECISION-PENDING: X43-PERIOD-HISTORY (the projection history).
 
+### X43-HERO
+
+- Decision (2026-11-29, owner's reference image; SCREENS X43). The X43 hero is
+  one block in this order: the kicker, the number with the change at its right
+  (amount over share, both in the change colour), the 1D session line with its
+  first and last times, the period chips, the caption and three facts.
+  - The line is `AreaLineChart` variant `hero` in `ChartTone.heroBackground`:
+    area fill, no baseline, the first and last axis labels and one end dot. It
+    adds no reader stop; the hero number stays the one value (DESIGN 6.7).
+  - The facts are one row (`FactStrip`): Unrealised, Realised and Largest,
+    each with its meta line. Large text stacks the three facts.
+  - No "Show as table" row (`CHART-NO-TABLE`); the owner kept that decision on
+    2026-11-29.
+  - The 1D line is the demo session only (`P4-DEMO-PORTFOLIO`). The release
+    path records no session, so it draws no line and invents no times
+    (`X43-PERIOD-HISTORY`).
+  - Look gap: the reference line is the Wealth gold; the build uses
+    `ChartMark.invested` (DESIGN 7.2). A switch to the section accent needs a
+    DESIGN change in its own pull request.
+
 ### X43-VIEWS
 
 - Decision (2026-11-29, updated). The holdings card has Bubbles, List and

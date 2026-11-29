@@ -12,11 +12,13 @@
 // and has no quote; it stays in the ledger for its realised gain.
 
 import '../../core/dates.dart';
+import '../../core/money.dart';
 import '../../data/db/db.dart';
 import '../../data/repositories/investments.dart';
 import '../../data/repositories/prices.dart';
 import '../../data/repositories/write_plan.dart';
 import '../../domain/periods/period_math.dart';
+import '../../features/investments/portfolio_models.dart';
 
 final class InvestmentSample {
   const InvestmentSample._();
@@ -424,5 +426,24 @@ final class InvestmentSample {
     await fx(quote: 'TWD', date: '2023-12-11', rate: '30.00');
     await fx(quote: 'TWD', date: '2024-05-06', rate: '30.00');
     await fx(quote: 'TWD', date: todayText, rate: '32.00');
+  }
+
+  /// The synthetic 1D session behind the X43 hero line: 9:30 AM to 4:00 PM,
+  /// ending on the Appendix A value $129,800.26 (DECISIONS
+  /// `P4-DEMO-PORTFOLIO`). Demo only; the release path records no session.
+  static List<PortfolioPoint> heroSeries() {
+    const usd = Currency.usd;
+    PortfolioPoint point(String label, int minor) =>
+        PortfolioPoint(label: label, amount: Money.fromMinor(minor, usd));
+    return <PortfolioPoint>[
+      point('9:30 AM', 12925026),
+      point('10:30 AM', 12938026),
+      point('11:30 AM', 12931026),
+      point('12:30 PM', 12952026),
+      point('1:30 PM', 12947026),
+      point('2:30 PM', 12964026),
+      point('3:30 PM', 12972026),
+      point('4:00 PM', 12980026),
+    ];
   }
 }

@@ -82,6 +82,17 @@ final class PortfolioCurrencyView {
   final Percent share;
 }
 
+/// One point of the hero line: a session time and the value at that time.
+final class PortfolioPoint {
+  const PortfolioPoint({required this.label, required this.amount});
+
+  /// The axis label, for example "9:30 AM".
+  final String label;
+
+  /// The value at that time, or null when Missing.
+  final Money? amount;
+}
+
 /// X43: the prepared investments hub.
 final class PortfolioView {
   const PortfolioView({
@@ -102,6 +113,7 @@ final class PortfolioView {
     this.priceDate,
     this.investedMissing = true,
     this.regularInvestments = const <PortfolioRegularView>[],
+    this.heroSeries = const <PortfolioPoint>[],
   });
 
   final Currency mainCurrency;
@@ -145,6 +157,10 @@ final class PortfolioView {
 
   /// The repeating investment rules (`REGULAR-INVEST`).
   final List<PortfolioRegularView> regularInvestments;
+
+  /// The hero line for the chosen period. Empty until the app records a value
+  /// history (`X43-PERIOD-HISTORY`); the demo seeds a 1D session.
+  final List<PortfolioPoint> heroSeries;
 
   /// SPEC 6.7: the number of holdings with shares.
   int get heldCount => holdings.length;
