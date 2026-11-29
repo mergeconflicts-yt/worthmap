@@ -551,9 +551,19 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   - `position_observation.dart`: an observation carries quantity or value
     only, never cost; a repeated source identity is dropped (F12-A, F12-B);
     the latest observation per security wins. Tests: 7.
-  - The data half is next: the typed reads and writers over `securities`,
-    `holdings`, `investment_transactions`, `lots`, `lot_allocations` and
-    `position_observations`, with the Appendix A fixture and F12-C to F12-E.
+  - `lib/data/repositories/investments.dart`: the typed reads and prepared
+    writes over `securities`, `holdings`, `investment_transactions` and
+    `position_observations` (security by id and by symbol, holdings for an
+    account, transactions and checkpoints per holding, and a source-identity
+    check). A security requires an exchange (the schema does), a checkpoint
+    requires a quantity, and a missing checkpoint stores no value. Tests: 6
+    vault cases, including the exact decimal price, the three-way round-trip
+    and the repeated source identity.
+  - Remaining: `lots` and `lot_allocations` stay derived outputs of the
+    calculation generation (DATABASE_DESIGN 4.6), so no writer is added for
+    them here. The Appendix A portfolio fixture lands with the X43 read
+    (P4-13). F12-C to F12-E need the import and settlement paths
+    (P4-14, Phase 3).
 
 ### P4-12 — Prices, FX and the offline state (X89)
 
