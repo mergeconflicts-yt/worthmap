@@ -133,6 +133,8 @@ class _X43InvestmentsState extends State<X43Investments> {
           const VSpace(Space.card),
           _currencies(l, view),
         ],
+        const VSpace(Space.card),
+        _regular(l, view),
         if (widget.onOpenPrices != null) ...<Widget>[
           const VSpace(Space.card),
           _pricesRow(l, view),
@@ -445,6 +447,50 @@ class _X43InvestmentsState extends State<X43Investments> {
         trimZeroFraction: true,
       ).text,
       style: AppText.numberXS.copyWith(color: colour),
+    );
+  }
+
+  /// SCREENS X43: one row per repeating investment rule.
+  Widget _regular(AppLocalizations l, PortfolioView view) {
+    final tokens = context.tokens;
+    return GlassCard(
+      title: l.x43Regular,
+      variant: GlassCardVariant.list,
+      child: view.regularInvestments.isEmpty
+          ? Padding(
+              padding: const EdgeInsets.symmetric(vertical: Space.s),
+              child: Text(
+                l.x46NoneRecorded,
+                style: AppText.body.copyWith(color: tokens.textSecondary),
+              ),
+            )
+          : Column(
+              children: <Widget>[
+                for (final rule in view.regularInvestments)
+                  SelectRow(
+                    name: rule.name,
+                    line: rule.date == null
+                        ? l.x43NoDate
+                        : formatDate(rule.date!, DateStyle.short),
+                    chevron: false,
+                    stackValue: true,
+                    trailing: MoneyText(
+                      rule.amountMinor == null
+                          ? ValueSpec.missing(l.wealthMissing)
+                          : ValueSpec.real(
+                              wholeMoney(
+                                Money.fromMinor(
+                                  rule.amountMinor!,
+                                  Currency.of(rule.currency),
+                                ),
+                              ),
+                            ),
+                      trimZeroFraction: true,
+                      style: AppText.numberXS,
+                    ),
+                  ),
+              ],
+            ),
     );
   }
 

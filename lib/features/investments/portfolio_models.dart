@@ -51,6 +51,24 @@ final class PortfolioHoldingView {
   final Percent? todayPercent;
 }
 
+/// One repeating investment rule or scheduled vest (SCREENS X43).
+final class PortfolioRegularView {
+  const PortfolioRegularView({
+    required this.name,
+    required this.currency,
+    this.amountMinor,
+    this.date,
+  });
+
+  final String name;
+  final String currency;
+  final int? amountMinor;
+
+  /// The next expected date, or null when the rule has no date in the
+  /// horizon.
+  final LocalDate? date;
+}
+
 /// One currency group of the value.
 final class PortfolioCurrencyView {
   const PortfolioCurrencyView({
@@ -83,6 +101,7 @@ final class PortfolioView {
     this.largestShare,
     this.priceDate,
     this.investedMissing = true,
+    this.regularInvestments = const <PortfolioRegularView>[],
   });
 
   final Currency mainCurrency;
@@ -123,6 +142,9 @@ final class PortfolioView {
 
   final List<PortfolioHoldingView> holdings;
   final List<PortfolioCurrencyView> currencies;
+
+  /// The repeating investment rules (`REGULAR-INVEST`).
+  final List<PortfolioRegularView> regularInvestments;
 
   /// SPEC 6.7: the number of holdings with shares.
   int get heldCount => holdings.length;

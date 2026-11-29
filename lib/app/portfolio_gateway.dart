@@ -20,11 +20,15 @@ import '../core/dates.dart';
 import '../core/money.dart';
 import '../core/percent.dart';
 import '../data/repositories/accounts.dart';
+import '../data/repositories/occurrences.dart';
 import '../data/repositories/portfolio.dart';
 import '../data/repositories/prices.dart';
+import '../data/repositories/schedules.dart';
 import '../domain/investments/invested.dart';
 import '../domain/investments/position.dart';
 import '../domain/investments/valuation.dart';
+import '../domain/periods/period_math.dart';
+import '../domain/periods/period_range.dart';
 import '../domain/prices/exchange_rate.dart';
 import '../features/investments/portfolio_models.dart';
 
@@ -77,6 +81,8 @@ PortfolioView preparePortfolio({
   required LocalDate today,
   required List<PortfolioHoldingRead> rows,
   required List<PortfolioAccountRead> accounts,
+  List<PortfolioRegularView> regularInvestments =
+      const <PortfolioRegularView>[],
 }) {
   final holdings = <PortfolioHoldingView>[];
   final values = <HoldingValue>[];
@@ -267,6 +273,7 @@ PortfolioView preparePortfolio({
     investedMissing: investedMissing,
     priceDate: priceDate == null ? null : LocalDate.tryParse(priceDate),
     holdings: holdings,
+    regularInvestments: regularInvestments,
     currencies: _currencies(holdings, total, mainCurrency),
     largestSymbol: _largestSymbol(holdings, total),
     largestShare: _largestShare(holdings, total),
@@ -278,13 +285,16 @@ final class SqlPortfolioGateway implements PortfolioGateway {
   SqlPortfolioGateway({
     required PortfolioRepository portfolio,
     required AccountRepository accounts,
+    required ScheduleRepository schedules,
     required LocalDate Function() today,
   })  : _portfolio = portfolio,
         _accounts = accounts,
+        _schedules = schedules,
         _today = today;
 
   final PortfolioRepository _portfolio;
   final AccountRepository _accounts;
+  final ScheduleRepository _schedules;
   final LocalDate Function() _today;
 
   @override
@@ -317,8 +327,73 @@ final class SqlPortfolioGateway implements PortfolioGateway {
       today: today,
       rows: rows,
       accounts: accounts,
+      regularInvestments: regularInvestmentsFor(
+        await _schedules.list(),
+        today: today,
+      ),
     );
   }
+}
+
+/// SCREENS X43: one row per repeating investment rule with its next date.
+///
+/// A rule with no date in the horizon stays listed with no date (Missing),
+/// never an invented one. A scheduled vest joins when X49 lands.
+List<PortfolioRegularView> regularInvestmentsFor(
+  List<ScheduleRow> rules, {
+  required LocalDate today,
+  int horizonDays = 400,
+}) {
+  final out = <PortfolioRegularView>[];
+  for (final rule in rules) {
+    if (rule.kind != 'investment') {
+      continue;
+    }
+    final start = LocalDate.parse(rule.startDate);
+    final end = rule.endDate == null ? null : LocalDate.parse(rule.endDate!);
+    LocalDate? next;
+    if (rule.isOneOff) {
+      if (start.compareTo(today) >= 0) {
+        next = start;
+      }
+    } else if (rule.rrule != null) {
+      final slots = RecurrenceRule.parse(rule.rrule!).slotsIn(
+        DateRange(today, addDays(today, horizonDays)),
+        start: start,
+        end: end,
+      );
+      for (final slot in slots) {
+        if (slot.compareTo(today) >= 0) {
+          next = slot;
+          break;
+        }
+      }
+    }
+    out.add(
+      PortfolioRegularView(
+        name: rule.name,
+        currency: rule.currency,
+        amountMinor: rule.amountMinor,
+        date: next,
+      ),
+    );
+  }
+  out.sort((a, b) {
+    final aDate = a.date;
+    final bDate = b.date;
+    if (aDate == null && bDate == null) {
+      return a.name.compareTo(b.name);
+    }
+    if (aDate == null) {
+      return 1;
+    }
+    if (bDate == null) {
+      return -1;
+    }
+    final byDate = aDate.compareTo(bDate);
+    return byDate != 0 ? byDate : a.name.compareTo(b.name);
+  });
+  return out;
 }
 
 List<PortfolioCurrencyView> _currencies(

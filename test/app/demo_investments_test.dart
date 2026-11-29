@@ -48,12 +48,14 @@ void main() {
     expect(find.byType(BubblePack), findsOneWidget);
     await tester.tap(find.text('List'));
     await tester.pumpAndSettle();
-    expect(find.text('VTI'), findsOneWidget);
+    expect(find.text('VTI'), findsWidgets);
     expect(find.text('NVDA'), findsOneWidget);
     expect(find.text('Cash'), findsOneWidget);
     expect(find.text('no return'), findsOneWidget);
     // The currency split from the demo holdings.
     expect(find.text('By currency'), findsOneWidget);
     expect(find.textContaining('82.9%'), findsOneWidget);
+    expect(find.text('Regular investments'), findsOneWidget);
+    expect(find.textContaining(r'$500'), findsOneWidget);
   });
 }

@@ -381,6 +381,23 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 - Sources: DESIGN 7.2, DESIGN_REFERENCE 7.2; SCREENS X43; AGENTS 6.9.
 - This closes the planning gap `TREE-TARGETS`.
 
+### REGULAR-INVEST
+
+- Decision (2026-11-29). The X43 "Regular investments" card lists one row per
+  repeating rule whose kind is `investment`, in next-date order:
+  - The row shows the rule name, the next expected date and the rule amount.
+    The date comes from the rule's rrule and start date, searched 400 days
+    ahead. A rule with no date in that horizon shows "No date scheduled",
+    never an invented date.
+  - The source account is not shown and there is no total and no add control,
+    as SCREENS X43 gives.
+  - A scheduled vest joins the card when X49 lands; its value at today's price
+    carries "Est.". Stored, repeated dividends are not in this card.
+  - The empty state is "None recorded".
+- Files: `lib/app/portfolio_gateway.dart` (`regularInvestmentsFor`),
+  `lib/features/investments/x43_investments.dart`, the demo rule.
+- This closes the planning gap `REGULAR-INVEST`.
+
 ### X43-BUBBLE-CENTRE
 
 - Look gap (2026-11-29). DESIGN 7.2 says the largest bubble sits near the
