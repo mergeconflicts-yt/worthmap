@@ -476,6 +476,22 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   chips clip at the right edge at 2.0 text scale. Fix both here.
 - Evidence: widget tests, goldens, one test per state. Reviewer: product and
   finance + design.
+- Status (2026-11-29): built. `SqlWealthGateway` groups every account by its
+  SPEC 6.6 type (cash, investments, retirement, deposits, car, property, gold,
+  bonds, other; loans, cards and other owed) and reads one fact per type:
+  the account count, "Est." (a rule), "Est. · [maturity]" (a deposit), the due
+  date (a card statement) or the payments left (the P4-06 schedule). A Missing
+  balance makes its type Missing. `WealthType` carries the fact and the single
+  account id, and the tile opens that account's detail (X41, X41c, X41f, X41e,
+  X47, X48); an empty type opens the Add chooser. The owe tab gains the
+  "What you owe" row that opens X46. `ChipRow` gains `wrap`, used above 1.3
+  text scale, so the chips no longer clip at 2.0. DECISIONS
+  `CONTROL-ROW-SCOPE` and `ADD-CONTROL-SCOPE` are resolved. Tests: the type
+  totals, the Missing type and the deposit maturity (3 vault cases), plus the
+  updated goldens (four X40).
+- Remaining: the Expected card keeps its synthetic demo values until the vest,
+  money-lent and dividend modules exist (P4-09, P4-16); an investment, gold,
+  bond or property type has no detail screen yet.
 
 ### P4-09 — Shares from work (X49)
 

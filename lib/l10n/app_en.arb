@@ -3946,6 +3946,12 @@
   "@wealthTypeInvestments": {
     "description": "X40 asset type row."
   },
+  "wealthOweRow": "What you owe",
+  "@wealthOweRow": {"description": "X40 row that opens X46."},
+  "x40PaymentsLeft": "{count, plural, =1{1 payment left} other{{count} payments left}}",
+  "@x40PaymentsLeft": {"description": "X40 loan tile fact."},
+  "wealthTypeLoan": "Loans",
+  "@wealthTypeLoan": {"description": "X40 owe tile: loans."},
   "wealthTypeCard": "Cards",
   "@wealthTypeCard": {
     "description": "X40 liability type row."

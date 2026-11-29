@@ -48,13 +48,27 @@ final class ChipItem {
 }
 
 /// DESIGN 6.3: `ChipRow`. A 44 pt, pill-shaped, horizontal scroll row.
+///
+/// [wrap] puts the chips on more than one line instead of scrolling. A screen
+/// passes it at large text scales, where a scrolling row leaves the last chip
+/// cut at the edge (SCREENS "Text size": rows wrap at 200%).
 class ChipRow extends StatelessWidget {
-  const ChipRow({required this.items, super.key});
+  const ChipRow({required this.items, this.wrap = false, super.key});
 
   final List<ChipItem> items;
+  final bool wrap;
 
   @override
   Widget build(BuildContext context) {
+    if (wrap) {
+      return Wrap(
+        spacing: Space.s,
+        runSpacing: Space.xs,
+        children: <Widget>[
+          for (final item in items) _Chip(item: item),
+        ],
+      );
+    }
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(

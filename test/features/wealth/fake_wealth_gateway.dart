@@ -49,38 +49,62 @@ final class FakeWealthGateway implements WealthGateway {
           : points,
       ownMinor: 19746200,
       oweMinor: 964000,
-      ownTypes: const <WealthType>[
-        WealthType(
+      ownTypes: <WealthType>[
+        const WealthType(
           kind: WealthTypeKind.cash,
           amountMinor: 2145000,
           count: 2,
+          fact: WealthFact(WealthFactKind.accounts, count: 2),
         ),
-        WealthType(
+        const WealthType(
           kind: WealthTypeKind.investments,
           amountMinor: 12980000,
           count: 1,
+          fact: WealthFact(WealthFactKind.accounts, count: 1),
+          accountId: 'brokerage',
         ),
-        WealthType(
+        const WealthType(
           kind: WealthTypeKind.retirement,
           amountMinor: 2393400,
           count: 1,
+          fact: WealthFact(WealthFactKind.estimated),
+          accountId: 'pension',
         ),
-        WealthType(
+        const WealthType(
           kind: WealthTypeKind.car,
           amountMinor: 1200000,
           count: 1,
+          fact: WealthFact(WealthFactKind.estimated),
+          accountId: 'car',
         ),
         WealthType(
           kind: WealthTypeKind.deposits,
           amountMinor: 1027800,
           count: 1,
+          fact: WealthFact(
+            WealthFactKind.estimatedOn,
+            date: LocalDate(2026, 11, 12),
+          ),
+          accountId: 'deposit',
         ),
       ],
-      oweTypes: const <WealthType>[
+      oweTypes: <WealthType>[
+        const WealthType(
+          kind: WealthTypeKind.loan,
+          amountMinor: 840000,
+          count: 1,
+          fact: WealthFact(WealthFactKind.paymentsLeft, count: 22),
+          accountId: 'loan',
+        ),
         WealthType(
           kind: WealthTypeKind.card,
-          amountMinor: 964000,
+          amountMinor: 124000,
           count: 1,
+          fact: WealthFact(
+            WealthFactKind.dueOn,
+            date: LocalDate(2026, 10, 22),
+          ),
+          accountId: 'card',
         ),
       ],
       accountCount: 9,

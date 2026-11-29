@@ -21,10 +21,30 @@ class X40Wealth extends StatefulWidget {
     required this.gateway,
     this.onInbox,
     this.onSettings,
+    this.onOpenAccount,
+    this.onOpenLoan,
+    this.onOpenCard,
+    this.onAdd,
+    this.onOpenOwe,
     super.key,
   });
 
   final WealthGateway gateway;
+
+  /// Opens an account detail (cash, retirement, deposit or car).
+  final ValueChanged<String>? onOpenAccount;
+
+  /// Opens X47 for one loan.
+  final ValueChanged<String>? onOpenLoan;
+
+  /// Opens X48 for one card.
+  final ValueChanged<String>? onOpenCard;
+
+  /// Opens the Add chooser from an empty type.
+  final VoidCallback? onAdd;
+
+  /// Opens X46 from the owe row.
+  final VoidCallback? onOpenOwe;
 
   /// Opens X60. Null keeps no Inbox control.
   final VoidCallback? onInbox;
@@ -352,7 +372,9 @@ class _X40WealthState extends State<X40Wealth> {
   }
 
   Widget _chips(AppLocalizations l, WealthView view) {
+    final largeText = MediaQuery.textScalerOf(context).scale(13) >= 13 * 1.3;
     return ChipRow(
+      wrap: largeText,
       items: <ChipItem>[
         for (final period in WealthPeriod.values)
           ChipItem(
@@ -422,6 +444,26 @@ class _X40WealthState extends State<X40Wealth> {
           ),
           const VSpace(Space.m),
           TypeTileGrid(tiles: tiles),
+          if (_tab == 1 && widget.onOpenOwe != null) ...<Widget>[
+            const VSpace(Space.s),
+            SelectRow(
+              name: l.wealthOweRow,
+              semanticLabel: l.wealthOweRow,
+              stackValue: true,
+              onTap: widget.onOpenOwe,
+              trailing: MoneyText(
+                owe == null
+                    ? ValueSpec.missing(l.wealthMissing)
+                    : ValueSpec.real(
+                        wholeMoney(
+                          Money.fromMinor(owe, currency),
+                        ),
+                      ),
+                trimZeroFraction: true,
+                style: AppText.numberXS,
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -454,8 +496,8 @@ class _X40WealthState extends State<X40Wealth> {
     Currency currency,
   ) {
     const order = <WealthTypeKind>[
+      WealthTypeKind.loan,
       WealthTypeKind.card,
-      WealthTypeKind.car,
       WealthTypeKind.other,
     ];
     return <TypeTile>[
@@ -482,15 +524,65 @@ class _X40WealthState extends State<X40Wealth> {
       name: _typeName(l, kind, owed: owed),
       icon: _typeIcon(kind),
       mark: _typeMark(kind),
-      value: value == null
+      value: found == null
           ? null
-          : ValueSpec.real(
-              wholeMoney(Money.fromMinor(value, currency)),
-            ),
-      fact: found == null ? null : l.wealthAccountsCount(found.count),
+          : value == null
+              ? ValueSpec.missing(l.wealthMissing)
+              : ValueSpec.real(
+                  wholeMoney(Money.fromMinor(value, currency)),
+                ),
+      fact: found == null ? null : _fact(l, found),
       empty: found == null,
       emptyLabel: l.wealthTypeNone,
+      onTap: found == null ? widget.onAdd : _tap(found),
     );
+  }
+
+  /// SCREENS X40: the one fact of a type tile.
+  String? _fact(AppLocalizations l, WealthType type) {
+    final fact = type.fact;
+    if (fact == null) {
+      return null;
+    }
+    return switch (fact.kind) {
+      WealthFactKind.accounts =>
+        l.wealthAccountsCount(fact.count ?? type.count),
+      WealthFactKind.estimated => l.wealthEstimated,
+      WealthFactKind.estimatedOn => fact.date == null
+          ? l.wealthEstimated
+          : '${l.wealthEstimated} · '
+              '${formatDate(fact.date!, DateStyle.short)}',
+      WealthFactKind.dueOn => fact.date == null
+          ? null
+          : l.x48DueOn(formatDate(fact.date!, DateStyle.short)),
+      WealthFactKind.paymentsLeft => l.x40PaymentsLeft(fact.count ?? 0),
+    };
+  }
+
+  /// The target of a recorded type: its only account, or none when the detail
+  /// screen for that family does not exist yet.
+  VoidCallback? _tap(WealthType type) {
+    final id = type.accountId;
+    if (id == null) {
+      return null;
+    }
+    return switch (type.kind) {
+      WealthTypeKind.loan =>
+        widget.onOpenLoan == null ? null : () => widget.onOpenLoan!(id),
+      WealthTypeKind.card =>
+        widget.onOpenCard == null ? null : () => widget.onOpenCard!(id),
+      WealthTypeKind.cash ||
+      WealthTypeKind.retirement ||
+      WealthTypeKind.deposits ||
+      WealthTypeKind.car =>
+        widget.onOpenAccount == null ? null : () => widget.onOpenAccount!(id),
+      WealthTypeKind.investments ||
+      WealthTypeKind.gold ||
+      WealthTypeKind.bonds ||
+      WealthTypeKind.property ||
+      WealthTypeKind.other =>
+        null,
+    };
   }
 
   Widget? _notInNetWorth(
@@ -598,6 +690,7 @@ class _X40WealthState extends State<X40Wealth> {
         WealthTypeKind.bonds => l.wealthTypeBonds,
         WealthTypeKind.other =>
           owed ? l.wealthTypeOtherOwed : l.wealthTypeOther,
+        WealthTypeKind.loan => l.wealthTypeLoan,
         WealthTypeKind.card => l.wealthTypeCard,
       };
 
@@ -611,6 +704,7 @@ class _X40WealthState extends State<X40Wealth> {
         WealthTypeKind.gold => AppIcons.viewBubbles,
         WealthTypeKind.bonds => AppIcons.file,
         WealthTypeKind.other => AppIcons.more,
+        WealthTypeKind.loan => AppIcons.card,
         WealthTypeKind.card => AppIcons.card,
       };
 
@@ -624,6 +718,7 @@ class _X40WealthState extends State<X40Wealth> {
         WealthTypeKind.gold => ChartMark.other,
         WealthTypeKind.bonds => ChartMark.dining,
         WealthTypeKind.other => ChartMark.other,
-        WealthTypeKind.card => ChartMark.spending,
+        WealthTypeKind.loan => ChartMark.debt,
+        WealthTypeKind.card => ChartMark.debt,
       };
 }

@@ -615,6 +615,15 @@ final class ContourRouter {
               gateway: _wealth,
               onInbox: () => context.push(AppRoute.inbox.path),
               onSettings: () => context.push(AppRoute.settings.path),
+              onOpenAccount: (String id) => context.push(
+                '${AppRoute.accountDetail.path}?account=$id',
+              ),
+              onOpenLoan: (String id) =>
+                  context.push('${AppRoute.loanDetail.path}?loan=$id'),
+              onOpenCard: (String id) =>
+                  context.push('${AppRoute.cardDetail.path}?card=$id'),
+              onAdd: () => context.push(AppRoute.addAsset.path),
+              onOpenOwe: () => context.push(AppRoute.owe.path),
             ),
           ),
         ),

@@ -41,7 +41,35 @@ enum WealthTypeKind {
   gold,
   bonds,
   other,
+  loan,
   card,
+}
+
+/// X40: the one fact line of a type tile.
+enum WealthFactKind {
+  /// "[n] accounts".
+  accounts,
+
+  /// "Est." (a rule estimates the value).
+  estimated,
+
+  /// "Est. · 12 Nov" (an estimate with an end date: a deposit maturity).
+  estimatedOn,
+
+  /// "Due 22 Oct".
+  dueOn,
+
+  /// "22 payments left".
+  paymentsLeft,
+}
+
+/// One fact of a type tile.
+final class WealthFact {
+  const WealthFact(this.kind, {this.count, this.date});
+
+  final WealthFactKind kind;
+  final int? count;
+  final LocalDate? date;
 }
 
 final class WealthType {
@@ -49,6 +77,8 @@ final class WealthType {
     required this.kind,
     required this.amountMinor,
     required this.count,
+    this.fact,
+    this.accountId,
   });
 
   final WealthTypeKind kind;
@@ -56,6 +86,12 @@ final class WealthType {
   /// The total in minor units; null is Missing.
   final int? amountMinor;
   final int count;
+
+  /// The SCREENS fact line, or null when the tile shows no line.
+  final WealthFact? fact;
+
+  /// The only account of this type, or null when there are none or several.
+  final String? accountId;
 }
 
 /// The optional net-worth target (G09 is v1.1; the demo passes one).
