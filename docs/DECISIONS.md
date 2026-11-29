@@ -258,6 +258,27 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 - The chart steps on event days only (DESIGN_REFERENCE 7.2) and the lowest
   point carries the end-point mark.
 
+### X47-SCHEDULE-ROUNDING
+
+- Conflict (found 2026-11-29). SCREENS X47 shows the next four payments in
+  whole dollars (30 Nov principal 373, interest 47, left 7,656) and the header
+  "22 EMIs of $420. Last one in Aug 2028". The exact schedule at 7% a year
+  rounds the interest to the currency's minor unit (P4-01 basis, SPEC 4.1), so
+  later rows carry cents (principal 373.16, interest 46.84, left 7,655.84) and
+  the 22nd EMI falls on 30 Jul 2028, 22 months after the first upcoming EMI on
+  30 Oct 2026.
+- Decision (2026-11-29, owner delegated this session). Keep the cent-exact
+  schedule and derive the count and the last date from it. The sample rows are
+  whole-dollar displays: the first row is exact and every row rounds to the
+  sample dollar. Rounding interest to the whole dollar would move real money
+  by up to 50 cents a payment and is rejected.
+- Consequence. X47 shows cents where they are not zero (DESIGN 4). The header
+  line of the Appendix A loan reads "Last one in Jul 2028". The four sample
+  rows match to the dollar and the final EMI clears the balance exactly.
+- "Interest paid ... so far" has no source: the loan stores no repayment
+  history and no transaction carries the interest split. X47 shows Missing
+  with "No repayment records" until a repayment history exists.
+
 ### X46-DEBT-FACTS
 
 - Decision (2026-11-29, owner delegated this session). Two X46 facts have no
