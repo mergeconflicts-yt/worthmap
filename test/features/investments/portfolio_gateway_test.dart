@@ -34,16 +34,19 @@ SecurityRow _security(
 InvestmentTransactionRow _buy(
   String symbol,
   String quantity,
-  String currency,
-) =>
+  String currency, {
+  String price = '1',
+  String date = '2026-01-02',
+  String type = 'buy',
+}) =>
     InvestmentTransactionRow(
-      id: 'trade-$symbol',
+      id: 'trade-$symbol-$type',
       holdingId: 'hold-$symbol',
-      date: '2026-01-02',
-      type: 'buy',
+      date: date,
+      type: type,
       quantityDecimal: quantity,
       currency: currency,
-      priceDecimal: '1',
+      priceDecimal: price,
     );
 
 ManualQuoteRow _quote(String symbol, String currency, String price) =>
@@ -74,6 +77,8 @@ PortfolioHoldingRead _holding({
   String? previousPrice,
   String account = 'brokerage',
   FxRateRow? fx,
+  List<FxRateRow> fxHistory = const <FxRateRow>[],
+  String buyPrice = '1',
   String assetClass = 'stocks',
 }) =>
     PortfolioHoldingRead(
@@ -81,7 +86,7 @@ PortfolioHoldingRead _holding({
       accountId: account,
       security: _security(symbol, currency, assetClass: assetClass),
       transactions: <InvestmentTransactionRow>[
-        _buy(symbol, quantity, currency),
+        _buy(symbol, quantity, currency, price: buyPrice),
       ],
       quote: _quote(symbol, currency, price),
       previousQuote: previousPrice == null
@@ -96,6 +101,7 @@ PortfolioHoldingRead _holding({
               source: 'manual',
             ),
       fx: fx,
+      fxHistory: fxHistory,
     );
 
 List<PortfolioHoldingRead> _appendixAHoldings() => <PortfolioHoldingRead>[
@@ -303,6 +309,70 @@ void main() {
     expect(view.todayPercent!.value.toStringAsFixed(1), '1.0');
     expect(view.changeFor(PortfolioPeriod.oneDay), isNotNull);
     expect(view.changeFor(PortfolioPeriod.oneMonth), isNull);
+  });
+
+  test('invested, unrealised and realised use the purchase-date rates', () {
+    final view = preparePortfolio(
+      mainCurrency: Currency.usd,
+      today: _today,
+      rows: <PortfolioHoldingRead>[
+        _holding(
+          symbol: 'VTI',
+          quantity: '100',
+          currency: 'USD',
+          price: '304.00',
+          buyPrice: '200.00',
+        ),
+        _holding(
+          symbol: 'FLEXI',
+          quantity: '100',
+          currency: 'INR',
+          price: '80.00',
+          buyPrice: '50.00',
+          fx: _fx('INR', '80.00'),
+          fxHistory: <FxRateRow>[
+            const FxRateRow(
+              id: 'fx-old',
+              baseCurrency: 'USD',
+              quoteCurrency: 'INR',
+              date: '2024-01-01',
+              rateDecimal: '100.00',
+              source: 'manual',
+            ),
+          ],
+        ),
+        PortfolioHoldingRead(
+          holdingId: 'hold-SOLD',
+          accountId: 'brokerage',
+          security: _security('SOLD', 'USD'),
+          transactions: <InvestmentTransactionRow>[
+            _buy('SOLD', '100', 'USD', price: '50.00'),
+            _buy(
+              'SOLD',
+              '100',
+              'USD',
+              price: '55.30',
+              date: '2026-05-02',
+              type: 'sell',
+            ),
+          ],
+        ),
+      ],
+      accounts: const <PortfolioAccountRead>[
+        PortfolioAccountRead(
+          id: 'brokerage',
+          name: 'Brokerage',
+          currencyCode: 'USD',
+          balanceMinor: 3650000,
+        ),
+      ],
+    );
+
+    // VTI 20,000 + Flexi 50 + cash 6,000 = 26,050. Value 30,400 + 100 + 6,000.
+    expect(view.unrealised, Money.fromMinor(1045000, Currency.usd));
+    expect(view.unrealisedPercent!.value.toStringAsFixed(1), '40.1');
+    expect(view.realisedThisYear, Money.fromMinor(53000, Currency.usd));
+    expect(view.investedMissing, isFalse);
   });
 
   test('a holding with no previous quote leaves today Missing', () {

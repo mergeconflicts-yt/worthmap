@@ -22,6 +22,7 @@ import '../core/percent.dart';
 import '../data/repositories/accounts.dart';
 import '../data/repositories/portfolio.dart';
 import '../data/repositories/prices.dart';
+import '../domain/investments/invested.dart';
 import '../domain/investments/position.dart';
 import '../domain/investments/valuation.dart';
 import '../domain/prices/exchange_rate.dart';
@@ -86,13 +87,30 @@ PortfolioView preparePortfolio({
   var estimated = false;
   String? priceDate;
   final byAccount = <String, int>{};
+  var investedTotal = Money.zero(mainCurrency);
+  var realisedYear = Money.zero(mainCurrency);
+  var investedMissing = false;
 
   for (final row in rows) {
     final securityCurrency = Currency.of(row.security.currency);
+    final transactions = _transactions(row);
     final book = buildPositions(
-      transactions: _transactions(row),
+      transactions: transactions,
       currency: securityCurrency,
     );
+    final invested = investedInMain(
+      transactions: transactions,
+      mainCurrency: mainCurrency,
+      year: today.year,
+      rateOn: (Currency currency, LocalDate date) =>
+          _rateOn(row.fxHistory, currency, date),
+    );
+    if (invested.isMissing) {
+      investedMissing = true;
+    } else {
+      investedTotal = investedTotal + invested.invested!;
+      realisedYear = realisedYear + invested.realisedThisYear!;
+    }
     final quantity = book.positions[row.security.id]?.quantity ?? Decimal.zero;
     if (quantity <= Decimal.zero) {
       // A sold holding is not held and contributes no change.
@@ -199,6 +217,12 @@ PortfolioView preparePortfolio({
     }
   }
 
+  if (cashMissing) {
+    investedMissing = true;
+  } else {
+    investedTotal = investedTotal + cash;
+  }
+
   final portfolio = valueHoldings(values, mainCurrency);
   final totalMissing = portfolio.isMissing || cashMissing;
   final Money? total;
@@ -220,6 +244,15 @@ PortfolioView preparePortfolio({
                   .toDecimal(scaleOnInfinitePrecision: 12),
             );
 
+  final Money? unrealised =
+      total == null || investedMissing ? null : total - investedTotal;
+  final Percent? unrealisedPercent = unrealised == null || investedTotal.isZero
+      ? null
+      : Percent.fromFraction(
+          (unrealised.toDecimal() / investedTotal.toDecimal())
+              .toDecimal(scaleOnInfinitePrecision: 12),
+        );
+
   return PortfolioView(
     mainCurrency: mainCurrency,
     value: total,
@@ -227,8 +260,11 @@ PortfolioView preparePortfolio({
     valueEstimated: estimated,
     todayChange: changeAmount,
     todayPercent: changePercent,
+    unrealised: unrealised,
+    unrealisedPercent: unrealisedPercent,
+    realisedThisYear: investedMissing ? null : realisedYear,
     year: today.year,
-    investedMissing: true,
+    investedMissing: investedMissing,
     priceDate: priceDate == null ? null : LocalDate.tryParse(priceDate),
     holdings: holdings,
     currencies: _currencies(holdings, total, mainCurrency),
@@ -402,6 +438,30 @@ _Rate? _rate(FxRateRow? row, LocalDate today) {
       rate: Decimal.parse(row.rateDecimal),
     ),
     estimated: row.date != today.toString(),
+  );
+}
+
+ExchangeRate? _rateOn(
+  List<FxRateRow> history,
+  Currency currency,
+  LocalDate date,
+) {
+  FxRateRow? best;
+  for (final row in history) {
+    if (row.date.compareTo(date.toString()) > 0) {
+      continue;
+    }
+    if (best == null || row.date.compareTo(best.date) >= 0) {
+      best = row;
+    }
+  }
+  if (best == null) {
+    return null;
+  }
+  return ExchangeRate(
+    base: Currency.of(best.baseCurrency),
+    quote: Currency.of(best.quoteCurrency),
+    rate: Decimal.parse(best.rateDecimal),
   );
 }
 

@@ -182,6 +182,16 @@ void main() {
         id: _id(nextId++),
         baseCurrency: 'USD',
         quoteCurrency: 'INR',
+        date: '2026-01-02',
+        rateDecimal: '82.00',
+      ),
+    );
+    nowMs += 1000;
+    await run(
+      prices.planSaveFxRate(
+        id: _id(nextId++),
+        baseCurrency: 'USD',
+        quoteCurrency: 'INR',
         date: '2026-10-13',
         rateDecimal: '84.00',
       ),
@@ -203,6 +213,9 @@ void main() {
     expect(row.fx!.baseCurrency, 'USD');
     expect(row.fx!.quoteCurrency, 'INR');
     expect(row.fx!.rateDecimal, '84.00');
+    expect(row.fxHistory, hasLength(2));
+    expect(row.fxHistory.first.date, '2026-01-02');
+    expect(row.fxHistory.last.rateDecimal, '84.00');
   });
 
   test('a holding with no quote has a null quote', () async {

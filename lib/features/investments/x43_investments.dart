@@ -10,6 +10,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../../app/portfolio_gateway.dart';
+import '../../core/money.dart';
 import '../../core/percent.dart';
 import '../../design/design.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -207,28 +208,19 @@ class _X43InvestmentsState extends State<X43Investments> {
         children: <Widget>[
           SelectRow(
             name: l.x43Unrealised,
+            line: view.unrealisedPercent == null
+                ? null
+                : l.x43OnCost(percent(view.unrealisedPercent)!),
             chevron: false,
             stackValue: true,
-            trailing: MoneyText(
-              view.unrealised == null
-                  ? ValueSpec.missing(l.wealthMissing)
-                  : ValueSpec.real(wholeMoney(view.unrealised!)),
-              trimZeroFraction: true,
-              style: AppText.numberXS,
-            ),
+            trailing: _signed(l, view.unrealised),
           ),
           SelectRow(
             name: l.x43Realised,
             line: view.year == null ? null : l.x43InYear('${view.year}'),
             chevron: false,
             stackValue: true,
-            trailing: MoneyText(
-              view.realisedThisYear == null
-                  ? ValueSpec.missing(l.wealthMissing)
-                  : ValueSpec.real(wholeMoney(view.realisedThisYear!)),
-              trimZeroFraction: true,
-              style: AppText.numberXS,
-            ),
+            trailing: _signed(l, view.realisedThisYear),
           ),
           SelectRow(
             name: l.x43Largest,
@@ -340,6 +332,28 @@ class _X43InvestmentsState extends State<X43Investments> {
             ),
         ],
       ),
+    );
+  }
+
+  /// A signed gain: "+$31,600" in the gain colour, or Missing.
+  Widget _signed(AppLocalizations l, Money? amount) {
+    final tokens = context.tokens;
+    if (amount == null) {
+      return Text(
+        l.wealthMissing,
+        style: AppText.body.copyWith(color: tokens.textSecondary),
+      );
+    }
+    final hidden = HiddenAmountsScope.resolve(context, null);
+    final colour = amount.isNegative ? tokens.stateLoss : tokens.stateGain;
+    return Text(
+      formatValueState(
+        ValueSpec.real(wholeMoney(amount)),
+        hidden: hidden,
+        sign: SignStyle.always,
+        trimZeroFraction: true,
+      ).text,
+      style: AppText.numberXS.copyWith(color: colour),
     );
   }
 

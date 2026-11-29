@@ -27,6 +27,7 @@ final class PortfolioHoldingRead {
     this.quote,
     this.previousQuote,
     this.fx,
+    this.fxHistory = const <FxRateRow>[],
   });
 
   final String holdingId;
@@ -44,6 +45,10 @@ final class PortfolioHoldingRead {
 
   /// The FX pair to the main currency, in either direction, or null.
   final FxRateRow? fx;
+
+  /// Every recorded rate for the pair, oldest first, for the purchase-date
+  /// cost basis. Empty for a main-currency security.
+  final List<FxRateRow> fxHistory;
 }
 
 /// SPEC 4.5: the holding read for the portfolio value.
@@ -102,6 +107,23 @@ final class PortfolioRepository {
         currency: security.currency,
         asOf: asOf,
       );
+      final List<FxRateRow> fxHistory;
+      if (security.currency == mainCurrency) {
+        fxHistory = const <FxRateRow>[];
+      } else {
+        final history = <FxRateRow>[
+          ...await _prices.fxRatesFor(
+            baseCurrency: mainCurrency,
+            quoteCurrency: security.currency,
+          ),
+          ...await _prices.fxRatesFor(
+            baseCurrency: security.currency,
+            quoteCurrency: mainCurrency,
+          ),
+        ];
+        history.sort((a, b) => a.date.compareTo(b.date));
+        fxHistory = history;
+      }
       out.add(
         PortfolioHoldingRead(
           holdingId: holdingId,
@@ -111,6 +133,7 @@ final class PortfolioRepository {
           quote: quote,
           previousQuote: previousQuote,
           fx: fx,
+          fxHistory: fxHistory,
         ),
       );
     }
