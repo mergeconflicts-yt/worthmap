@@ -4783,6 +4783,8 @@
   "@x43Realised": {"description": "X43 fact row."},
   "x43InYear": "in {year}",
   "@x43InYear": {"description": "X43 realised year line.", "placeholders": {"year": {"type": "String"}}},
+  "x43OnCost": "{percent} on cost",
+  "@x43OnCost": {"description": "X43 unrealised percent line.", "placeholders": {"percent": {"type": "String"}}},
   "x43Largest": "Largest",
   "@x43Largest": {"description": "X43 fact row."},
   "x43LargestValue": "{percent} · {symbol}",

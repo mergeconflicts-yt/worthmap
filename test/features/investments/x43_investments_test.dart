@@ -89,7 +89,11 @@ PortfolioView _view({
     valueMissing: missingValue,
     todayChange: missingValue ? null : _usd(550),
     todayPercent: missingValue ? null : _points(0, 4),
+    unrealised: missingValue ? null : _usd(31600),
+    unrealisedPercent: missingValue ? null : _points(32, 2),
+    realisedThisYear: missingValue ? null : _usd(2140),
     year: 2026,
+    investedMissing: missingValue,
     largestSymbol: 'VTI',
     largestShare: _points(29, 3),
     priceDate: LocalDate(2026, 10, 13),
@@ -139,6 +143,9 @@ void main() {
     expect(find.text('Largest'), findsOneWidget);
     expect(find.textContaining('29.3%'), findsOneWidget);
     expect(find.textContaining('NVDA'), findsWidgets);
+    expect(find.textContaining(r'+$31,600'), findsOneWidget);
+    expect(find.textContaining('32.2% on cost'), findsOneWidget);
+    expect(find.textContaining(r'+$2,140'), findsOneWidget);
   });
 
   testWidgets('the holdings list shows each value and its today change',
