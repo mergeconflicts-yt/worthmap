@@ -338,7 +338,12 @@ List<PortfolioCurrencyView> _currencies(
     byCode[holding.currencyCode] =
         (byCode[holding.currencyCode] ?? 0) + value.minor;
   }
-  final codes = byCode.keys.toList()..sort();
+  // SCREENS X43: the largest currency first, then the code.
+  final codes = byCode.keys.toList()
+    ..sort((a, b) {
+      final byValue = byCode[b]!.compareTo(byCode[a]!);
+      return byValue != 0 ? byValue : a.compareTo(b);
+    });
   final parts = <Decimal>[
     for (final code in codes)
       Money.fromMinor(byCode[code]!, mainCurrency).toDecimal(),
