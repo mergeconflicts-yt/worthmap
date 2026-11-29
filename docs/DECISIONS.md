@@ -258,6 +258,25 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 - The chart steps on event days only (DESIGN_REFERENCE 7.2) and the lowest
   point carries the end-point mark.
 
+### CONTROL-ROW-SCOPE
+
+- Decision (2026-11-29, owner delegated this session). X40 has one control row:
+  the period chips under the hero. The You own / You owe switch is a card-level
+  view switch, not a screen control: it filters nothing, starts nothing and
+  carries no add action, and SCREENS X40 names it "card-level control". SPEC 3.3
+  counts a control row as the screen's period, filter or add controls; a tab
+  inside one card is a segment of that card's content.
+- Consequence. The wealth screen keeps both, and no other screen gains a
+  second control row.
+
+### ADD-CONTROL-SCOPE
+
+- Decision (2026-11-29, owner delegated this session). An empty "None recorded"
+  type tile is a data row, not an add control. It opens the Add chooser with
+  that type first, as SCREENS X40 says ("dashed, opens Add"). The single visible
+  add control stays the tab-bar Add; the tile adds no button, row or icon and
+  disappears as soon as the type has one account.
+
 ### X48-CARD-GAPS
 
 - Decision (2026-11-29, owner delegated this session). Three X48 rows have no
