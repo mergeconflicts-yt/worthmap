@@ -31,11 +31,23 @@ enum LineChartVariant {
 
 /// One point of the line. A null [amount] is Missing and leaves a gap.
 class LinePoint {
-  const LinePoint({required this.label, required this.amount});
+  const LinePoint({
+    required this.label,
+    required this.amount,
+    this.dashed = false,
+    this.marker = false,
+  });
 
   /// The axis label, already formatted (for example "Nov" or "Oct 25").
   final String label;
   final Money? amount;
+
+  /// The segment that arrives at this point is dashed (DESIGN 7.2: a dashed
+  /// line marks a rule estimate after the last real value).
+  final bool dashed;
+
+  /// Draws a solid dot at this point (a recorded statement, not an estimate).
+  final bool marker;
 }
 
 /// A preview line chart over [points], oldest first.
@@ -173,13 +185,16 @@ class _LinePainter extends CustomPainter {
 
     final line = Path();
     final area = Path();
+    final dashedSegments = <(Offset, Offset)>[];
     var started = false;
     var index = 0;
     double? lastX;
+    Offset? previousOffset;
     for (final point in points) {
       final amount = point.amount;
       if (amount == null) {
         started = false;
+        previousOffset = null;
         index++;
         continue;
       }
@@ -189,10 +204,15 @@ class _LinePainter extends CustomPainter {
         area.moveTo(offset.dx, size.height - padBottom);
         area.lineTo(offset.dx, offset.dy);
         started = true;
+      } else if (point.dashed && previousOffset != null) {
+        dashedSegments.add((previousOffset, offset));
+        line.moveTo(offset.dx, offset.dy);
+        area.lineTo(offset.dx, offset.dy);
       } else {
         line.lineTo(offset.dx, offset.dy);
         area.lineTo(offset.dx, offset.dy);
       }
+      previousOffset = offset;
       lastX = offset.dx;
       index++;
     }
@@ -206,6 +226,15 @@ class _LinePainter extends CustomPainter {
           ..color = fill!
           ..style = PaintingStyle.fill,
       );
+    }
+    // The dashed estimate segments, before the solid line.
+    final dashPaint = Paint()
+      ..color = mark
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    for (final segment in dashedSegments) {
+      _dashed(canvas, segment.$1, segment.$2, dashPaint);
     }
     // The end dot glow (DESIGN 7.1: glow only on an end-point mark).
     if (lastX != null) {
@@ -235,17 +264,28 @@ class _LinePainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
-    // The end dot.
-    if (lastX != null) {
-      final lastValue = _lastValue();
-      if (lastValue != null) {
-        final end = pointAt(points.length - 1, lastValue);
+    // A solid dot at each recorded point (for example the last statement).
+    index = 0;
+    for (final point in points) {
+      final amount = point.amount;
+      if (amount != null && point.marker) {
         canvas.drawCircle(
-          end,
+          pointAt(index, amount.minor.toDouble()),
           GlowTokens.endDotDiameter / 2,
           Paint()..color = mark,
         );
       }
+      index++;
+    }
+    // The end dot.
+    final endValue = _lastValue();
+    if (lastX != null && endValue != null) {
+      final end = pointAt(points.length - 1, endValue);
+      canvas.drawCircle(
+        end,
+        GlowTokens.endDotDiameter / 2,
+        Paint()..color = mark,
+      );
     }
     if (showBaseline) {
       canvas.drawLine(
@@ -268,6 +308,28 @@ class _LinePainter extends CustomPainter {
       if (amount != null) return amount.minor.toDouble();
     }
     return null;
+  }
+
+  /// DESIGN 7.2: a dashed segment marks a rule estimate.
+  void _dashed(Canvas canvas, Offset from, Offset to, Paint paint) {
+    const dash = 4.0;
+    const gap = 3.0;
+    final delta = to - from;
+    final length = delta.distance;
+    if (length == 0) {
+      return;
+    }
+    final direction = delta / length;
+    var travelled = 0.0;
+    while (travelled < length) {
+      final end = travelled + dash < length ? travelled + dash : length;
+      canvas.drawLine(
+        from + direction * travelled,
+        from + direction * end,
+        paint,
+      );
+      travelled += dash + gap;
+    }
   }
 
   void _label(
