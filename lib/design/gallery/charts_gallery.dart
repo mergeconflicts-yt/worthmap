@@ -9,6 +9,7 @@ import '../charts/period_bar_chart.dart';
 import '../charts/ring_meter.dart';
 import '../charts/split_bar.dart';
 import '../charts/step_chart.dart';
+import '../charts/treemap.dart';
 import '../components/hero/ob_hero.dart';
 import '../format/hidden_amounts.dart';
 import '../format/money_format.dart';
@@ -263,6 +264,58 @@ class ChartsGallery extends StatelessWidget {
               spokenLabel: 'No holdings',
               emptyLabel: 'None recorded',
               items: <BubbleItem>[],
+            ),
+            const VSpace(Space.xxl),
+            const _Heading('Treemap'),
+            const Treemap(
+              spokenLabel:
+                  'VTI 38,000 today +96. NVDA 31,200 today +343. BND 15,000 '
+                  'today +15. Cash 6,000. GLD 4,800 today -14. JNJ 2,400 '
+                  'today +5.',
+              items: <TreemapItem>[
+                TreemapItem(
+                  key: 'VTI',
+                  label: 'VTI',
+                  valueMinor: 3800000,
+                  changeMinor: 9600,
+                ),
+                TreemapItem(
+                  key: 'NVDA',
+                  label: 'NVDA',
+                  valueMinor: 3120000,
+                  changeMinor: 34300,
+                ),
+                TreemapItem(
+                  key: 'BND',
+                  label: 'BND',
+                  valueMinor: 1500000,
+                  changeMinor: 1500,
+                ),
+                TreemapItem(
+                  key: 'Cash',
+                  label: 'Cash',
+                  valueMinor: 600000,
+                ),
+                TreemapItem(
+                  key: 'GLD',
+                  label: 'GLD',
+                  valueMinor: 480000,
+                  changeMinor: -1400,
+                ),
+                TreemapItem(
+                  key: 'JNJ',
+                  label: 'JNJ',
+                  valueMinor: 240000,
+                  changeMinor: 500,
+                ),
+              ],
+            ),
+            const VSpace(Space.xxl),
+            const _Heading('Treemap · empty'),
+            const Treemap(
+              spokenLabel: 'No holdings',
+              emptyLabel: 'None recorded',
+              items: <TreemapItem>[],
             ),
             const VSpace(Space.xxl),
             const _Heading('StepChart'),
