@@ -228,7 +228,59 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   `0.07.` and `0.0.7`. The vault round-trip returns with the loan form.
 - Closed 2026-11-28.
 
+### X85-RETURNS-SWITCH
+
+- Conflict (found 2026-11-29 while closing `G04`). X85 Features lists
+  "Returns" as an advanced switch, off by default (SCREENS X85). SPEC 17.1
+  puts basic Returns in v1 Phase 4, so a hidden switch would remove a Phase 4
+  screen.
+- Options. (a) Remove the "Returns" switch and keep "Compare with a benchmark"
+  as the v1.1 switch; the screen is always present. (b) Keep the switch and let
+  it hide only the benchmark and advanced measures. (c) Keep the switch and
+  move basic Returns back to v1.1, which contradicts PERF-001.
+- Preferred: (a). It matches SPEC 17.1, removes one hidden path, and is easier
+  to undo than a new release boundary.
+- DECISION-PENDING: X85-RETURNS-SWITCH.
+
 ## Decided
+
+### CLOSED-G04
+
+- Decision (2026-11-29, prerequisite documentation work; TASKS_PHASE4
+  "Correction gates"). G04 closes on the rules below, from PERF-001 and the
+  existing 13.12 formula. Phase 4 returns code (P4-17) may build on them.
+  - **Basic Returns is v1 Phase 4.** X43g shows cumulative TWR, annualised TWR
+    and XIRR for one chosen period and currency. The benchmark comparison and
+    its chooser stay v1.1 (SPEC 17.2).
+  - **One period control.** 1M · 1Y · 3Y · 5Y · All, default 1Y (SCREENS
+    X43g). The control changes the dates only; it writes nothing.
+  - **Formula.** TWR splits at every external flow and uses
+    r = end / (start + flow) − 1 with the flow at the start of the day
+    (FIN-3-01). TWR = Π(1 + r) − 1. Annualised TWR = (1 + TWR)^(365/days) − 1,
+    only for periods over one year, as the CAGR of the return index.
+  - **Labels by period.** Under one full year: cumulative TWR and the
+    money-weighted return for the period, never labelled XIRR. Annual periods:
+    XIRR per year.
+  - **Availability per metric.** XIRR needs opening and closing values and
+    dated external flows. TWR also needs a valuation at each flow boundary.
+    Multiple roots or no result gives "Not available". Missing inputs give
+    Missing, never 0%. Missing old cost can block gain but not a complete
+    recent return.
+  - **Fixtures.** F11-B: 100 → 121 over 730 days with no flows → 21%
+    cumulative, 10% annual TWR and XIRR. F11-C: deposits without growth → 0%.
+    FIN-3-01: start 100, +100 at the start of the day, end 220 → r = 10%. A
+    reference fixture gives TWR and XIRR within 0.01 points.
+- Scope. SPEC 4.5 and 6.7, `SPEC_REFERENCE` 4.5, `spec-screens` 6.7,
+  `spec-calculation` 13.12, `spec-widgets` (`investments.returnsTax`),
+  `SCREENS` X43 and X43g, the return engine in `SYSTEM_DESIGN`, the gate
+  table and P4-17. SPEC 17.1 and 17.2 already state the Phase 4 and v1.1
+  split; they are unchanged.
+- Outside this gate: `X85-RETURNS-SWITCH` stays open.
+- The design gallery HTML files (X43, X43g, X43j) are absent in this checkout
+  (SCREEN-REFERENCES), so the DESIGN correction lands in `SCREENS.md` only.
+- Consequence. P4-17 builds basic Returns with no benchmark. The advanced
+  "Returns" switch conflict is recorded in Open questions
+  (`X85-RETURNS-SWITCH`).
 
 ### X50B-CASH-KINDS
 

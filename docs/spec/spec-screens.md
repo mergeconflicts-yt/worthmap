@@ -325,9 +325,10 @@
 
 **Returns (`X43gReturns`)**
 
-- XIRR (13.12) 1 year in hero; both measures shown here, each named. X43 shows only TWR.
-- **Portfolio vs ACWI index** (TWR), difference in points. 5 years and All "Missing" (history starts Oct 2023).
-- Later (not in v1): period control (1M, 1Y, 3Y, 5Y, All), money put in vs value chart, benchmark chooser.
+- One period control: **1M · 1Y · 3Y · 5Y · All** (default 1Y). The hero shows the measure for the chosen period; X43 shows only TWR.
+- v1 Phase 4 (PERF-001, `CLOSED-G04`): cumulative TWR, annualised TWR and XIRR for exactly the chosen dates and currency, each named and available or Missing on its own. Under one full year: cumulative TWR and the money-weighted return for the period; never label it XIRR. Annual periods: XIRR per year. Annualised TWR = CAGR of the return index, not raw balance growth.
+- **Portfolio returns** (TWR and XIRR), the period table. 5 years and All "Missing" (history starts Oct 2023). The benchmark chart, its index column and the chooser are v1.1 (17.2); Phase 4 shows the hero, the table and the glossary.
+- Later (not in v1): money put in vs value chart.
 
 **Investment insights (`X43hInsights`)** ("Calculated on this phone"): top movers (NVDA +1.1%, JPM −0.4%); largest holding (NVDA, 24%); currency split; **Currency effect** −$694 since you started (DESIGN-HTML-015); money added each month; cost basis and lots; holding periods; fees; corporate actions; target mix ("Not set"). Each row → its detail.
 

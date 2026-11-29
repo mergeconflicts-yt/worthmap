@@ -189,7 +189,7 @@ Fixed: hero (net worth, 1M · 1Y · 5Y, three-line chart and table).
 | investments.byCurrency | By currency | 2 | Meta "in USD". US dollar $107,600 82.9%; Indian rupee $12,600 9.7%; Taiwan dollar $9,600 7.4%. | — | Yes | not shown with one currency |
 | investments.regular | Regular investments | 3 | VTI $500 "25 Oct"; NVDA $3,949 Est. "15 Nov". | Repeating detail (X35), Vests (X49) | Yes | not shown with none |
 | investments.totalGain | Total gain since you started | 4 | Meta "+$40,430". Price +$39,174 · Dividends +$1,950 · Currency −$694; unrealised +$31,600, realised +$6,880 (SPEC 4.5). | Gains (X43e) | Yes | "Missing" before the first valuation |
-| investments.returnsTax | Returns, dividends and tax * | 5 | Returns "1M · 1Y · 3Y"; Dividends $410 "in 2026"; Gains and tax. | X43g, X43f, X43e | Yes | rows "None recorded" |
+| investments.returnsTax | Returns, dividends and tax * | 5 | Returns "1M · 1Y · 3Y · 5Y · All"; Dividends $410 "in 2026"; Gains and tax. | X43g, X43f, X43e | Yes | rows "None recorded" |
 
 Fixed: hero (value, 1D · 1M · 1Y · All, cost-basis line, fact row).
 

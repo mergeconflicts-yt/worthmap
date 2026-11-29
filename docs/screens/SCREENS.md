@@ -570,7 +570,7 @@
 3. GlassCard "By currency" (meta "in USD"): US dollar $107,600 · 82.9%; Indian rupee $12,600 · 9.7%; Taiwan dollar $9,600 · 7.4%; grey line lists holdings (e.g. "VTI, NVDA, BND, AAPL, GLD, JPM, JNJ, cash"). Each currency row opens Allocation grouped by currency.
 4. GlassCard "Regular investments": VTI $500 "25 Oct"; NVDA $3,949 Est. "15 Nov" (DECISION-PENDING REGULAR-INVEST).
 5. GlassCard "Total gain since you started" (meta "+$40,430"; SPEC words, SPEC-SYNC-001; the figure says "Gain since first buy"): FactRow Price +$39,174, Dividends +$1,950, Currency −$694; caption with unrealised +$31,600, realised +$6,880, dividends +$1,950; "Started 2019; value history in the app starts Oct 2023."
-6. GlassCard: Returns "1M · 1Y · 3Y"; Dividends $410 "in 2026"; Gains and tax.
+6. GlassCard: Returns "1M · 1Y · 3Y · 5Y · All"; Dividends $410 "in 2026"; Gains and tax.
 7. GlassCard rows: Allocation (X43c); Insights (X43h); Update positions (opens the file picker, then X45); Prices (price status; offline state X89).
 
 **X89 Investments, offline prices** — DetailScreen "Investments", sub-line "Prices from 11 Oct · USD" · Wealth (v_offline)
@@ -625,9 +625,9 @@
 
 **X43g Returns** — DetailScreen · Wealth (v_returns)
 
-1. 0Hero (number): kicker "YOUR RETURN · 1 YEAR"; +16.9%; line "A year, XIRR. 1 month +4.1%. 3 years +11.2% a year."
-2. GlassCard "Portfolio vs ACWI index" (meta "total, TWR"): LaneChart, wide portfolio lane and thin index lane, one scale 0–40%, exact values beside lanes, index label under its lane, gap per lane ("+0.8 pp", "+4.5 pp", "+8.1 pp"). Caption "Bright line: portfolio. Thin line: ACWI global stock index (sample). 5 years and All: Missing; history starts Oct 2023." Table (period, your money XIRR, portfolio TWR, index): 1 month +4.1% for the period / +4.7% / +3.9%; 1 year +16.9% per year / +18.6% / +14.1%; 3 years +11.2% per year / +39.8% / +31.7%; 5 years Missing.
-3. GlassCard: What these numbers mean "XIRR · TWR · CAGR" (X43j). G04 stays open.
+1. 0Hero (number): kicker "YOUR RETURN · 1 YEAR"; +16.9%; line "A year, XIRR. 1 month +4.1%. 3 years +11.2% a year." PeriodChips (control row) 1M · 1Y (default) · 3Y · 5Y · All.
+2. GlassCard "Portfolio returns" (meta "total, TWR"; v1.1 adds "vs ACWI index"): Table (period, your money XIRR, portfolio TWR): 1 month +4.1% for the period / +4.7%; 1 year +16.9% per year / +18.6%; 3 years +11.2% per year / +39.8%; 5 years Missing. v1.1 adds the LaneChart (wide portfolio lane and thin index lane, one scale 0–40%, exact values beside lanes, index label under its lane, gap per lane "+0.8 pp", "+4.5 pp", "+8.1 pp"; caption "Bright line: portfolio. Thin line: ACWI global stock index (sample). 5 years and All: Missing; history starts Oct 2023.") and the index column (+3.9% / +14.1% / +31.7%).
+3. GlassCard: What these numbers mean "XIRR · TWR · CAGR" (X43j).
 
 **X43h Investment insights** — DetailScreen "Investment insights", sub-line "Calculated on this phone" · Wealth (v_insights)
 

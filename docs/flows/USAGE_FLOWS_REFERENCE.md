@@ -29,7 +29,7 @@ Status words:
 | `G01` Account prerequisites | Account forms arrive in v1 Phase 4, after expense entry and import. | Move basic bank, cash and card setup plus opening balances to the base phase. Define an inclusive balance anchor and accepted postings after it. REVIEW-002 F02 / PRODUCT-01. | F01, F03, F05, F06, F10 |
 | `G02` Identity and confirmation | Content hashes and autoCreate can suppress real events or create actual payments from schedules. | Source identity supports retries. Equal content is only a match candidate. Track one Expected occurrence and its unpaid remainder; require confirmation or an accepted matching record. Define one-off future payments apart from recurrence. REVIEW-002 F03–F04; FLOW-001. | F05–F07, F09, F13–F14 |
 | `G03` Investment events | Cash basis, price precision and linked cash/security effects are incomplete. | DB-001 defines linked events and exact quote storage. Cash-basis and complete attribution definitions stay prerequisites. Position observations never invent trade history. F05–F06 / MATH-009. **Closed 2026-11-29** (DECISIONS `CLOSED-G03`). | F10–F13 |
-| `G04` Basic returns | SPEC 17 puts Returns in v1.1; its TWR formula has a flow-timing error. | PERF-001 moves basic XIRR/TWR and annualised TWR to v1 Phase 4. Correct SPEC 4.5, 6.7, 13.12, 17 and DESIGN X43/X43g/X43j together. Benchmark chart enhancements stay v1.1. | F11 |
+| `G04` Basic returns | SPEC 17 puts Returns in v1.1; its TWR formula has a flow-timing error. | PERF-001 moves basic XIRR/TWR and annualised TWR to v1 Phase 4. Correct SPEC 4.5, 6.7, 13.12, 17 and DESIGN X43/X43g/X43j together. Benchmark chart enhancements stay v1.1. | Closed 2026-11-29 (`CLOSED-G04`) | F11 |
 | `G05` Interface entry and action hierarchy | Home priority/chooser rules conflict; entry controls and Inbox primary-action precedence are incomplete; Repeating uses general expense Add. | Reconcile the combined Home hero/chooser scope. Search below the Home title; Main number in Settings > App > Home. Repeating Add opens a schedule form. In Inbox, an unresolved decision owns the primary action; Confirm is secondary until decisions are resolved. REVIEW-002 UX; FLOW-001 for entry placement. | F02, F07, F09, F19 |
 | `G06` Undo access | SPEC gives only a five-second toast. | Keep the toast and add persistent history access. Undo a complete event/batch; keep later dependent edits. UX-010. | All confirmed writes |
 | `G07` Local capture engines | ML Kit metrics and the generic Android offline preference conflict with the network policy. | Verified local engines only; no cloud fallback. Unsupported devices keep typed/file entry. REVIEW-002 PLATFORM-01/02. | F04, F06, F12, F19 |
@@ -81,7 +81,7 @@ flowchart TD
 | F08 | Inspect spending, filter, set limits, edit or delete | v1 Phase 2 |
 | F09 | Maintain categories, rules and repeating payments | v1 Phase 2 |
 | F10 | Add an account or asset and update its value | v1 Phase 4; basic setup `G01` |
-| F11 | Inspect portfolio value, returns, allocation and gains | Portfolio Phase 4; Returns/sector v1.1, with `G04` |
+| F11 | Inspect portfolio value, returns, allocation and gains | Portfolio Phase 4 (basic Returns); sector v1.1 |
 | F12 | Reconcile positions or investment transactions | Draft parsing Phase 3; application needs the holdings model |
 | F13 | Confirm shares from work | v1 Phase 4 |
 | F14 | Inspect the calendar and expected cash flow | v1 Phase 4 |
@@ -339,7 +339,7 @@ flowchart LR
 ```
 
 1. `X43Investments` scope: selected investment accounts and their cash, once. Value, dated daily change, all-time gain and personal return, each with its period.
-2. `X43gReturns`: one period control. Refresh cumulative TWR, annualised TWR, XIRR and any supported benchmark for exactly those dates and currency. Back keeps caller context. Gallery set 1M/1Y/3Y/5Y/All is a PERF-001 presentation pending `G04`.
+2. `X43gReturns`: one period control. Refresh cumulative TWR, annualised TWR, XIRR and any supported benchmark for exactly those dates and currency. Back keeps caller context. The set 1M/1Y/3Y/5Y/All is the v1 Phase 4 control (`CLOSED-G04`); the benchmark is v1.1.
 3. Under one full calendar year: cumulative TWR and money-weighted return for the period; never label it XIRR. Annual periods: personal XIRR per year. Annualised TWR = CAGR of the return index, not raw balance growth.
 4. Availability per metric. XIRR needs opening/closing values and dated external flows; TWR also needs flow-boundary valuations. Missing old cost can block gain but not a complete recent return. Multiple XIRR roots or no valid result → Not available.
 5. `X43jGlossary` opens from the metric as a sheet on that term; Close restores caller and period. "Show as table" uses the same result object and dates, never a recomputed series.
@@ -627,7 +627,7 @@ Every gallery figure, with its flow. "Return" means the recorded caller, not a f
 | [X43dAllocationSector ↗](./design/gallery/X43dAllocationSector.html) · Allocation, by sector | F11 | Gated group view | Sector when released → supported classification/unknown rows → return. |
 | [X43eGains ↗](./design/gallery/X43eGains.html) · Gains and tax | F11 | Detail screen | Gains → realised/unrealised and events → holding/event detail. |
 | [X43fDividends ↗](./design/gallery/X43fDividends.html) · Dividends | F11, F14 | Detail screen | Dividends → received and Expected apart → receipt/occurrence detail. |
-| [X43gReturns ↗](./design/gallery/X43gReturns.html) · Returns | F11 | Returns detail | Returns under `G04` → period, metric basis, table or glossary → return. |
+| [X43gReturns ↗](./design/gallery/X43gReturns.html) · Returns | F11 | Returns detail | Returns (basic, v1 Phase 4) → period, metric basis, table or glossary → return. |
 | [X43hInsights ↗](./design/gallery/X43hInsights.html) · Investment insights | F11 | Factual detail | Insights when released → supported factual breakdown → return. |
 | [X45UpdatePositions ↗](./design/gallery/X45UpdatePositions.html) · Update positions | F12 | Position review | Screenshot parse → resolve instrument/account/difference → confirm supported reconciliation. |
 | [X50Calendar ↗](./design/gallery/X50Calendar.html) · Plan, calendar | F14 | Plan root/sub-tab | Plan Calendar → date, Expected item or cash-flow forecast. |

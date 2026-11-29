@@ -231,8 +231,8 @@ Wrong numbers destroy trust. Everything in this section is required.
 | Total gain since you started | Price gain + dividends + currency effect, since the first investment transaction. Equals unrealised + realised + dividends. |
 | Price gain | Gain from price changes in each holding's own currency, at the purchase-date rate. |
 | Currency effect | Gain or loss from exchange-rate changes between purchase date and today (or sale date), for holdings in other currencies. |
-| Time-weighted return | 13.12. Compares holdings with a benchmark. |
-| Money-weighted return | 13.12 (XIRR). The user's own return, including deposit timing. |
+| Time-weighted return | 13.12. Cumulative and annualised TWR on Returns (X43g) in v1 Phase 4. The benchmark comparison is v1.1. |
+| Money-weighted return | 13.12 (XIRR). The user's own return, including deposit timing. Basic XIRR in v1 Phase 4. Under one full year it is the return for the period, never labelled XIRR. |
 | Yield on cost | Dividends in the period ÷ invested. |
 | Share of investments / of net worth | Holding value ÷ investments value, or ÷ net worth. |
 
