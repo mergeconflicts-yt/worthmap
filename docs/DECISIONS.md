@@ -269,6 +269,18 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   `lib/data/repositories/portfolio.dart` (the FX history),
   `lib/app/portfolio_gateway.dart`.
 
+### P4-HOME-INVESTMENTS
+
+- Fix (2026-11-29). Home's Quick look Investments tile read the sum of every
+  non-liquid included account (brokerage + car + deposit + pension =
+  $174,500 in the demo). SCREENS X10 defines the tile as the investments group
+  value: $129,800 with "+$550 today".
+- The Home gateway now reads the same portfolio view as X43 for the value and
+  the today's change. The synthetic `investmentsTodayMinor` constant is
+  removed. A missing portfolio value shows Missing, never zero.
+- Files: `lib/app/home_gateway.dart`, `lib/app/demo/demo_composition.dart`,
+  the demo test.
+
 ### P4-DEMO-PORTFOLIO
 
 - Decision (2026-11-29). The demo composition seeds the Appendix A portfolio

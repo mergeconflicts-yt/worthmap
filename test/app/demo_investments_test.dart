@@ -18,6 +18,10 @@ void main() {
     await tester.pumpWidget(ContourApp(router: router));
     await tester.pumpAndSettle();
 
+    // Home's Quick look Investments tile reads the same portfolio as X43.
+    expect(find.textContaining('129,800'), findsOneWidget);
+    expect(find.text(r'+$550 today'), findsOneWidget);
+
     await tester.tap(
       find.descendant(
         of: find.byType(AppTabBar),
