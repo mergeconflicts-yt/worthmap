@@ -166,6 +166,24 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 
 
 
+- `X41E-LOAN-LINK`. SCREENS X41e shows one "Value and loan" card: the car
+  value, the loan left and the difference between them. No source defines how
+  a car and a loan are joined. SPEC 6.6 gives the vehicle fields as name,
+  value today and depreciation per year; the property fields include a
+  "linked loan", the vehicle fields do not. The loan fields list no linked
+  asset. `loan_details.linked_asset_id` exists in the schema (DECISIONS
+  `P4-RULE-STORAGE`, migration 10) but `planSaveLoanDetails` always writes
+  NULL and no form asks for it. DECISION-PENDING: X41E-LOAN-LINK.
+- Options. (a) Ship X41e with the value card only: the loan row shows Missing,
+  the difference row is absent. (b) Add a "Linked asset" optional row to the
+  loan form, write `linked_asset_id`, and let X41e read the loan whose linked
+  asset is this car. (b) needs no schema change but adds a product field that
+  SPEC 6.6 does not list.
+- Preferred. (a) for X41e now: it is factual and easy to undo. (b) needs a
+  SPEC 6.6 change in its own pull request and closes with X47 (P4-06), which
+  must show the linked asset. Until then the card shows one real number and
+  one Missing row, never a guessed pair.
+
 ### P4-RULE-STORAGE
 
 - Decision (2026-11-28, owner). Schema version 10 adds three authored
