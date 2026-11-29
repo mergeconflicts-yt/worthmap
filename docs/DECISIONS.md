@@ -244,6 +244,40 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 
 ## Decided
 
+### X43-LARGEST
+
+- Conflict (2026-11-29). SCREENS X43 shows "Largest 24.0% (NVDA)". The
+  Appendix A values give VTI $38,000 (29.3% of $129,800.26) and NVDA $31,200
+  (24.0%). SPEC 6.7 names the fact "Largest (share, holding)" but gives no
+  definition.
+- Options. (a) The largest value: VTI at 29.3%. (b) The largest single stock,
+  excluding funds and ETFs: NVDA at 24.0%. (c) The largest gain.
+- Decision. (a) for this build. It is factual, matches the share of the
+  Investments value, and needs no invented exclusion. The SCREENS figure is
+  inconsistent with its own totals.
+- DECISION-PENDING: X43-LARGEST (the owner may prefer (b)).
+- The X43 goldens show "29.3% · VTI".
+
+### X43-PERIOD-HISTORY
+
+- Decision (2026-11-29). X43 records today's change only: the value at the
+  newest local quote less the value at the previous quote, at today's rate.
+  1M, 1Y and All show Missing until the app records a value history; the hero
+  has no background chart yet. Missing is never 0% (SPEC 4.9).
+- The chips stay because the period is the screen's control row. A period with
+  no history says Missing, not a zero change.
+- DECISION-PENDING: X43-PERIOD-HISTORY (the projection history).
+
+### X43-VIEWS
+
+- Decision (2026-11-29). The holdings card ships in the List view only.
+  Bubbles (the SCREENS default) and Tree need the `BubblePack` and `Treemap`
+  charts (DESIGN 7.2), which do not exist yet. `TREE-TARGETS` stays open: the
+  List is the full accessible path, so no feature is hidden.
+- The class-colour monogram badge needs its own design component. The row
+  shows the symbol and the name until the badge lands; colour is never the
+  only signal.
+
 ### P4-PORTFOLIO-VALUE
 
 - Decision (2026-11-29, Phase 4 investments work; SPEC 4.5, 4.9, 12;
