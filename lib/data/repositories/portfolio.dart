@@ -1,0 +1,132 @@
+// SPEC 4.5, 12; DATABASE_DESIGN 4.4: the holding read behind the portfolio
+// value.
+//
+// One live holding with its security, its authored transactions, its latest
+// local quote on or before the value date, and the FX pair to the main
+// currency. The read composes the investment and price repositories; it
+// invents no trade, cost, price or rate. A missing quote or pair stays null,
+// and the caller keeps the value Missing (SPEC 4.9).
+//
+// The pair is tried in both directions because a local rate may be recorded as
+// USD/INR (84.00) or INR/USD; the caller converts only when the pair covers
+// both currencies.
+library;
+
+import '../../core/dates.dart';
+import '../db/app_database.dart';
+import 'investments.dart';
+import 'prices.dart';
+
+/// One holding and the inputs that value it.
+final class PortfolioHoldingRead {
+  const PortfolioHoldingRead({
+    required this.holdingId,
+    required this.accountId,
+    required this.security,
+    required this.transactions,
+    this.quote,
+    this.fx,
+  });
+
+  final String holdingId;
+  final String accountId;
+  final SecurityRow security;
+
+  /// The authored transactions, oldest first.
+  final List<InvestmentTransactionRow> transactions;
+
+  /// The latest local quote on or before the value date, or null.
+  final ManualQuoteRow? quote;
+
+  /// The FX pair to the main currency, in either direction, or null.
+  final FxRateRow? fx;
+}
+
+/// SPEC 4.5: the holding read for the portfolio value.
+final class PortfolioRepository {
+  PortfolioRepository({
+    required AppDatabase db,
+    required DateTime Function() clockUtc,
+  })  : _db = db,
+        _investments = InvestmentRepository(db: db, clockUtc: clockUtc),
+        _prices = PriceRepository(db: db, clockUtc: clockUtc);
+
+  final AppDatabase _db;
+  final InvestmentRepository _investments;
+  final PriceRepository _prices;
+
+  /// Every live holding, by security symbol, with the inputs for [asOf].
+  Future<List<PortfolioHoldingRead>> holdings({
+    required String mainCurrency,
+    required LocalDate asOf,
+    String basis = 'unadjusted',
+  }) async {
+    final rows = await _db
+        .customSelect(
+          'SELECT h.id, h.account_id, h.security_id, s.symbol, s.exchange, '
+          's.name, s.currency, s.type, s.asset_class FROM holdings h '
+          'JOIN securities s ON s.id = h.security_id '
+          'WHERE h.deleted_at IS NULL AND s.deleted_at IS NULL '
+          'ORDER BY s.symbol',
+        )
+        .get();
+
+    final out = <PortfolioHoldingRead>[];
+    for (final row in rows) {
+      final holdingId = row.data['id'] as String;
+      final security = SecurityRow(
+        id: row.data['security_id'] as String,
+        symbol: row.data['symbol'] as String,
+        exchange: row.data['exchange'] as String,
+        name: row.data['name'] as String,
+        currency: row.data['currency'] as String,
+        type: row.data['type'] as String,
+        assetClass: row.data['asset_class'] as String,
+      );
+      final quote = await _prices.latestManualQuote(
+        securityId: security.id,
+        asOf: asOf,
+        basis: basis,
+      );
+      final fx = await _fxToMain(
+        mainCurrency: mainCurrency,
+        currency: security.currency,
+        asOf: asOf,
+      );
+      out.add(
+        PortfolioHoldingRead(
+          holdingId: holdingId,
+          accountId: row.data['account_id'] as String,
+          security: security,
+          transactions: await _investments.transactionsForHolding(holdingId),
+          quote: quote,
+          fx: fx,
+        ),
+      );
+    }
+    return out;
+  }
+
+  Future<FxRateRow?> _fxToMain({
+    required String mainCurrency,
+    required String currency,
+    required LocalDate asOf,
+  }) async {
+    if (currency == mainCurrency) {
+      return null;
+    }
+    final direct = await _prices.latestFx(
+      baseCurrency: mainCurrency,
+      quoteCurrency: currency,
+      asOf: asOf,
+    );
+    if (direct != null) {
+      return direct;
+    }
+    return _prices.latestFx(
+      baseCurrency: currency,
+      quoteCurrency: mainCurrency,
+      asOf: asOf,
+    );
+  }
+}
