@@ -244,6 +244,63 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 
 ## Decided
 
+### P4-PRICES-FX
+
+- Decision (2026-11-29, Phase 4 data work; SPEC 4.1, 4.9, 12;
+  DATABASE_DESIGN 4.5; SYSTEM_DESIGN 11). The local price and FX path works on
+  authored evidence:
+  - A manual quote and an FX observation are immutable observations. A
+    correction adds a row that supersedes the old one; the original stays.
+  - A read takes the newest live row on or before the asked date. A row after
+    that date is never used. No row gives null (Missing), never a zero price or
+    a rate of one.
+  - The rate on the item date is Real. The nearest earlier rate is Estimated
+    (SPEC 4.1). A price at the last market close or newer is Real; an older
+    price is Estimated (SPEC 4.9).
+  - The FX pair is directional. A recorded USD/EUR rate is not used for
+    EUR/USD; the reverse pair needs its own observation.
+  - Public quotes stay off. No `MarketDataGateway` implementation except
+    `GatewayOffStub` exists, and no public `price_quotes` row is written, until
+    one audited provider passes the SPEC 12 checks. That provider identity is
+    the open item `P4-PRICE-PROVIDER`.
+- Files: `lib/domain/prices/market_inputs.dart`,
+  `lib/data/repositories/prices.dart`, `lib/core/money.dart` (`convertTo`).
+
+### P4-PRICE-PROVIDER
+
+- Open item (2026-11-29). SPEC 12 and SYSTEM_DESIGN 11.1 require one audited
+  provider, with verified terms, licence, coverage, rate limits, quote
+  timestamps and split/total-return basis, before the market switch can turn
+  on. No provider is chosen and no adapter exists in this checkout.
+- Effect. The app keeps the off stub. Manual quotes, manual/local FX and the
+  offline state work without a provider. A provider adapter lands later behind
+  the same contract and enables the switch only through the explicit Settings
+  action.
+- DECISION-PENDING: P4-PRICE-PROVIDER (provider identity and adapter).
+
+### P4-MARKET-CLOSE
+
+- Open question (2026-11-29). SPEC 4.9 defines an old price as "older than the
+  last market close", and SPEC 4.5 "Today" needs the previous close of each
+  holding's market. No bundled market calendar exists in this checkout (SPEC
+  12 allows one), so the app cannot name the last close.
+- Options. (a) With no calendar, treat only a price dated on the asked date as
+  Real; every earlier price is Estimated and the screen names its date. (b)
+  Treat the newest recorded price as the last close, so it is always Real. (c)
+  Treat the previous weekday as the close.
+- Preferred. (a). It is factual and easy to undo, and it never claims that an
+  older price is current. X89 names the price date and shows the estimate
+  banner; "Today's change" stays Missing until two closes exist.
+  DECISION-PENDING: P4-MARKET-CLOSE.
+
+### P4-X89-ORDER
+
+- Decision (2026-11-29). X89 shows the investment value and the holdings count
+  from the X43 read (P4-13). P4-12 delivers the quote and FX data, the dated
+  selection rule and the manual conversion now; the X89 screen lands with the
+  X43 value read and the `StatusBanner` component. The public path stays off
+  in both.
+
 ### CLOSED-G04
 
 - Decision (2026-11-29, prerequisite documentation work; TASKS_PHASE4
