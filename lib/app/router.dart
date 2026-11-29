@@ -51,6 +51,7 @@ import '../features/import/import_models.dart';
 import '../features/import/x63_import.dart';
 import '../features/inbox/inbox_models.dart';
 import '../features/inbox/x60_inbox.dart';
+import '../features/investments/x43_investments.dart';
 import '../features/plan/cash_flow_models.dart';
 import '../features/plan/plan_models.dart';
 import '../features/plan/x41d_cash_bank.dart';
@@ -85,6 +86,7 @@ import '../features/wealth/x48_card.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'import_intake.dart';
 import 'payments_gateway.dart';
+import 'portfolio_gateway.dart';
 import 'section_scope.dart';
 
 /// The Phase 1 route paths. Screen ids per SPEC 5.4 and SCREENS.md.
@@ -111,6 +113,7 @@ enum AppRoute {
   importHub('/x63', 'X63'),
   spending('/x30', 'X30'),
   wealth('/x40', 'X40'),
+  investments('/x43', 'X43'),
   plan('/x50', 'X50'),
   whereItGoes('/x30c', 'X30c'),
   moneyIn('/x31', 'X31'),
@@ -191,6 +194,7 @@ final class ContourRouter {
     PlanGateway? plan,
     CashFlowGateway? cashFlow,
     OweGateway? owe,
+    PortfolioGateway? portfolio,
     ImportGateway? imports,
     ImportFileIntake? importFiles,
     ImportPasswordVault? importPasswords,
@@ -225,6 +229,7 @@ final class ContourRouter {
         _plan = plan ?? const UnavailablePlanGateway(),
         _cashFlow = cashFlow ?? const UnavailableCashFlowGateway(),
         _owe = owe ?? const UnavailableOweGateway(),
+        _portfolio = portfolio ?? const UnavailablePortfolioGateway(),
         _imports = imports ?? const UnavailableImportGateway(),
         _importFiles = importFiles ?? const PlatformImportFileIntake(),
         _importPasswords = importPasswords;
@@ -253,6 +258,7 @@ final class ContourRouter {
 
   /// The X46 port. The default is the unavailable state.
   final OweGateway _owe;
+  final PortfolioGateway _portfolio;
 
   /// The vehicle port for X42b. The default is the unavailable state.
   final VehicleGateway _vehicles;
@@ -624,6 +630,18 @@ final class ContourRouter {
                   context.push('${AppRoute.cardDetail.path}?card=$id'),
               onAdd: () => context.push(AppRoute.addAsset.path),
               onOpenOwe: () => context.push(AppRoute.owe.path),
+              onOpenInvestments: () => context.push(AppRoute.investments.path),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoute.investments.path,
+          name: AppRoute.investments.screenId,
+          builder: (context, state) => _screenScaffold(
+            AppRoute.investments,
+            X43Investments(
+              gateway: _portfolio,
+              onBack: () => _closeOrHome(context),
             ),
           ),
         ),

@@ -17,6 +17,7 @@ Section sectionForRoute(AppRoute route) {
   return switch (route) {
     AppRoute.welcome || AppRoute.lock || AppRoute.home => Section.home,
     AppRoute.wealth ||
+    AppRoute.investments ||
     AppRoute.addAsset ||
     AppRoute.accountEditor ||
     AppRoute.accountDetail ||

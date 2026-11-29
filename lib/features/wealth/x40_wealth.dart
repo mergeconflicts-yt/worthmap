@@ -26,6 +26,7 @@ class X40Wealth extends StatefulWidget {
     this.onOpenCard,
     this.onAdd,
     this.onOpenOwe,
+    this.onOpenInvestments,
     super.key,
   });
 
@@ -45,6 +46,9 @@ class X40Wealth extends StatefulWidget {
 
   /// Opens X46 from the owe row.
   final VoidCallback? onOpenOwe;
+
+  /// Opens X43 from the Investments tile.
+  final VoidCallback? onOpenInvestments;
 
   /// Opens X60. Null keeps no Inbox control.
   final VoidCallback? onInbox;
@@ -562,6 +566,9 @@ class _X40WealthState extends State<X40Wealth> {
   /// The target of a recorded type: its only account, or none when the detail
   /// screen for that family does not exist yet.
   VoidCallback? _tap(WealthType type) {
+    if (type.kind == WealthTypeKind.investments) {
+      return widget.onOpenInvestments;
+    }
     final id = type.accountId;
     if (id == null) {
       return null;
