@@ -323,7 +323,7 @@ class _X41fDepositState extends State<X41fDeposit> {
     final result = await showX41bUpdateValue(
       context,
       value: Money.fromMinor(view.valueMinor, currency),
-      date: view.start ?? view.maturity ?? _localToday(),
+      date: view.valueDate ?? _localToday(),
       currencyCode: view.currencyCode,
     );
     if (result == null) {

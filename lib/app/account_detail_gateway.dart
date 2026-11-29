@@ -222,6 +222,7 @@ final class SqlAccountDetailGateway implements AccountDetailGateway {
         institution: account.institution,
         principalMinor: anchor.balanceMinor,
         valueMinor: anchor.balanceMinor,
+        valueDate: anchorDate,
       );
     }
     final annualRate = Decimal.parse(rateText);
@@ -237,26 +238,26 @@ final class SqlAccountDetailGateway implements AccountDetailGateway {
       startAnchor?.balanceMinor ?? anchor.balanceMinor,
       currency,
     );
-    final anchorDate = LocalDate.tryParse(anchor.date) ?? start;
+    final valueDate = anchorDate ?? start;
     final anchorValue = Money.fromMinor(anchor.balanceMinor, currency);
     final termDays = daysBetween(start, maturity);
-    final valueToday = anchorDate.compareTo(maturity) > 0
-        ? KnownValue(amount: anchorValue, date: anchorDate)
+    final valueToday = valueDate.compareTo(maturity) > 0
+        ? KnownValue(amount: anchorValue, date: valueDate)
         : projectInterest(
             principal: anchorValue,
             annualRate: annualRate,
             compounding: compounding,
-            start: anchorDate,
+            start: valueDate,
             asOf: asOf,
             maturity: maturity,
           );
-    final atMaturity = anchorDate.compareTo(maturity) > 0
+    final atMaturity = valueDate.compareTo(maturity) > 0
         ? KnownValue(amount: anchorValue, date: maturity)
         : projectInterest(
             principal: anchorValue,
             annualRate: annualRate,
             compounding: compounding,
-            start: anchorDate,
+            start: valueDate,
             asOf: maturity,
             maturity: maturity,
           );
@@ -278,6 +279,7 @@ final class SqlAccountDetailGateway implements AccountDetailGateway {
       valueMinor: valueMinor,
       start: start,
       maturity: maturity,
+      valueDate: valueDate,
       interestMinor: valueMinor - principal.minor,
       maturityValueMinor: maturityMinor,
       annualRateText: rateText,
