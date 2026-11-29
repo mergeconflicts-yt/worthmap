@@ -258,6 +258,35 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 - The chart steps on event days only (DESIGN_REFERENCE 7.2) and the lowest
   point carries the end-point mark.
 
+### CLOSED-G03
+
+- Decision (2026-11-29, owner delegated this session). The G03 gate closes on
+  the four rules below, taken from DATABASE_DESIGN 4.4 and SPEC 4.5. Phase 4
+  features may now build on them.
+  - **One event, one cash effect.** An investment event links the cash posting,
+    the security movement, its lot allocations and its fee/tax evidence under
+    one event. The linked cash Transaction is the only cash effect; the
+    investment amount is never added to account cash a second time
+    (DATABASE_DESIGN 4.4, "One event").
+  - **Exact price precision.** Quantity, price and value are stored as exact
+    `Decimal` text (`quantity_decimal`, `price_decimal`, `value_decimal`), never
+    as a binary float. A quote carries its currency, provider, timestamp and
+    precision. Money rounds once to the minor unit at the money boundary
+    (P4-01 basis, SPEC 4.1). A missing price or rate is Missing, never zero.
+  - **Linked effects are typed and idempotent.** Cash, security, lot, fee and
+    tax links are typed and carry the source identity, so a re-import or a
+    retry reuses the same event instead of adding a second posting
+    (F12-B, F12-C).
+  - **A position observation is a checkpoint.** It records the quantity or
+    value seen on a date. It creates no purchase, cost basis, external flow,
+    lot or realised gain, and it never invents trade history
+    (DATABASE_DESIGN 4.4; F12-A). Reapplying the same observation is
+    idempotent (F12-A).
+- Consequence. The average-cost position engine (P4-11) reads authored
+  transactions and lots only; a screenshot or broker position cannot create
+  cost. P4-12 stores quotes with their precision, and P4-13 to P4-17 show
+  value, gains and returns from these facts.
+
 ### CONTROL-ROW-SCOPE
 
 - Decision (2026-11-29, owner delegated this session). X40 has one control row:

@@ -97,7 +97,7 @@ the gate table in `docs/flows/USAGE_FLOWS_REFERENCE.md`.
 
 | Gate | Blocks in Phase 4 | Status | Task |
 |---|---|---|---|
-| `G03` Investment events | Holdings, lots, sales, position observations, X44 and all returns | **Open** | P4-11 |
+| `G03` Investment events | Holdings, lots, sales, position observations, X44 and all returns | Closed 2026-11-29 (`CLOSED-G03`) | P4-11 |
 | `G04` Basic returns | X43g XIRR/TWR; PERF-001 corrects SPEC 4.5, 6.7, 13.12, 17 and DESIGN X43/X43g/X43j together | **Open** | P4-17 |
 | `G09` Goals and expected values | Vest expectations at today's price (X49); goals and target mix stay v1.1 | Not closed; goals stay v1.1 | P4-09 |
 | `G10` Month close | X70/X71 revisions, coverage and evidence pins | **Open** | P4-21 |
