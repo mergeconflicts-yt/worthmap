@@ -1,6 +1,8 @@
 # AGENTS.md — Rules for AI agents working on Contour
 
-Version 1.3 — 14 October 2026. How every AI agent and human developer works in this repository. Read all of it before the first change.
+Version 1.4 — 29 November 2026. How every AI agent and human developer works in this repository. Read all of it before the first change.
+
+Changes in 1.4: one task, one branch, one pull request (section 8).
 
 ## 1. Read these first, in this order
 
@@ -80,7 +82,7 @@ flutter test integration_test         # on a simulator or emulator, before a pha
 ## 5. Workflow for every task
 
 1. Understand. Read the task, SPEC.md sections, DESIGN.md components and the Fxx journey in `docs/flows/USAGE_FLOWS_REFERENCE.md` (with its correction gates and component gaps). Open `docs/screens/<id>.png` and its description in `docs/screens/SCREENS.md`. Screenshots are absent in this checkout; use `docs/screens/SCREENS.md` and record the missing reference in `docs/DECISIONS.md` (SCREEN-REFERENCES).
-2. Plan. Write a short plan in the pull request: changes, files, tests. One feature or one fix per pull request.
+2. Plan. Create the task branch from `main` (section 8) and write a short plan in the pull request: changes, files, tests. One feature or one fix per pull request.
 3. Test first for domain logic. Use Appendix A data and SPEC.md 13 test values.
 4. Build with existing components and templates. If something is missing, follow DESIGN.md 10 (find, compose, variant, token, component).
 5. Strings go to l10n, in SPEC.md Appendix B words.
@@ -161,7 +163,9 @@ If the task conflicts with section 2 or a number definition is unclear, stop and
 
 ## 8. Pull requests and commits
 
-- Branches: `feat/<area>-<short-name>`, `fix/<area>-<short-name>`, `chore/<short-name>`.
+- One task, one branch, one pull request. Start every task on a new branch from the current `main`; never commit task work straight to `main`. Several tasks may run in parallel, each on its own branch (and its own `git worktree` when they touch the same files).
+- Branch name: `<type>/<area>-<short-name>` with type `feat`, `fix`, `chore`, `docs`, `test` or `release`: `feat/investments-realised-gain`, `docs/g03-closed`. One area per branch; a shared file (section 10) still gets its own small branch.
+- When the task is done and all section 4 commands pass, push the branch and open the pull request. Do not merge your own work (section 10). Rebase on `origin/main` before the pull request, not after review.
 - Commits: imperative, short first line, with the area: `investments: add realised gain per sale (SPEC 13.13)`.
 - Pull request description: what and why; SPEC.md and DESIGN.md sections; screen id; your build next to the reference screenshot (light and dark); test list; this checklist:
 
