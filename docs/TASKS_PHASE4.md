@@ -640,6 +640,26 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
     today's change, facts), the Appendix A demo fixture, the X43 screen with
     its charts and the X89 screen. `REGULAR-INVEST`, `TREE-TARGETS` and
     `ALL-BASIS` stay open for the screen. No golden changed in this step.
+- Status (2026-11-29, second step): the X43 screen is built.
+  - `lib/app/portfolio_gateway.dart`: `SqlPortfolioGateway` reads the vault
+    holdings and the investment account balances, and `preparePortfolio`
+    (pure) values the holdings, adds each account's cash once and prepares
+    the facts. Tests: `test/features/investments/portfolio_gateway_test.dart`
+    (10), including the Appendix A $129,800.26, the cash difference and the
+    currency split.
+  - `lib/features/investments/x43_investments.dart`: the hero with the
+    1D/1M/1Y/All chips, the caption, the facts (Unrealised and Realised
+    Missing until the cost basis lands), the holdings list with each value and
+    today's change, and the By currency card. Route `/x43`; the X40
+    Investments tile opens it. Tests: `x43_investments_test.dart` (7) plus
+    four goldens and four hidden goldens.
+  - Largest follows the value (VTI 29.3%), not the SCREENS sample; the
+    conflict is recorded (`X43-LARGEST`). Periods other than 1D are Missing
+    (`X43-PERIOD-HISTORY`). The holdings card is List only (`X43-VIEWS`).
+  - Remaining: the Bubbles and Tree views, the period history, Regular
+    investments (`REGULAR-INVEST`), the total gain parts, the rows to X43e/f/
+    g/h/j, the holding rows to X44, the class badge, the demo portfolio
+    fixture and the X89 screen.
 
 ### P4-14 — Holding detail (X44)
 

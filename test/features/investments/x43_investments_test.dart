@@ -1,0 +1,215 @@
+// X43 (SPEC 6.7, 4.5; SCREENS X43): the investments hub.
+//
+// The Appendix A portfolio: value $129,800.26, today +$550, 4 representative
+// holdings, NVDA largest at 24.0%, currencies USD 82.9%, INR 9.7% and TWD
+// 7.4%. The cost basis, the returns and the gain parts are Missing in this
+// build.
+
+import 'package:contour/app/portfolio_gateway.dart';
+import 'package:contour/core/dates.dart';
+import 'package:contour/core/money.dart';
+import 'package:contour/core/percent.dart';
+import 'package:contour/design/design.dart';
+import 'package:contour/features/investments/portfolio_models.dart';
+import 'package:contour/features/investments/x43_investments.dart';
+import 'package:contour/l10n/generated/app_localizations.dart';
+import 'package:decimal/decimal.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+final class FakePortfolioGateway implements PortfolioGateway {
+  FakePortfolioGateway(this.view);
+
+  final PortfolioView? view;
+
+  @override
+  Future<PortfolioView?> load() async => view;
+}
+
+Money _usd(int whole) => Money.fromMinor(whole * 100, Currency.usd);
+
+Percent _points(int whole, [int tenths = 0]) =>
+    Percent.fromPoints(Decimal.parse('$whole.$tenths'));
+
+PortfolioView _view({
+  bool missingValue = false,
+  bool empty = false,
+}) {
+  const usd = Currency.usd;
+  final holdings = <PortfolioHoldingView>[
+    PortfolioHoldingView(
+      symbol: 'VTI',
+      name: 'Vanguard Total Stock Market ETF',
+      assetClass: 'equityEtfs',
+      value: _usd(38000),
+      todayChange: _usd(96),
+      todayPercent: _points(0, 3),
+    ),
+    PortfolioHoldingView(
+      symbol: 'NVDA',
+      name: 'NVIDIA Corporation',
+      assetClass: 'stocks',
+      value: _usd(31200),
+      todayChange: _usd(343),
+      todayPercent: _points(1, 1),
+    ),
+    PortfolioHoldingView(
+      symbol: 'Flexi Cap Fund',
+      name: 'Flexi Cap Fund, direct',
+      assetClass: 'mutualFunds',
+      currencyCode: 'INR',
+      value: _usd(8400),
+      todayChange: _usd(17),
+      todayPercent: _points(0, 2),
+    ),
+    PortfolioHoldingView(
+      symbol: 'Cash',
+      name: 'Brokerage',
+      assetClass: 'cash',
+      value: _usd(6000),
+    ),
+  ];
+  if (empty) {
+    return const PortfolioView(
+      mainCurrency: usd,
+      holdings: <PortfolioHoldingView>[],
+      currencies: <PortfolioCurrencyView>[],
+    );
+  }
+  final shares = Percent.split(
+    <Decimal>[
+      Decimal.fromInt(107600),
+      Decimal.fromInt(12600),
+      Decimal.fromInt(9600),
+    ],
+  );
+  return PortfolioView(
+    mainCurrency: usd,
+    value: missingValue ? null : Money.fromMinor(12980026, usd),
+    valueMissing: missingValue,
+    todayChange: missingValue ? null : _usd(550),
+    todayPercent: missingValue ? null : _points(0, 4),
+    year: 2026,
+    largestSymbol: 'VTI',
+    largestShare: _points(29, 3),
+    priceDate: LocalDate(2026, 10, 13),
+    holdings: holdings,
+    currencies: <PortfolioCurrencyView>[
+      PortfolioCurrencyView(code: 'USD', value: _usd(107600), share: shares[0]),
+      PortfolioCurrencyView(code: 'INR', value: _usd(12600), share: shares[1]),
+      PortfolioCurrencyView(code: 'TWD', value: _usd(9600), share: shares[2]),
+    ],
+  );
+}
+
+Widget _wrap(Widget child) => MaterialApp(
+      theme: AppTheme.dark(),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: SectionScope(section: Section.wealth, child: child),
+    );
+
+Future<void> _pump(WidgetTester tester, PortfolioView? view) async {
+  await tester.binding.setSurfaceSize(const Size(600, 4200));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+  await tester.pumpWidget(
+    _wrap(
+      X43Investments(
+        gateway: FakePortfolioGateway(view),
+        view: view,
+        onBack: () {},
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('the value, the change and the largest holding are shown',
+      (tester) async {
+    await _pump(tester, _view());
+
+    expect(find.text('Investments'), findsWidgets);
+    expect(find.textContaining('129,800'), findsOneWidget);
+    expect(find.textContaining(r'+$550'), findsOneWidget);
+    expect(find.textContaining('0.4%'), findsOneWidget);
+    expect(find.text('Unrealised'), findsOneWidget);
+    expect(find.text('Realised'), findsOneWidget);
+    expect(find.text('Largest'), findsOneWidget);
+    expect(find.textContaining('29.3%'), findsOneWidget);
+    expect(find.textContaining('NVDA'), findsWidgets);
+  });
+
+  testWidgets('the holdings list shows each value and its today change',
+      (tester) async {
+    await _pump(tester, _view());
+
+    expect(find.text('Holdings'), findsOneWidget);
+    expect(find.text('4 HOLDINGS'), findsOneWidget);
+    expect(find.text('VTI'), findsOneWidget);
+    expect(find.text('Flexi Cap Fund'), findsOneWidget);
+    expect(find.text('Cash'), findsOneWidget);
+    expect(find.text('no return'), findsOneWidget);
+    expect(find.textContaining(r'+$96'), findsOneWidget);
+  });
+
+  testWidgets('the currencies show their value and share', (tester) async {
+    await _pump(tester, _view());
+
+    expect(find.text('By currency'), findsOneWidget);
+    expect(find.text('USD'), findsOneWidget);
+    expect(find.text('INR'), findsOneWidget);
+    expect(find.text('TWD'), findsOneWidget);
+    expect(find.textContaining('82.9%'), findsOneWidget);
+    expect(find.textContaining('9.7%'), findsOneWidget);
+    expect(find.textContaining('7.4%'), findsOneWidget);
+  });
+
+  testWidgets('an empty portfolio is None recorded, not zero', (tester) async {
+    await _pump(tester, _view(empty: true));
+
+    expect(find.text('None recorded'), findsWidgets);
+    expect(find.text('Add a holding to see its value.'), findsOneWidget);
+  });
+
+  testWidgets('a Missing total shows Missing and the note', (tester) async {
+    await _pump(tester, _view(missingValue: true));
+
+    expect(find.text('Missing'), findsWidgets);
+    expect(
+      find.text('The total is Missing: a holding or the cash has no value.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a period without history shows Missing, not zero',
+      (tester) async {
+    await _pump(tester, _view());
+
+    await tester.tap(find.text('1M'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Missing'), findsWidgets);
+    expect(find.textContaining('this month'), findsNothing);
+  });
+
+  testWidgets('the screen builds at 2.0 text scale', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(400, 6200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      _wrap(
+        MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+          child: X43Investments(
+            gateway: FakePortfolioGateway(_view()),
+            view: _view(),
+            onBack: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+  });
+}

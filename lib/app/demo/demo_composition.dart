@@ -29,6 +29,7 @@ import '../../data/repositories/inbox.dart';
 import '../../data/repositories/occurrences.dart';
 import '../../data/repositories/payments.dart';
 import '../../data/repositories/payments_read.dart';
+import '../../data/repositories/portfolio.dart';
 import '../../data/repositories/schedules.dart';
 import '../../data/repositories/transfers.dart';
 import '../../data/repositories/write_plan.dart';
@@ -49,6 +50,7 @@ import '../payment_draft_store.dart';
 import '../payments_gateway.dart';
 import '../payments_read_gateway.dart';
 import '../plan_gateway.dart';
+import '../portfolio_gateway.dart';
 import '../repeating_gateway.dart';
 import '../router.dart';
 import '../spending_gateway.dart';
@@ -779,6 +781,11 @@ final class DemoComposition {
       cashFlow: cashFlowGateway,
       spending: spendingGateway,
     );
+    final portfolioGateway = SqlPortfolioGateway(
+      portfolio: PortfolioRepository(db: db, clockUtc: clockUtc),
+      accounts: accounts,
+      today: () => today,
+    );
     final historyGateway = SqlHistoryGateway(
       history: historyRepository,
       payments: payments,
@@ -798,6 +805,7 @@ final class DemoComposition {
       accountDetails: accountDetailGateway,
       cashFlow: cashFlowGateway,
       owe: oweGateway,
+      portfolio: portfolioGateway,
       accountDrafts: SqlAccountDraftStore(drafts: drafts, newId: nextId),
       payments: paymentsGateway,
       paymentDrafts: SqlPaymentDraftStore(drafts: drafts, newId: nextId),

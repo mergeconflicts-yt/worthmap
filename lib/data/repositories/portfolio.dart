@@ -25,6 +25,7 @@ final class PortfolioHoldingRead {
     required this.security,
     required this.transactions,
     this.quote,
+    this.previousQuote,
     this.fx,
   });
 
@@ -37,6 +38,9 @@ final class PortfolioHoldingRead {
 
   /// The latest local quote on or before the value date, or null.
   final ManualQuoteRow? quote;
+
+  /// The quote before [quote] on or before the value date, or null.
+  final ManualQuoteRow? previousQuote;
 
   /// The FX pair to the main currency, in either direction, or null.
   final FxRateRow? fx;
@@ -88,6 +92,11 @@ final class PortfolioRepository {
         asOf: asOf,
         basis: basis,
       );
+      final previousQuote = await _prices.previousManualQuote(
+        securityId: security.id,
+        asOf: asOf,
+        basis: basis,
+      );
       final fx = await _fxToMain(
         mainCurrency: mainCurrency,
         currency: security.currency,
@@ -100,6 +109,7 @@ final class PortfolioRepository {
           security: security,
           transactions: await _investments.transactionsForHolding(holdingId),
           quote: quote,
+          previousQuote: previousQuote,
           fx: fx,
         ),
       );

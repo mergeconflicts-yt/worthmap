@@ -1,0 +1,418 @@
+// X43 (SPEC 4.5, 6.7; SCREENS X43; flow F11): the read behind the investments
+// hub.
+//
+// The gateway values each holding at the newest local quote and FX pair, adds
+// the cash in each investment account once, and prepares the hero, the
+// holdings list, the currency split and the facts. A missing price, rate or
+// account balance makes its number Missing, never zero (SPEC 4.9).
+//
+// Invested, Unrealised and Realised stay Missing here: the cost basis in the
+// main currency, the sale ledger and the returns engine are later P4 tasks
+// (P4-16, P4-17). Each metric is available or Missing on its own.
+//
+// The read is one holding at a time for now (DECISIONS `P4-PORTFOLIO-VALUE`);
+// a bounded batch read belongs to the X43 performance work.
+library;
+
+import 'package:decimal/decimal.dart';
+
+import '../core/dates.dart';
+import '../core/money.dart';
+import '../core/percent.dart';
+import '../data/repositories/accounts.dart';
+import '../data/repositories/portfolio.dart';
+import '../data/repositories/prices.dart';
+import '../domain/investments/position.dart';
+import '../domain/investments/valuation.dart';
+import '../domain/prices/exchange_rate.dart';
+import '../features/investments/portfolio_models.dart';
+
+/// X43: the prepared investments hub, or null when it is unavailable.
+abstract interface class PortfolioGateway {
+  Future<PortfolioView?> load();
+}
+
+/// The release default until the vault composition supplies the read.
+final class UnavailablePortfolioGateway implements PortfolioGateway {
+  const UnavailablePortfolioGateway();
+
+  @override
+  Future<PortfolioView?> load() async => null;
+}
+
+/// One investment account and its balance at the value date.
+final class PortfolioAccountRead {
+  const PortfolioAccountRead({
+    required this.id,
+    required this.name,
+    required this.currencyCode,
+    required this.balanceMinor,
+  });
+
+  final String id;
+  final String name;
+  final String currencyCode;
+
+  /// The balance in minor units of [currencyCode], or null when Missing.
+  final int? balanceMinor;
+}
+
+/// SPEC 4.4: the app reads one main currency.
+const Currency portfolioMainCurrency = Currency.usd;
+
+/// The account types in the Investments group (SPEC 6.6).
+const Set<String> portfolioInvestmentAccountTypes = <String>{
+  'brokerage',
+  'equityplan',
+};
+
+/// X43: builds the view from the holding rows and the investment accounts.
+///
+/// This is a pure function so the Appendix A fixture and the vault path share
+/// one calculation. A held holding with no value, or an investment account
+/// with no balance, makes the total Missing.
+PortfolioView preparePortfolio({
+  required Currency mainCurrency,
+  required LocalDate today,
+  required List<PortfolioHoldingRead> rows,
+  required List<PortfolioAccountRead> accounts,
+}) {
+  final holdings = <PortfolioHoldingView>[];
+  final values = <HoldingValue>[];
+  var todayMissing = false;
+  var previousMissing = false;
+  var todayChange = Money.zero(mainCurrency);
+  var previousTotal = Money.zero(mainCurrency);
+  var estimated = false;
+  String? priceDate;
+  final byAccount = <String, int>{};
+
+  for (final row in rows) {
+    final securityCurrency = Currency.of(row.security.currency);
+    final book = buildPositions(
+      transactions: _transactions(row),
+      currency: securityCurrency,
+    );
+    final quantity = book.positions[row.security.id]?.quantity ?? Decimal.zero;
+
+    final quote = row.quote;
+    final price = quote == null ? null : Decimal.tryParse(quote.priceDecimal);
+    final priceEstimated = quote != null && quote.date != today.toString();
+    final rate = _rate(row.fx, today);
+    final value = valueHolding(
+      holdingId: row.holdingId,
+      quantity: quantity,
+      price: price,
+      currency: securityCurrency,
+      mainCurrency: mainCurrency,
+      rate: rate?.rate,
+      priceEstimated: priceEstimated,
+      rateEstimated: rate?.estimated ?? false,
+    );
+    values.add(value);
+    estimated = estimated || value.isEstimated;
+    if (quote != null &&
+        (priceDate == null || quote.date.compareTo(priceDate) > 0)) {
+      priceDate = quote.date;
+    }
+
+    final previousQuote = row.previousQuote;
+    final previousPrice = previousQuote == null
+        ? null
+        : Decimal.tryParse(previousQuote.priceDecimal);
+    final previous = previousPrice == null
+        ? null
+        : valueHolding(
+            holdingId: row.holdingId,
+            quantity: quantity,
+            price: previousPrice,
+            currency: securityCurrency,
+            mainCurrency: mainCurrency,
+            rate: rate?.rate,
+            priceEstimated: previousQuote!.date != today.toString(),
+            rateEstimated: rate?.estimated ?? false,
+          ).value;
+
+    final change = value.value == null || previous == null
+        ? null
+        : value.value! - previous;
+    if (value.value != null) {
+      byAccount[row.accountId] =
+          (byAccount[row.accountId] ?? 0) + value.value!.minor;
+    }
+    if (change == null) {
+      todayMissing = true;
+      previousMissing = true;
+    } else {
+      todayChange = todayChange + change;
+      previousTotal = previousTotal + previous!;
+    }
+
+    if (value.isHeld) {
+      holdings.add(
+        PortfolioHoldingView(
+          symbol: row.security.symbol,
+          name: row.security.name,
+          assetClass: row.security.assetClass,
+          currencyCode: row.security.currency,
+          value: value.value,
+          todayChange: change,
+          todayPercent: change == null || previous == null || previous.isZero
+              ? null
+              : Percent.fromFraction(
+                  (change.toDecimal() / previous.toDecimal())
+                      .toDecimal(scaleOnInfinitePrecision: 12),
+                ),
+        ),
+      );
+    }
+  }
+
+  // The cash in each investment account is the account balance less the
+  // holdings in it. It is added once (SPEC 4.5).
+  var cash = Money.zero(mainCurrency);
+  var cashMissing = false;
+  for (final account in accounts) {
+    final balanceMinor = account.balanceMinor;
+    if (balanceMinor == null ||
+        Currency.of(account.currencyCode) != mainCurrency) {
+      cashMissing = true;
+      continue;
+    }
+    final held = byAccount[account.id] ?? 0;
+    final accountCash = Money.fromMinor(balanceMinor - held, mainCurrency);
+    cash = cash + accountCash;
+    if (!accountCash.isZero) {
+      holdings.add(
+        PortfolioHoldingView(
+          symbol: 'Cash',
+          name: account.name,
+          assetClass: 'cash',
+          currencyCode: mainCurrency.code,
+          value: accountCash,
+        ),
+      );
+    }
+  }
+
+  final portfolio = valueHoldings(values, mainCurrency);
+  final totalMissing = portfolio.isMissing || cashMissing;
+  final Money? total;
+  if (totalMissing) {
+    total = null;
+  } else if (portfolio.total == null) {
+    total = cash.isZero ? null : cash;
+  } else {
+    total = portfolio.total! + cash;
+  }
+
+  final Money? changeAmount = todayMissing || totalMissing ? null : todayChange;
+  final Percent? changePercent = changeAmount == null || previousMissing
+      ? null
+      : previousTotal.isZero
+          ? null
+          : Percent.fromFraction(
+              (changeAmount.toDecimal() / previousTotal.toDecimal())
+                  .toDecimal(scaleOnInfinitePrecision: 12),
+            );
+
+  return PortfolioView(
+    mainCurrency: mainCurrency,
+    value: total,
+    valueMissing: totalMissing,
+    valueEstimated: estimated,
+    todayChange: changeAmount,
+    todayPercent: changePercent,
+    year: today.year,
+    investedMissing: true,
+    priceDate: priceDate == null ? null : LocalDate.tryParse(priceDate),
+    holdings: holdings,
+    currencies: _currencies(holdings, total, mainCurrency),
+    largestSymbol: _largestSymbol(holdings, total),
+    largestShare: _largestShare(holdings, total),
+  );
+}
+
+/// The vault-backed X43 read.
+final class SqlPortfolioGateway implements PortfolioGateway {
+  SqlPortfolioGateway({
+    required PortfolioRepository portfolio,
+    required AccountRepository accounts,
+    required LocalDate Function() today,
+  })  : _portfolio = portfolio,
+        _accounts = accounts,
+        _today = today;
+
+  final PortfolioRepository _portfolio;
+  final AccountRepository _accounts;
+  final LocalDate Function() _today;
+
+  @override
+  Future<PortfolioView?> load() async {
+    final today = _today();
+    final rows = await _portfolio.holdings(
+      mainCurrency: portfolioMainCurrency.code,
+      asOf: today,
+    );
+    final accounts = <PortfolioAccountRead>[];
+    for (final account in await _accounts.list()) {
+      if (!portfolioInvestmentAccountTypes.contains(account.type)) {
+        continue;
+      }
+      final balance = await _accounts.balanceAt(
+        accountId: account.id,
+        asOf: today.toString(),
+      );
+      accounts.add(
+        PortfolioAccountRead(
+          id: account.id,
+          name: account.name,
+          currencyCode: account.currency,
+          balanceMinor: balance is KnownBalance ? balance.amount.minor : null,
+        ),
+      );
+    }
+    return preparePortfolio(
+      mainCurrency: portfolioMainCurrency,
+      today: today,
+      rows: rows,
+      accounts: accounts,
+    );
+  }
+}
+
+List<PortfolioCurrencyView> _currencies(
+  List<PortfolioHoldingView> holdings,
+  Money? total,
+  Currency mainCurrency,
+) {
+  if (total == null) {
+    return const <PortfolioCurrencyView>[];
+  }
+  final byCode = <String, int>{};
+  for (final holding in holdings) {
+    final value = holding.value;
+    if (value == null) {
+      continue;
+    }
+    byCode[holding.currencyCode] =
+        (byCode[holding.currencyCode] ?? 0) + value.minor;
+  }
+  final codes = byCode.keys.toList()..sort();
+  final parts = <Decimal>[
+    for (final code in codes)
+      Money.fromMinor(byCode[code]!, mainCurrency).toDecimal(),
+  ];
+  final shares = Percent.split(parts, scale: 1);
+  return <PortfolioCurrencyView>[
+    for (var i = 0; i < codes.length; i++)
+      PortfolioCurrencyView(
+        code: codes[i],
+        value: Money.fromMinor(byCode[codes[i]]!, mainCurrency),
+        share: shares[i],
+      ),
+  ];
+}
+
+String? _largestSymbol(List<PortfolioHoldingView> holdings, Money? total) {
+  final symbol = _largest(holdings, total)?.symbol;
+  return symbol == 'Cash' ? null : symbol;
+}
+
+Percent? _largestShare(List<PortfolioHoldingView> holdings, Money? total) {
+  final largest = _largest(holdings, total);
+  if (largest == null || largest.value == null || total == null) {
+    return null;
+  }
+  return Percent.fromFraction(
+    (largest.value!.toDecimal() / total.toDecimal())
+        .toDecimal(scaleOnInfinitePrecision: 12),
+  );
+}
+
+PortfolioHoldingView? _largest(
+  List<PortfolioHoldingView> holdings,
+  Money? total,
+) {
+  if (total == null || total.isZero) {
+    return null;
+  }
+  PortfolioHoldingView? best;
+  for (final holding in holdings) {
+    final value = holding.value;
+    if (value == null) {
+      continue;
+    }
+    if (best == null || value.minor > best.value!.minor) {
+      best = holding;
+    }
+  }
+  return best;
+}
+
+List<InvestmentTransaction> _transactions(PortfolioHoldingRead row) {
+  final out = <InvestmentTransaction>[];
+  for (final transaction in row.transactions) {
+    final type = _type(transaction.type);
+    if (type == null) {
+      // A type the position engine does not model yet (interest, drip,
+      // esppPurchase, fee, returnOfCapital, stakingReward) writes no trade.
+      continue;
+    }
+    final currency = Currency.of(transaction.currency);
+    out.add(
+      InvestmentTransaction(
+        id: transaction.id,
+        type: type,
+        date: LocalDate.parse(transaction.date),
+        accountId: row.accountId,
+        securityId: row.security.id,
+        quantity: Decimal.parse(transaction.quantityDecimal),
+        currency: currency,
+        price: transaction.priceDecimal == null
+            ? null
+            : Decimal.tryParse(transaction.priceDecimal!),
+        amount: transaction.amountMinor == null
+            ? null
+            : Money.fromMinor(transaction.amountMinor!, currency),
+        fees: transaction.feeMinor == null
+            ? null
+            : Money.fromMinor(transaction.feeMinor!, currency),
+        tax: transaction.taxMinor == null
+            ? null
+            : Money.fromMinor(transaction.taxMinor!, currency),
+      ),
+    );
+  }
+  return out;
+}
+
+_Rate? _rate(FxRateRow? row, LocalDate today) {
+  if (row == null) {
+    return null;
+  }
+  return _Rate(
+    rate: ExchangeRate(
+      base: Currency.of(row.baseCurrency),
+      quote: Currency.of(row.quoteCurrency),
+      rate: Decimal.parse(row.rateDecimal),
+    ),
+    estimated: row.date != today.toString(),
+  );
+}
+
+InvestmentTransactionType? _type(String name) {
+  for (final type in InvestmentTransactionType.values) {
+    if (type.name == name) {
+      return type;
+    }
+  }
+  return null;
+}
+
+final class _Rate {
+  const _Rate({required this.rate, required this.estimated});
+
+  final ExchangeRate rate;
+  final bool estimated;
+}
