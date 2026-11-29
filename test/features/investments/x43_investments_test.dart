@@ -98,6 +98,14 @@ PortfolioView _view({
     largestSymbol: 'VTI',
     largestShare: _points(29, 3),
     priceDate: LocalDate(2026, 10, 13),
+    regularInvestments: <PortfolioRegularView>[
+      PortfolioRegularView(
+        name: 'VTI',
+        currency: 'USD',
+        amountMinor: 50000,
+        date: LocalDate(2026, 10, 25),
+      ),
+    ],
     holdings: holdings,
     currencies: <PortfolioCurrencyView>[
       PortfolioCurrencyView(code: 'USD', value: _usd(107600), share: shares[0]),
@@ -158,7 +166,7 @@ void main() {
 
     expect(find.text('Holdings'), findsOneWidget);
     expect(find.text('4 HOLDINGS'), findsOneWidget);
-    expect(find.text('VTI'), findsOneWidget);
+    expect(find.text('VTI'), findsWidgets);
     expect(find.text('Flexi Cap Fund'), findsOneWidget);
     expect(find.text('Cash'), findsOneWidget);
     expect(find.text('no return'), findsOneWidget);
@@ -182,14 +190,14 @@ void main() {
     await _pump(tester, _view());
 
     expect(find.byType(BubblePack), findsOneWidget);
-    expect(find.text('VTI'), findsNothing);
+    expect(find.text('Vanguard Total Stock Market ETF'), findsNothing);
     expect(find.text('Size = value · Colour = gain today'), findsOneWidget);
 
     await tester.tap(find.text('List'));
     await tester.pumpAndSettle();
 
     expect(find.byType(BubblePack), findsNothing);
-    expect(find.text('VTI'), findsOneWidget);
+    expect(find.text('Vanguard Total Stock Market ETF'), findsOneWidget);
   });
 
   testWidgets('Tree shows the treemap and List stays one tap away',
@@ -201,7 +209,7 @@ void main() {
 
     expect(find.byType(Treemap), findsOneWidget);
     expect(find.byType(BubblePack), findsNothing);
-    expect(find.text('VTI'), findsNothing);
+    expect(find.text('Vanguard Total Stock Market ETF'), findsNothing);
   });
 
   testWidgets('hidden mode shows the list, not the bubble pack',
@@ -228,7 +236,16 @@ void main() {
 
     expect(find.byType(BubblePack), findsNothing);
     expect(find.text('Cash'), findsOneWidget);
-    expect(find.text('VTI'), findsOneWidget);
+    expect(find.text('Vanguard Total Stock Market ETF'), findsOneWidget);
+  });
+
+  testWidgets('the regular investments card shows the next date and amount',
+      (tester) async {
+    await _pump(tester, _view());
+
+    expect(find.text('Regular investments'), findsOneWidget);
+    expect(find.text('25 Oct'), findsOneWidget);
+    expect(find.textContaining(r'$500'), findsOneWidget);
   });
 
   testWidgets('the Prices row opens X89', (tester) async {

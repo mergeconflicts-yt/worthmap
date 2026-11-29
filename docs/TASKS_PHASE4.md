@@ -697,8 +697,15 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   - X43's holdings card has Bubbles (default) and List chips, the key and the
     spoken label; hidden mode shows the List only. Tests: the X43 screen (10)
     and the demo. DECISIONS `X43-VIEWS` updated, `X43-BUBBLE-CENTRE` opened.
-  - Remaining: the period history, Regular investments, the total gain parts
-    and the rows to X43e/f/g/h/j.
+  - Remaining: the period history, the total gain parts and the rows to
+    X43e/f/g/h/j.
+- Status (2026-11-29, seventh step): the Regular investments card is built.
+  - `regularInvestmentsFor` reads the investment schedules and their next
+    date; X43 shows the name, next date and amount after the currency card.
+    The demo seeds "VTI $500 on the 25th". Tests: the gateway (1) and the
+    screen (1). DECISIONS `REGULAR-INVEST` closes.
+  - Remaining: the period history, the total gain parts and the rows to
+    X43e/f/g/h/j.
 - Status (2026-11-29, sixth step): the Tree view is built.
   - `lib/design/charts/treemap.dart`: the squarified layout, area = value,
     the `data.heat` fill, labels only where they fit and one spoken label.

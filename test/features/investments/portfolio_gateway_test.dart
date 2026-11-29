@@ -9,6 +9,7 @@ import 'package:contour/app/portfolio_gateway.dart';
 import 'package:contour/core/dates.dart';
 import 'package:contour/core/money.dart';
 import 'package:contour/data/repositories/investments.dart';
+import 'package:contour/data/repositories/occurrences.dart';
 import 'package:contour/data/repositories/portfolio.dart';
 import 'package:contour/data/repositories/prices.dart';
 import 'package:contour/features/investments/portfolio_models.dart';
@@ -373,6 +374,63 @@ void main() {
     expect(view.unrealisedPercent!.value.toStringAsFixed(1), '40.1');
     expect(view.realisedThisYear, Money.fromMinor(53000, Currency.usd));
     expect(view.investedMissing, isFalse);
+  });
+
+  test('regular investments list the next date per investment rule', () {
+    ScheduleRow rule({
+      required String name,
+      required String kind,
+      required String start,
+      String? rrule,
+      bool oneOff = false,
+    }) =>
+        ScheduleRow(
+          id: 'rule-$name',
+          name: name,
+          kind: kind,
+          accountId: null,
+          amountMinor: 50000,
+          currency: 'USD',
+          amountState: 'known',
+          startDate: start,
+          endDate: null,
+          rrule: rrule,
+          isOneOff: oneOff,
+          autoCreate: false,
+          revision: 1,
+        );
+
+    final regular = regularInvestmentsFor(
+      <ScheduleRow>[
+        rule(
+          name: 'VTI',
+          kind: 'investment',
+          start: '2026-10-25',
+          rrule: 'FREQ=MONTHLY;BYMONTHDAY=25',
+        ),
+        rule(
+          name: 'Bonus',
+          kind: 'investment',
+          start: '2026-11-01',
+          oneOff: true,
+        ),
+        rule(
+          name: 'Netflix',
+          kind: 'subscription',
+          start: '2026-10-18',
+          rrule: 'FREQ=MONTHLY;BYMONTHDAY=18',
+        ),
+      ],
+      today: _today,
+    );
+
+    expect(
+      <String>[for (final item in regular) item.name],
+      <String>['VTI', 'Bonus'],
+    );
+    expect(regular.first.date, LocalDate(2026, 10, 25));
+    expect(regular.first.amountMinor, 50000);
+    expect(regular.last.date, LocalDate(2026, 11, 1));
   });
 
   test('a holding with no previous quote leaves today Missing', () {

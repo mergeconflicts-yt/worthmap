@@ -607,6 +607,7 @@ final class DemoComposition {
         String rrule,
         String startDate, {
         String kind = 'subscription',
+        String? accountId,
       }) async {
         final id = nextId();
         await run(
@@ -616,7 +617,7 @@ final class DemoComposition {
               name: name,
               kind: kind,
               currency: 'USD',
-              accountId: card,
+              accountId: accountId ?? card,
               amountMinor: amountMinor,
               startDate: startDate,
               rrule: rrule,
@@ -628,6 +629,14 @@ final class DemoComposition {
         );
       }
 
+      await schedule(
+        'VTI',
+        50000,
+        'FREQ=MONTHLY;BYMONTHDAY=25',
+        day(25).toString(),
+        kind: 'investment',
+        accountId: checking,
+      );
       await schedule(
         'Netflix',
         1799,
@@ -756,6 +765,7 @@ final class DemoComposition {
     final portfolioGateway = SqlPortfolioGateway(
       portfolio: PortfolioRepository(db: db, clockUtc: clockUtc),
       accounts: accounts,
+      schedules: schedules,
       today: () => today,
     );
     final homeGateway = SqlHomeGateway(

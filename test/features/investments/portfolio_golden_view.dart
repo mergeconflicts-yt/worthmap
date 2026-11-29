@@ -36,6 +36,14 @@ PortfolioView portfolioGoldenView() {
     largestSymbol: 'VTI',
     largestShare: _points('29.3'),
     priceDate: LocalDate(2026, 10, 13),
+    regularInvestments: <PortfolioRegularView>[
+      PortfolioRegularView(
+        name: 'VTI',
+        currency: 'USD',
+        amountMinor: 50000,
+        date: LocalDate(2026, 10, 25),
+      ),
+    ],
     holdings: <PortfolioHoldingView>[
       PortfolioHoldingView(
         symbol: 'VTI',
