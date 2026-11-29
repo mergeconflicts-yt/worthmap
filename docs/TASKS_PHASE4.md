@@ -103,7 +103,7 @@ the gate table in `docs/flows/USAGE_FLOWS_REFERENCE.md`.
 |---|---|---|---|
 | `G03` Investment events | Holdings, lots, sales, position observations, X44 and all returns | Closed 2026-11-29 (`CLOSED-G03`) | P4-11 |
 | `G04` Basic returns | X43g XIRR/TWR; PERF-001 corrects SPEC 4.5, 6.7, 13.12, 17 and DESIGN X43/X43g/X43j together | Closed 2026-11-29 (`CLOSED-G04`) | P4-17 |
-| `G09` Goals and expected values | Vest expectations at today's price (X49); goals and target mix stay v1.1 | Not closed; goals stay v1.1 | P4-09 |
+| `G09` Goals and expected values | Vest expectations at today's price (X49); goals and target mix stay v1.1 | Expectation part closed 2026-11-29 (`CLOSED-G09-EXPECTED`); goals stay v1.1 | P4-09 |
 | `G10` Month close | X70/X71 revisions, coverage and evidence pins | **Open** | P4-21 |
 | `G11` Local recovery | X83 generations, attachment and key leases, atomic switch | **Open** | P4-22 |
 | `G14` Financial definitions | The four-part net worth bridge and the dated fixtures behind every section 4 number | Closed 2026-11-22 for the bridge and calculator definitions; the dated fixture is still needed | P4-10, P4-23 |
@@ -511,6 +511,8 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   withholding and net shares reconcile; goldens.
 - Evidence: widget tests, repository tests, goldens. Reviewer: product and
   finance + privacy and security.
+- Status (2026-11-29): the expectation part of `G09` is closed
+  (`CLOSED-G09-EXPECTED`). No grant, schedule or screen code yet.
 
 ### P4-10 — About this number (X40b)
 
