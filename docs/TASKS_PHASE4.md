@@ -421,6 +421,17 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   with a reset date does not invent a new schedule; goldens.
 - Evidence: schedule unit tests, widget tests, goldens. Reviewer: product and
   finance.
+- Status (2026-11-29): built. `lib/domain/loans/loan_schedule.dart` builds the
+  exact monthly schedule (one round of the interest to the minor unit, the
+  final EMI clears the rest, a cap and a `clears` flag for an EMI that does
+  not repay). DECISIONS `X47-SCHEDULE-ROUNDING` records the whole-dollar
+  sample rows and the interest-paid gap. `X47Loan` shows the hero, the
+  `RingMeter` gauge, the rate/interest/prepayment facts, the next four
+  payments with the left balance and the paid-from and full-schedule rows.
+  `OweGateway.loadLoan` is the read; X46's loan row opens it. Tests: the
+  schedule (11), the screen (3), and four goldens.
+- Remaining: "Try an extra payment" waits for Tools (X59, v1.2); the full
+  schedule row has no target until the calendar shows a schedule (X50).
 
 ### P4-07 — Card detail (X48)
 

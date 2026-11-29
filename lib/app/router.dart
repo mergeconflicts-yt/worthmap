@@ -80,6 +80,7 @@ import '../features/wealth/owe_models.dart';
 import '../features/wealth/wealth_models.dart';
 import '../features/wealth/x40_wealth.dart';
 import '../features/wealth/x46_owe.dart';
+import '../features/wealth/x47_loan.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'import_intake.dart';
 import 'payments_gateway.dart';
@@ -99,6 +100,7 @@ enum AppRoute {
   cashFlow('/x50b', 'X50b'),
   cashBank('/x41d', 'X41d'),
   owe('/x46', 'X46'),
+  loanDetail('/x47', 'X47'),
   paymentAdd('/x20', 'X20'),
   transferAdd('/x26', 'X26'),
   voiceCapture('/x24', 'X24'),
@@ -662,6 +664,24 @@ final class ContourRouter {
               gateway: _owe,
               onBack: () => _closeOrHome(context),
               onAdd: () => context.push(AppRoute.addAsset.path),
+              onOpenLoan: (String id) =>
+                  context.push('${AppRoute.loanDetail.path}?loan=$id'),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoute.loanDetail.path,
+          name: AppRoute.loanDetail.screenId,
+          builder: (context, state) => _screenScaffold(
+            AppRoute.loanDetail,
+            X47Loan(
+              gateway: _owe,
+              loanId: state.uri.queryParameters['loan'] ?? '',
+              today: paymentToday(),
+              onBack: () => _closeOrHome(context),
+              onOpenAccount: (String id) => context.push(
+                '${AppRoute.accountDetail.path}?account=$id',
+              ),
             ),
           ),
         ),

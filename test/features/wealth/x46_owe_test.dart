@@ -62,6 +62,9 @@ final class FakeOweGateway implements OweGateway {
 
   @override
   Future<OweView> load() async => current;
+
+  @override
+  Future<LoanOwe?> loadLoan(String id) async => current.loans.firstOrNull;
 }
 
 Widget _wrap(Widget child) => MaterialApp(

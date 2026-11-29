@@ -14,6 +14,7 @@ import 'package:contour/features/start/x02_lock.dart';
 import 'package:contour/features/wealth/owe_models.dart';
 import 'package:contour/features/wealth/x40_wealth.dart';
 import 'package:contour/features/wealth/x46_owe.dart';
+import 'package:contour/features/wealth/x47_loan.dart';
 import 'package:contour/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -69,6 +70,17 @@ void main() {
             gateway: FakePlanGateway(),
             cashFlow: FakeCashFlowGateway(current: cashFlowPlanRowView()),
             onOpenCashFlow: () {},
+          ),
+    ),
+    (
+      'x47_loan',
+      const Size(420, 2400),
+      (context) => X47Loan(
+            gateway: _GoldenOweGateway(),
+            loanId: 'loan',
+            today: LocalDate(2026, 10, 13),
+            loan: oweGoldenView().loans.first,
+            onBack: () {},
           ),
     ),
     (
@@ -326,4 +338,8 @@ void main() {
 final class _GoldenOweGateway implements OweGateway {
   @override
   Future<OweView> load() async => oweGoldenView();
+
+  @override
+  Future<LoanOwe?> loadLoan(String id) async =>
+      oweGoldenView().loans.firstOrNull;
 }

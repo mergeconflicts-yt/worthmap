@@ -79,6 +79,8 @@ final class SqlOweGateway implements OweGateway {
             rateType: details.rateType,
             endDate: endDate,
             payingAccountName: await _accountName(details.payingAccountId),
+            payingAccountId: details.payingAccountId,
+            prepayment: details.prepaymentRule,
           ),
         );
         paymentsPerMonth += details.emiMinor;
@@ -143,6 +145,17 @@ final class SqlOweGateway implements OweGateway {
       moneyInMonthMinor: moneyIn,
       feesYearMinor: fees,
     );
+  }
+
+  @override
+  Future<LoanOwe?> loadLoan(String id) async {
+    final view = await load();
+    for (final loan in view.loans) {
+      if (loan.id == id) {
+        return loan;
+      }
+    }
+    return null;
   }
 
   Future<String?> _accountName(String? accountId) async {

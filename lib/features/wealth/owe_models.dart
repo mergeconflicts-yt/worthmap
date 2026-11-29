@@ -23,6 +23,8 @@ final class LoanOwe {
     this.institution,
     this.endDate,
     this.payingAccountName,
+    this.payingAccountId,
+    this.prepayment,
   });
 
   final String id;
@@ -44,6 +46,10 @@ final class LoanOwe {
   final String rateType;
   final LocalDate? endDate;
   final String? payingAccountName;
+  final String? payingAccountId;
+
+  /// The prepayment rule the user entered, or null when none is recorded.
+  final String? prepayment;
 
   /// The part of the loan already repaid. Null when the left amount is
   /// Missing.
@@ -186,6 +192,9 @@ final class OweView {
 /// The X46 data port.
 abstract interface class OweGateway {
   Future<OweView> load();
+
+  /// X47: one loan, or null when it is absent.
+  Future<LoanOwe?> loadLoan(String id);
 }
 
 /// The app composition has not mounted a gateway.
@@ -194,6 +203,10 @@ final class UnavailableOweGateway implements OweGateway {
 
   @override
   Future<OweView> load() async => throw const OweError(OweErrorCode.notWired);
+
+  @override
+  Future<LoanOwe?> loadLoan(String id) async =>
+      throw const OweError(OweErrorCode.notWired);
 }
 
 /// Typed, safe failure codes (no amount or name in the text).
