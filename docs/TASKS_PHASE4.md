@@ -54,6 +54,10 @@ backup":
     (2026-11-29). The X51 before/after rows and the dated Add wait for a dated
     payment draft.
   - P4-04 finished with X41d (2026-11-29).
+  - P4-17 domain half: cumulative and annualised TWR, XIRR or period return,
+    per-metric availability and the decimal fraction-power kernel
+    (2026-11-29). Tests: `test/domain/returns/`. The X43g screen half stays
+    open.
 - Absent and needed in this phase:
   - The account detail family is complete (X41, X41b, X41c, X41d, X41e,
     X41f). X40b, X46, X47, X48 and X49 are absent.
@@ -725,6 +729,9 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   0.01 points of the reference fixture; goldens.
 - Evidence: formula unit tests, widget tests, goldens. Reviewer: product and
   finance.
+- Domain half built (2026-11-29): `lib/domain/returns/` holds the return
+  engine, the XIRR solver and the decimal fraction-power kernel. Tests:
+  `test/domain/returns/` (32 unit tests). The X43g screen half stays open.
 
 ### P4-18 — Home final and its sheets (X10–X14)
 
