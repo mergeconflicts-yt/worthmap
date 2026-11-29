@@ -230,6 +230,34 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 
 ## Decided
 
+### X50B-CASH-KINDS
+
+- Decision (2026-11-29, owner delegated this session). The cash flow of one
+  paying account counts the kinds SPEC 4.8 names:
+  - money in: `income`;
+  - money out: `bill`, `subscription`, `premium`, `emi`, `tax`, `oneOff` and
+    `investment`.
+- `dividend`, `transfer` and `vest` are not in the forecast. SPEC 4.8 does not
+  list them, a transfer has two sides (see `P2-TRANSFER-BOUNDARY`) and a vest
+  is Expected, not cash. A dividend schedule needs its own decision before it
+  reaches a balance.
+- An event applies only to the account its rule names. A card charge therefore
+  never reaches the paying account before the statement payment (SPEC 4.8);
+  the screen counts those events and the caption names them.
+- An amount that cannot be applied (Missing, or another currency with no rate)
+  makes that day's change and every later balance Missing (F14-C).
+
+### X50B-CHART-LABELS
+
+- Decision (2026-11-29, owner delegated this session). X50b keeps the step
+  chart without text painted in the canvas. The lowest balance is the hero
+  number, the exact values are the chart's one spoken label, and the payments
+  card lists every amount. This follows CHART-NO-TABLE: the on-chart labels in
+  SCREENS X50b (TODAY, LOWEST, 1 NOV) carry no value that is not already on
+  the screen.
+- The chart steps on event days only (DESIGN_REFERENCE 7.2) and the lowest
+  point carries the end-point mark.
+
 ### P4-CARD-MINIMUM-RULE
 
 - Decision (2026-11-28, owner). The card minimum is read from each
