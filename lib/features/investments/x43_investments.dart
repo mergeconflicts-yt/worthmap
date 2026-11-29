@@ -11,7 +11,6 @@ import 'package:flutter/material.dart';
 
 import '../../app/portfolio_gateway.dart';
 import '../../core/money.dart';
-import '../../core/percent.dart';
 import '../../design/design.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'portfolio_models.dart';
@@ -116,8 +115,9 @@ class _X43InvestmentsState extends State<X43Investments> {
   List<Widget> _body(AppLocalizations l, PortfolioView view) {
     return <Widget>[
       _hero(l, view),
+      const VSpace(Space.m),
       _chips(l, view),
-      const VSpace(Space.xs),
+      const VSpace(Space.s),
       Text(
         l.x43ChangeCaption,
         style: AppText.caption.copyWith(color: context.tokens.textSecondary),
@@ -146,6 +146,7 @@ class _X43InvestmentsState extends State<X43Investments> {
   Widget _hero(AppLocalizations l, PortfolioView view) {
     final tokens = context.tokens;
     final hidden = HiddenAmountsScope.resolve(context, null);
+    final largeText = MediaQuery.textScalerOf(context).scale(13) >= 13 * 1.3;
     final change = view.changeFor(_period);
     final changeText = change == null
         ? l.wealthMissing
@@ -159,31 +160,84 @@ class _X43InvestmentsState extends State<X43Investments> {
                 sign: SignStyle.always,
                 trimZeroFraction: true,
               );
-    final colour = change == null
-        ? tokens.textSecondary
+    final tone = change == null
+        ? HeroChangeTone.neutral
         : change.amount.isNegative
-            ? tokens.stateLoss
-            : tokens.stateGain;
-    final percent = change == null
+            ? HeroChangeTone.loss
+            : HeroChangeTone.gain;
+    final share = change == null
         ? null
-        : '${formatPercent(change.percent)} ${_periodWord(l, _period)}';
-    return ObHero(
-      kicker: l.x43Kicker.toUpperCase(),
+        : change.amount.isNegative
+            ? formatPercent(change.percent)
+            : '+${formatPercent(change.percent)}';
+    final hero = ObHero(
       value: view.value == null
           ? ValueSpec.missing(
               view.valueMissing ? l.wealthMissing : l.x43NoValue,
             )
           : ValueSpec.real(wholeMoney(view.value!)),
       variant: ObHeroVariant.detail,
-      sideFigures: <HeroSideFigure>[
-        HeroSideFigure(
-          value: Text(
-            changeText,
-            style: AppText.bodyStrong.copyWith(color: colour),
+      minFontSize: 28,
+    );
+    final side = HeroChange(amount: changeText, share: share, tone: tone);
+    final chart = _period == PortfolioPeriod.oneDay ? _chart(l, view) : null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          l.x43Kicker.toUpperCase(),
+          style: AppText.labelCaps.copyWith(
+            color: tokens.role(context.section).text,
           ),
-          period: percent,
+          semanticsLabel: l.x43Kicker,
         ),
+        const VSpace(Space.m),
+        if (largeText) ...<Widget>[
+          hero,
+          const VSpace(Space.s),
+          side,
+        ] else
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: <Widget>[
+              Expanded(child: hero),
+              const HSpace(Space.s),
+              side,
+            ],
+          ),
+        if (chart != null) ...<Widget>[
+          const VSpace(Space.m),
+          chart,
+        ],
       ],
+    );
+  }
+
+  /// SCREENS X43: the hero line for today's session. The demo seeds the
+  /// session (`P4-DEMO-PORTFOLIO`); the release path has none until the app
+  /// records a value history (`X43-PERIOD-HISTORY`), so the chart stays out.
+  Widget? _chart(AppLocalizations l, PortfolioView view) {
+    if (view.heroSeries.isEmpty) {
+      return null;
+    }
+    final hidden = HiddenAmountsScope.resolve(context, null);
+    return ExcludeSemantics(
+      child: AreaLineChart(
+        title: l.x43Kicker,
+        tone: ChartTone.heroBackground,
+        variant: LineChartVariant.hero,
+        mark: ChartMark.invested,
+        height: 148,
+        hidden: hidden,
+        points: <LinePoint>[
+          for (final point in view.heroSeries)
+            LinePoint(
+              label: point.label,
+              amount: point.amount == null ? null : wholeMoney(point.amount!),
+            ),
+        ],
+      ),
     );
   }
 
@@ -204,45 +258,49 @@ class _X43InvestmentsState extends State<X43Investments> {
   }
 
   Widget _facts(AppLocalizations l, PortfolioView view) {
-    final tokens = context.tokens;
-    String? percent(Percent? value) =>
-        value == null ? null : formatPercent(value);
-    return GlassCard(
-      variant: GlassCardVariant.list,
-      child: Column(
-        children: <Widget>[
-          SelectRow(
-            name: l.x43Unrealised,
-            line: view.unrealisedPercent == null
-                ? null
-                : l.x43OnCost(percent(view.unrealisedPercent)!),
-            chevron: false,
-            stackValue: true,
-            trailing: _signed(l, view.unrealised),
-          ),
-          SelectRow(
-            name: l.x43Realised,
-            line: view.year == null ? null : l.x43InYear('${view.year}'),
-            chevron: false,
-            stackValue: true,
-            trailing: _signed(l, view.realisedThisYear),
-          ),
-          SelectRow(
-            name: l.x43Largest,
-            chevron: false,
-            stackValue: true,
-            trailing: Text(
-              view.largestSymbol == null
-                  ? l.wealthMissing
-                  : l.x43LargestValue(
-                      percent(view.largestShare) ?? l.wealthMissing,
-                      view.largestSymbol!,
-                    ),
-              style: AppText.body.copyWith(color: tokens.textSecondary),
-            ),
-          ),
-        ],
-      ),
+    final hidden = HiddenAmountsScope.resolve(context, null);
+    String amountText(Money? amount) {
+      if (amount == null) {
+        return l.wealthMissing;
+      }
+      return formatValueState(
+        ValueSpec.real(wholeMoney(amount)),
+        hidden: hidden,
+        sign: SignStyle.always,
+        trimZeroFraction: true,
+      ).text;
+    }
+
+    FactStripTone tone(Money? amount) => amount == null
+        ? FactStripTone.neutral
+        : amount.isNegative
+            ? FactStripTone.loss
+            : FactStripTone.gain;
+    final onCost = view.unrealisedPercent == null
+        ? null
+        : l.x43OnCost(formatPercent(view.unrealisedPercent!));
+    return FactStrip(
+      items: <FactStripItem>[
+        FactStripItem(
+          label: l.x43Unrealised,
+          value: amountText(view.unrealised),
+          meta: onCost,
+          tone: tone(view.unrealised),
+        ),
+        FactStripItem(
+          label: l.x43Realised,
+          value: amountText(view.realisedThisYear),
+          meta: view.year == null ? null : l.x43InYear('${view.year}'),
+          tone: tone(view.realisedThisYear),
+        ),
+        FactStripItem(
+          label: l.x43Largest,
+          value: view.largestShare == null
+              ? l.wealthMissing
+              : formatPercent(view.largestShare!),
+          meta: view.largestSymbol,
+        ),
+      ],
     );
   }
 
@@ -428,28 +486,6 @@ class _X43InvestmentsState extends State<X43Investments> {
     );
   }
 
-  /// A signed gain: "+$31,600" in the gain colour, or Missing.
-  Widget _signed(AppLocalizations l, Money? amount) {
-    final tokens = context.tokens;
-    if (amount == null) {
-      return Text(
-        l.wealthMissing,
-        style: AppText.body.copyWith(color: tokens.textSecondary),
-      );
-    }
-    final hidden = HiddenAmountsScope.resolve(context, null);
-    final colour = amount.isNegative ? tokens.stateLoss : tokens.stateGain;
-    return Text(
-      formatValueState(
-        ValueSpec.real(wholeMoney(amount)),
-        hidden: hidden,
-        sign: SignStyle.always,
-        trimZeroFraction: true,
-      ).text,
-      style: AppText.numberXS.copyWith(color: colour),
-    );
-  }
-
   /// SCREENS X43: one row per repeating investment rule.
   Widget _regular(AppLocalizations l, PortfolioView view) {
     final tokens = context.tokens;
@@ -544,13 +580,5 @@ class _X43InvestmentsState extends State<X43Investments> {
         PortfolioPeriod.oneMonth => l.x43PeriodOneMonth,
         PortfolioPeriod.oneYear => l.x43PeriodOneYear,
         PortfolioPeriod.all => l.x43PeriodAll,
-      };
-
-  String _periodWord(AppLocalizations l, PortfolioPeriod period) =>
-      switch (period) {
-        PortfolioPeriod.oneDay => l.x43PeriodToday,
-        PortfolioPeriod.oneMonth => l.x43PeriodMonth,
-        PortfolioPeriod.oneYear => l.x43PeriodYear,
-        PortfolioPeriod.all => l.x43PeriodAllWord,
       };
 }

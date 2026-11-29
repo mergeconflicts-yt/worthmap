@@ -6,6 +6,7 @@
 
 import 'package:contour/app/app.dart';
 import 'package:contour/app/demo/demo_composition.dart';
+import 'package:contour/core/money.dart';
 import 'package:contour/design/design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -44,6 +45,11 @@ void main() {
     expect(find.textContaining(r'+$31,600'), findsOneWidget);
     expect(find.textContaining('32.2% on cost'), findsOneWidget);
     expect(find.textContaining(r'+$2,140'), findsOneWidget);
+    // The hero line is the synthetic demo session and ends on the total.
+    final chart = tester.widget<AreaLineChart>(find.byType(AreaLineChart));
+    expect(chart.points.first.label, '9:30 AM');
+    expect(chart.points.last.label, '4:00 PM');
+    expect(chart.points.last.amount, Money.fromMinor(12980000, Currency.usd));
     // Bubbles is the default view; the list names each holding.
     expect(find.byType(BubblePack), findsOneWidget);
     await tester.tap(find.text('List'));

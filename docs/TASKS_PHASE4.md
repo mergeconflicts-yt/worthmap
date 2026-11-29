@@ -718,6 +718,17 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
     `TREE-TARGETS`, `X43-VIEWS`.
   - Remaining: the period history, Regular investments, the total gain parts
     and the rows to X43e/f/g/h/j.
+- Status (2026-11-29, eighth step): the hero follows the owner's reference.
+  - The kicker, the number with the change at its right, the 1D session line
+    with its first and last times, the chips, the caption and the three facts
+    in one row (`FactStrip`). No "Show as table" row (`CHART-NO-TABLE`).
+  - `AreaLineChart` gains variant `hero` and `ChartTone.heroBackground`; the
+    demo seeds the session (9:30 AM to 4:00 PM, $129,800.26 at the close). The
+    release path passes no series and shows no line. DECISIONS `X43-HERO`.
+  - The reference line is gold; the build uses `ChartMark.invested` (DESIGN
+    7.2). The look gap stays in `X43-HERO`.
+  - Tests: the screen (14), the demo (1), the chart variant (1), and four
+    X43 goldens plus four hidden goldens, all checked.
 
 ### P4-14 — Holding detail (X44)
 

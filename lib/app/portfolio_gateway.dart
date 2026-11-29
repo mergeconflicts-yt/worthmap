@@ -83,6 +83,7 @@ PortfolioView preparePortfolio({
   required List<PortfolioAccountRead> accounts,
   List<PortfolioRegularView> regularInvestments =
       const <PortfolioRegularView>[],
+  List<PortfolioPoint> heroSeries = const <PortfolioPoint>[],
 }) {
   final holdings = <PortfolioHoldingView>[];
   final values = <HoldingValue>[];
@@ -274,6 +275,7 @@ PortfolioView preparePortfolio({
     priceDate: priceDate == null ? null : LocalDate.tryParse(priceDate),
     holdings: holdings,
     regularInvestments: regularInvestments,
+    heroSeries: heroSeries,
     currencies: _currencies(holdings, total, mainCurrency),
     largestSymbol: _largestSymbol(holdings, total),
     largestShare: _largestShare(holdings, total),
@@ -287,15 +289,21 @@ final class SqlPortfolioGateway implements PortfolioGateway {
     required AccountRepository accounts,
     required ScheduleRepository schedules,
     required LocalDate Function() today,
+    List<PortfolioPoint> heroSeries = const <PortfolioPoint>[],
   })  : _portfolio = portfolio,
         _accounts = accounts,
         _schedules = schedules,
-        _today = today;
+        _today = today,
+        _heroSeries = heroSeries;
 
   final PortfolioRepository _portfolio;
   final AccountRepository _accounts;
   final ScheduleRepository _schedules;
   final LocalDate Function() _today;
+
+  /// The synthetic demo session (`P4-DEMO-PORTFOLIO`). The release path passes
+  /// none until the app records a value history (`X43-PERIOD-HISTORY`).
+  final List<PortfolioPoint> _heroSeries;
 
   @override
   Future<PortfolioView?> load() async {
@@ -331,6 +339,7 @@ final class SqlPortfolioGateway implements PortfolioGateway {
         await _schedules.list(),
         today: today,
       ),
+      heroSeries: _heroSeries,
     );
   }
 }

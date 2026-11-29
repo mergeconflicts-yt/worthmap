@@ -35,6 +35,7 @@ Percent _points(int whole, [int tenths = 0]) =>
 PortfolioView _view({
   bool missingValue = false,
   bool empty = false,
+  bool series = true,
 }) {
   const usd = Currency.usd;
   final holdings = <PortfolioHoldingView>[
@@ -98,6 +99,22 @@ PortfolioView _view({
     largestSymbol: 'VTI',
     largestShare: _points(29, 3),
     priceDate: LocalDate(2026, 10, 13),
+    heroSeries: !series
+        ? const <PortfolioPoint>[]
+        : <PortfolioPoint>[
+            PortfolioPoint(
+              label: '9:30 AM',
+              amount: Money.fromMinor(12925026, usd),
+            ),
+            PortfolioPoint(
+              label: '10:30 AM',
+              amount: Money.fromMinor(12950026, usd),
+            ),
+            PortfolioPoint(
+              label: '4:00 PM',
+              amount: Money.fromMinor(12980026, usd),
+            ),
+          ],
     regularInvestments: <PortfolioRegularView>[
       PortfolioRegularView(
         name: 'VTI',
@@ -147,13 +164,33 @@ void main() {
     expect(find.textContaining('129,800'), findsOneWidget);
     expect(find.textContaining(r'+$550'), findsOneWidget);
     expect(find.textContaining('0.4%'), findsOneWidget);
-    expect(find.text('Unrealised'), findsOneWidget);
-    expect(find.text('Realised'), findsOneWidget);
-    expect(find.text('Largest'), findsOneWidget);
+    expect(find.text('UNREALISED'), findsOneWidget);
+    expect(find.text('REALISED'), findsOneWidget);
+    expect(find.text('LARGEST'), findsOneWidget);
     expect(find.textContaining('29.3%'), findsOneWidget);
     expect(find.textContaining(r'+$31,600'), findsOneWidget);
     expect(find.textContaining('32.2% on cost'), findsOneWidget);
     expect(find.textContaining(r'+$2,140'), findsOneWidget);
+  });
+
+  testWidgets(
+      'the hero draws the session line and its times, with no table row',
+      (tester) async {
+    await _pump(tester, _view());
+
+    final chart = tester.widget<AreaLineChart>(find.byType(AreaLineChart));
+    expect(chart.points.first.label, '9:30 AM');
+    expect(chart.points.last.label, '4:00 PM');
+    expect(chart.points.last.amount, Money.fromMinor(12980000, Currency.usd));
+    expect(chart.tone, ChartTone.heroBackground);
+    expect(find.text('SHOW AS TABLE'), findsNothing);
+  });
+
+  testWidgets('a period with no history has no line and no invented times',
+      (tester) async {
+    await _pump(tester, _view(series: false));
+
+    expect(find.byType(AreaLineChart), findsNothing);
   });
 
   testWidgets('the holdings list shows each value and its today change',

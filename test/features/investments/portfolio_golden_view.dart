@@ -36,6 +36,16 @@ PortfolioView portfolioGoldenView() {
     largestSymbol: 'VTI',
     largestShare: _points('29.3'),
     priceDate: LocalDate(2026, 10, 13),
+    heroSeries: <PortfolioPoint>[
+      PortfolioPoint(label: '9:30 AM', amount: Money.fromMinor(12925026, usd)),
+      PortfolioPoint(label: '10:30 AM', amount: Money.fromMinor(12938026, usd)),
+      PortfolioPoint(label: '11:30 AM', amount: Money.fromMinor(12931026, usd)),
+      PortfolioPoint(label: '12:30 PM', amount: Money.fromMinor(12952026, usd)),
+      PortfolioPoint(label: '1:30 PM', amount: Money.fromMinor(12947026, usd)),
+      PortfolioPoint(label: '2:30 PM', amount: Money.fromMinor(12964026, usd)),
+      PortfolioPoint(label: '3:30 PM', amount: Money.fromMinor(12972026, usd)),
+      PortfolioPoint(label: '4:00 PM', amount: Money.fromMinor(12980026, usd)),
+    ],
     regularInvestments: <PortfolioRegularView>[
       PortfolioRegularView(
         name: 'VTI',
