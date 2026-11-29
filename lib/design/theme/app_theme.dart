@@ -54,6 +54,7 @@ class ContourTokens extends ThemeExtension<ContourTokens> {
     required this.stateGain,
     required this.stateLoss,
     required this.stateNeutral,
+    required this.stateEstimate,
     required this.estPillFill,
     required this.disabled,
     required this.elevationGlass,
@@ -92,6 +93,7 @@ class ContourTokens extends ThemeExtension<ContourTokens> {
         stateGain: ColorTokensDark.roleStateGain,
         stateLoss: ColorTokensDark.roleStateLoss,
         stateNeutral: ColorTokensDark.roleStateNeutral,
+        stateEstimate: ColorTokensDark.roleStateEstimate,
         estPillFill: ColorTokensDark.roleStateEstPillFill,
         disabled: ColorTokensDark.roleStateDisabled,
         elevationGlass: ElevationTokensDark.glass,
@@ -161,6 +163,7 @@ class ContourTokens extends ThemeExtension<ContourTokens> {
         stateGain: ColorTokensLight.roleStateGain,
         stateLoss: ColorTokensLight.roleStateLoss,
         stateNeutral: ColorTokensLight.roleStateNeutral,
+        stateEstimate: ColorTokensLight.roleStateEstimate,
         estPillFill: ColorTokensLight.roleStateEstPillFill,
         disabled: ColorTokensLight.roleStateDisabled,
         elevationGlass: ElevationTokensLight.glass,
@@ -229,6 +232,9 @@ class ContourTokens extends ThemeExtension<ContourTokens> {
   final Color stateGain;
   final Color stateLoss;
   final Color stateNeutral;
+
+  /// DESIGN 6.1: the estimate tone of `StatusBanner` (gold, never an alarm).
+  final Color stateEstimate;
   final Color estPillFill;
   final Color disabled;
   final ElevationSpec elevationGlass;

@@ -73,6 +73,8 @@ abstract final class ColorTokensDark {
 
   static const Color roleStateNeutral = Color(0xFFA3A6AF);
 
+  static const Color roleStateEstimate = Color(0xFFF5D76E);
+
   static const Color roleStateEstPillFill = Color(0x14FFFFFF);
 
   static const Color roleStateDisabled = Color(0x4DFFFFFF);
@@ -248,6 +250,8 @@ abstract final class ColorTokensLight {
   static const Color roleStateLoss = Color(0xFFC2263A);
 
   static const Color roleStateNeutral = Color(0xFF5A5D67);
+
+  static const Color roleStateEstimate = Color(0xFF8A5A00);
 
   static const Color roleStateEstPillFill = Color(0x0F16171B);
 
