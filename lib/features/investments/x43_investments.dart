@@ -38,7 +38,7 @@ class X43Investments extends StatefulWidget {
   State<X43Investments> createState() => _X43InvestmentsState();
 }
 
-enum _HoldingsView { bubbles, list }
+enum _HoldingsView { bubbles, list, tree }
 
 class _X43InvestmentsState extends State<X43Investments> {
   PortfolioView? _view;
@@ -272,6 +272,13 @@ class _X43InvestmentsState extends State<X43Investments> {
                   onPressed: () =>
                       setState(() => _holdingsView = _HoldingsView.list),
                 ),
+                ChipItem(
+                  label: l.x43ViewTree,
+                  semanticLabel: l.x43ViewTree,
+                  selected: _holdingsView == _HoldingsView.tree,
+                  onPressed: () =>
+                      setState(() => _holdingsView = _HoldingsView.tree),
+                ),
               ],
             ),
             const VSpace(Space.s),
@@ -286,19 +293,34 @@ class _X43InvestmentsState extends State<X43Investments> {
                 trailing: _holdingValue(l, holding),
               ),
           ] else ...<Widget>[
-            BubblePack(
-              items: <BubbleItem>[
-                for (final holding in view.holdings)
-                  if (holding.value != null)
-                    BubbleItem(
-                      key: holding.symbol,
-                      label: holding.symbol,
-                      valueMinor: holding.value!.minor,
-                      changeMinor: holding.todayChange?.minor,
-                    ),
-              ],
-              spokenLabel: _bubblesSpoken(l, view),
-            ),
+            if (_holdingsView == _HoldingsView.bubbles)
+              BubblePack(
+                items: <BubbleItem>[
+                  for (final holding in view.holdings)
+                    if (holding.value != null)
+                      BubbleItem(
+                        key: holding.symbol,
+                        label: holding.symbol,
+                        valueMinor: holding.value!.minor,
+                        changeMinor: holding.todayChange?.minor,
+                      ),
+                ],
+                spokenLabel: _holdingsSpoken(l, view),
+              )
+            else
+              Treemap(
+                items: <TreemapItem>[
+                  for (final holding in view.holdings)
+                    if (holding.value != null)
+                      TreemapItem(
+                        key: holding.symbol,
+                        label: holding.symbol,
+                        valueMinor: holding.value!.minor,
+                        changeMinor: holding.todayChange?.minor,
+                      ),
+                ],
+                spokenLabel: _holdingsSpoken(l, view),
+              ),
             const VSpace(Space.xs),
             Text(
               l.x43BubbleKey,
@@ -319,7 +341,7 @@ class _X43InvestmentsState extends State<X43Investments> {
   }
 
   /// One spoken label with every value the bubbles show (AGENTS 6.9).
-  String _bubblesSpoken(AppLocalizations l, PortfolioView view) {
+  String _holdingsSpoken(AppLocalizations l, PortfolioView view) {
     final parts = <String>[
       for (final holding in view.holdings)
         if (holding.value != null)
