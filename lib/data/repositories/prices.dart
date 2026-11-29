@@ -138,6 +138,31 @@ final class PriceRepository {
     return <ManualQuoteRow>[for (final row in rows) _quote(row)];
   }
 
+  /// The quote before the newest one for a security, basis and date.
+  ///
+  /// Used for "Today": the previous close of the same local series. Null when
+  /// no earlier quote exists, so today's change stays Missing.
+  Future<ManualQuoteRow?> previousManualQuote({
+    required String securityId,
+    required LocalDate asOf,
+    String basis = 'unadjusted',
+  }) async {
+    _checkBasis(basis);
+    final row = await _db.customSelect(
+      'SELECT id, security_id, date, price_decimal, currency, basis, source, '
+      'supersedes_quote_id FROM manual_quotes '
+      'WHERE security_id = ? AND basis = ? AND date <= ? '
+      'AND deleted_at IS NULL '
+      'ORDER BY date DESC, created_at DESC, id DESC LIMIT 1 OFFSET 1',
+      variables: <Variable<Object>>[
+        Variable(securityId),
+        Variable(basis),
+        Variable(asOf.toString()),
+      ],
+    ).getSingleOrNull();
+    return row == null ? null : _quote(row);
+  }
+
   /// The newest live FX rate for a pair on or before [asOf].
   ///
   /// The pair is directional: a USD/EUR rate is not used for EUR/USD. Null
