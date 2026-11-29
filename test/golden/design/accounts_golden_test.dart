@@ -16,6 +16,7 @@ import 'package:contour/features/accounts/pension_setup_controller.dart';
 import 'package:contour/features/accounts/x41_account_detail.dart';
 import 'package:contour/features/accounts/x41b_update_value_sheet.dart';
 import 'package:contour/features/accounts/x41c_retirement.dart';
+import 'package:contour/features/accounts/x41f_deposit.dart';
 import 'package:contour/features/accounts/x42_add_chooser.dart';
 import 'package:contour/features/accounts/x42b_account_editor.dart';
 import 'package:contour/features/accounts/x42b_card_editor.dart';
@@ -72,6 +73,9 @@ final class _DetailGateway implements AccountDetailGateway {
 
   @override
   Future<RetirementDetailView?> loadRetirement(String accountId) async => null;
+
+  @override
+  Future<DepositDetailView?> loadDeposit(String accountId) async => null;
 
   @override
   Future<void> setValue({
@@ -166,6 +170,50 @@ final class _RetirementGateway implements AccountDetailGateway {
         grownMinor: 23395,
         monthlyContributionMinor: 50000,
         annualRateText: '0.05',
+      );
+
+  @override
+  Future<DepositDetailView?> loadDeposit(String accountId) async => null;
+
+  @override
+  Future<void> setValue({
+    required String accountId,
+    required int valueMinor,
+    required LocalDate date,
+  }) async {}
+
+  @override
+  Future<void> setCountsAsCash(String accountId, bool value) async {}
+
+  @override
+  Future<void> setIncludeInNetWorth(String accountId, bool value) async {}
+}
+
+final class _DepositDetailGateway implements AccountDetailGateway {
+  @override
+  Future<AccountDetailView?> load(String accountId) async => null;
+
+  @override
+  Future<RetirementDetailView?> loadRetirement(String accountId) async => null;
+
+  @override
+  Future<DepositDetailView?> loadDeposit(String accountId) async =>
+      DepositDetailView(
+        id: 'd',
+        name: 'Harbor term deposit',
+        currencyCode: 'USD',
+        includeInNetWorth: true,
+        institution: 'Harbor Bank',
+        principalMinor: 1000000,
+        valueMinor: 1027893,
+        start: LocalDate(2026, 2, 12),
+        maturity: LocalDate(2026, 11, 12),
+        interestMinor: 27893,
+        maturityValueMinor: 1031174,
+        annualRateText: '0.041',
+        compounding: 'monthly',
+        daysPassed: 243,
+        termDays: 273,
       );
 
   @override
@@ -324,6 +372,34 @@ void main() {
           find.byType(MaterialApp),
           matchesGoldenFile(
             'screens_x41c_retirement_${theme.$1}_${scale}x.png',
+          ),
+        );
+      });
+
+      testWidgets('deposit detail ${theme.$1} ${scale}x', (tester) async {
+        await loadContourFonts();
+        await tester.binding
+            .setSurfaceSize(Size(420, scale == 1.0 ? 2000 : 2800));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        await tester.pumpWidget(
+          goldenApp(
+            theme: theme.$2,
+            section: Section.wealth,
+            textScale: scale,
+            child: X41fDeposit(
+              gateway: _DepositDetailGateway(),
+              accountId: 'd',
+              onBack: () {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile(
+            'screens_x41f_deposit_${theme.$1}_${scale}x.png',
           ),
         );
       });

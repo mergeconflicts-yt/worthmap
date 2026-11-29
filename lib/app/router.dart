@@ -26,6 +26,7 @@ import '../features/accounts/account_draft.dart';
 import '../features/accounts/account_models.dart';
 import '../features/accounts/x41_account_detail.dart';
 import '../features/accounts/x41c_retirement.dart';
+import '../features/accounts/x41f_deposit.dart';
 import '../features/accounts/x42_add_chooser.dart';
 import '../features/accounts/x42b_account_editor.dart';
 import '../features/accounts/x42b_card_editor.dart';
@@ -86,6 +87,7 @@ enum AppRoute {
   accountEditor('/x42b', 'X42b'),
   accountDetail('/x41', 'X41'),
   retirementDetail('/x41c', 'X41c'),
+  depositDetail('/x41f', 'X41f'),
   paymentAdd('/x20', 'X20'),
   transferAdd('/x26', 'X26'),
   voiceCapture('/x24', 'X24'),
@@ -460,6 +462,18 @@ final class ContourRouter {
           builder: (context, state) => _screenScaffold(
             AppRoute.retirementDetail,
             X41cRetirement(
+              gateway: _accountDetails,
+              accountId: state.uri.queryParameters['account'] ?? '',
+              onBack: () => _closeOrHome(context),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoute.depositDetail.path,
+          name: AppRoute.depositDetail.screenId,
+          builder: (context, state) => _screenScaffold(
+            AppRoute.depositDetail,
+            X41fDeposit(
               gateway: _accountDetails,
               accountId: state.uri.queryParameters['account'] ?? '',
               onBack: () => _closeOrHome(context),

@@ -13,6 +13,7 @@ import '../core/money.dart';
 import '../data/db/command_repository.dart';
 import '../data/repositories/accounts.dart';
 import '../data/repositories/payments_read.dart';
+import '../domain/periods/period_math.dart';
 import '../domain/values/value_projection.dart';
 import '../features/accounts/account_detail_models.dart';
 import '../features/accounts/account_models.dart';
@@ -176,6 +177,121 @@ final class SqlAccountDetailGateway implements AccountDetailGateway {
       annualRateText: rateText,
     );
   }
+
+  @override
+  Future<DepositDetailView?> loadDeposit(String accountId) async {
+    final asOf = today();
+    final detail = await accounts.findById(
+      id: accountId,
+      asOf: asOf.toString(),
+    );
+    if (detail == null) {
+      return null;
+    }
+    final anchor = await accounts.currentAnchor(accountId);
+    if (anchor == null) {
+      return null;
+    }
+    final account = detail.account;
+    final currency = Currency.of(account.currency);
+    final anchorDate = LocalDate.tryParse(anchor.date);
+    final rule = await accounts.ruleFor(accountId);
+    if (rule == null || rule.method != 'interest') {
+      return DepositDetailView(
+        id: account.id,
+        name: account.name,
+        currencyCode: account.currency,
+        includeInNetWorth: account.includeInNetWorth,
+        institution: account.institution,
+        principalMinor: anchor.balanceMinor,
+        valueMinor: anchor.balanceMinor,
+        valueDate: anchorDate,
+      );
+    }
+    final parameters = jsonDecode(rule.parametersJson) as Map<String, Object?>;
+    final start = LocalDate.tryParse(parameters['start'] as String? ?? '');
+    final maturity =
+        LocalDate.tryParse(parameters['maturity'] as String? ?? '');
+    final rateText = parameters['annualRate'] as String?;
+    if (start == null || maturity == null || rateText == null) {
+      return DepositDetailView(
+        id: account.id,
+        name: account.name,
+        currencyCode: account.currency,
+        includeInNetWorth: account.includeInNetWorth,
+        institution: account.institution,
+        principalMinor: anchor.balanceMinor,
+        valueMinor: anchor.balanceMinor,
+      );
+    }
+    final annualRate = Decimal.parse(rateText);
+    final compounding = Compounding.values
+            .where((value) => value.name == parameters['compounding'])
+            .firstOrNull ??
+        Compounding.monthly;
+    final startAnchor = await accounts.anchorOn(
+      accountId: accountId,
+      date: start.toString(),
+    );
+    final principal = Money.fromMinor(
+      startAnchor?.balanceMinor ?? anchor.balanceMinor,
+      currency,
+    );
+    final anchorDate = LocalDate.tryParse(anchor.date) ?? start;
+    final anchorValue = Money.fromMinor(anchor.balanceMinor, currency);
+    final termDays = daysBetween(start, maturity);
+    final valueToday = anchorDate.compareTo(maturity) > 0
+        ? KnownValue(amount: anchorValue, date: anchorDate)
+        : projectInterest(
+            principal: anchorValue,
+            annualRate: annualRate,
+            compounding: compounding,
+            start: anchorDate,
+            asOf: asOf,
+            maturity: maturity,
+          );
+    final atMaturity = anchorDate.compareTo(maturity) > 0
+        ? KnownValue(amount: anchorValue, date: maturity)
+        : projectInterest(
+            principal: anchorValue,
+            annualRate: annualRate,
+            compounding: compounding,
+            start: anchorDate,
+            asOf: maturity,
+            maturity: maturity,
+          );
+    final valueMinor = valueToday is EstimatedValue || valueToday is KnownValue
+        ? _amountOf(valueToday)!.minor
+        : anchorValue.minor;
+    final maturityMinor =
+        atMaturity is EstimatedValue || atMaturity is KnownValue
+            ? _amountOf(atMaturity)!.minor
+            : anchorValue.minor;
+    final passed = daysBetween(start, asOf);
+    return DepositDetailView(
+      id: account.id,
+      name: account.name,
+      currencyCode: account.currency,
+      includeInNetWorth: account.includeInNetWorth,
+      institution: account.institution,
+      principalMinor: principal.minor,
+      valueMinor: valueMinor,
+      start: start,
+      maturity: maturity,
+      interestMinor: valueMinor - principal.minor,
+      maturityValueMinor: maturityMinor,
+      annualRateText: rateText,
+      compounding: compounding.name,
+      daysPassed: passed < 0 ? 0 : (passed > termDays ? termDays : passed),
+      termDays: termDays,
+    );
+  }
+
+  Money? _amountOf(ProjectedValue value) => switch (value) {
+        KnownValue(:final amount) => amount,
+        EstimatedValue(:final amount) => amount,
+        UnavailableValue() => null,
+      };
 
   @override
   Future<void> setValue({

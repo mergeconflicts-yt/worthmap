@@ -253,4 +253,105 @@ void main() {
     expect(view.hasEstimate, isFalse);
     expect(view.contributedMinor, isNull);
   });
+
+  test('a deposit estimates the value, the parts and the term', () async {
+    const deposit = '00000000-0000-7000-8000-0000000000c1';
+    await vault.database.customStatement(
+      'INSERT INTO accounts (id, created_at, updated_at, deleted_at, '
+      'revision, name, type, currency, institution, is_liability, is_liquid, '
+      'include_in_net_worth, archived) '
+      "VALUES (?, ?, ?, NULL, 1, 'Harbor term deposit', 'deposit', 'USD', "
+      "'Harbor Bank', 0, 0, 1, 0)",
+      [deposit, nowMs, nowMs],
+    );
+    await vault.database.customStatement(
+      'INSERT INTO balance_anchors (id, created_at, updated_at, deleted_at, '
+      'revision, account_id, date, balance_minor, currency, source, '
+      'source_identity_id, inclusive, supersedes_anchor_id) '
+      "VALUES (?, ?, ?, NULL, 1, ?, '2026-02-12', 1000000, 'USD', 'manual', "
+      'NULL, 1, NULL)',
+      [_id(60), nowMs, nowMs, deposit],
+    );
+    await vault.database.customStatement(
+      'INSERT INTO current_balance_anchors (account_id, anchor_id, '
+      'selected_operation_id) VALUES (?, ?, ?)',
+      [deposit, _id(60), receipt],
+    );
+    await vault.database.customStatement(
+      'INSERT INTO valuation_rules (id, created_at, updated_at, deleted_at, '
+      'revision, account_id, method, parameters_json) '
+      "VALUES (?, ?, ?, NULL, 1, ?, 'interest', ?)",
+      [
+        _id(61),
+        nowMs,
+        nowMs,
+        deposit,
+        '{"v":1,"annualRate":"0.041","compounding":"monthly",'
+            '"start":"2026-02-12","maturity":"2026-11-12",'
+            '"renewsAutomatically":false}',
+      ],
+    );
+
+    final view = await gateway.loadDeposit(deposit);
+    expect(view, isNotNull);
+    expect(view!.principalMinor, 1000000);
+    expect(view.valueMinor, 1027893);
+    expect(view.interestMinor, 27893);
+    expect(view.maturityValueMinor, 1031174);
+    expect(view.start, LocalDate(2026, 2, 12));
+    expect(view.maturity, LocalDate(2026, 11, 12));
+    expect(view.termDays, 273);
+    expect(view.daysPassed, 244);
+    expect(view.annualRateText, '0.041');
+    expect(view.compounding, 'monthly');
+  });
+
+  test('a new real value restarts the deposit estimate', () async {
+    const deposit = '00000000-0000-7000-8000-0000000000c2';
+    await vault.database.customStatement(
+      'INSERT INTO accounts (id, created_at, updated_at, deleted_at, '
+      'revision, name, type, currency, institution, is_liability, is_liquid, '
+      'include_in_net_worth, archived) '
+      "VALUES (?, ?, ?, NULL, 1, 'Term deposit', 'deposit', 'USD', NULL, "
+      '0, 0, 1, 0)',
+      [deposit, nowMs, nowMs],
+    );
+    await vault.database.customStatement(
+      'INSERT INTO balance_anchors (id, created_at, updated_at, deleted_at, '
+      'revision, account_id, date, balance_minor, currency, source, '
+      'source_identity_id, inclusive, supersedes_anchor_id) '
+      "VALUES (?, ?, ?, NULL, 1, ?, '2026-02-12', 1000000, 'USD', 'manual', "
+      'NULL, 1, NULL)',
+      [_id(62), nowMs, nowMs, deposit],
+    );
+    await vault.database.customStatement(
+      'INSERT INTO current_balance_anchors (account_id, anchor_id, '
+      'selected_operation_id) VALUES (?, ?, ?)',
+      [deposit, _id(62), receipt],
+    );
+    await vault.database.customStatement(
+      'INSERT INTO valuation_rules (id, created_at, updated_at, deleted_at, '
+      'revision, account_id, method, parameters_json) '
+      "VALUES (?, ?, ?, NULL, 1, ?, 'interest', ?)",
+      [
+        _id(63),
+        nowMs,
+        nowMs,
+        deposit,
+        '{"v":1,"annualRate":"0.041","compounding":"monthly",'
+            '"start":"2026-02-12","maturity":"2026-11-12",'
+            '"renewsAutomatically":false}',
+      ],
+    );
+    await gateway.setValue(
+      accountId: deposit,
+      valueMinor: 1020000,
+      date: LocalDate(2026, 9, 1),
+    );
+    final view = await gateway.loadDeposit(deposit);
+    expect(view!.principalMinor, 1000000);
+    expect(view.interestMinor, greaterThan(20000));
+    expect(view.valueMinor, greaterThan(1020000));
+    expect(view.daysPassed, 244);
+  });
 }

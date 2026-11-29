@@ -345,8 +345,15 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
     `contributionSplit`, so last value + added + growth = the value.
     `LinePoint` gains `dashed` and `marker` for the estimate line. Tests:
     the form (4), two vault cases, the split (3), and eight goldens.
-  - Remaining: X41d (needs the cash flow forecast, P4-20), X41e and X41f,
-    the retirement type tiles (SPEC-SYNC-001) and the paying-account rows.
+  - X41f is built (`x41f_deposit.dart`, `deposit_detail_controller.dart`):
+    the estimated value with Est., the term card with the term bar from the
+    start to the maturity, the parts (put in, interest so far, at maturity)
+    and the rule with Rate and Matures. `AccountDetailGateway.loadDeposit`
+    reads the anchor, the `interest` rule and the P4-01 projection; the
+    estimate restarts from a new real value. Tests: the screen (4), two
+    vault cases, and four goldens.
+  - Remaining: X41d (needs the cash flow forecast, P4-20), X41e, the
+    retirement type tiles (SPEC-SYNC-001) and the paying-account rows.
     Payments due and the last statement wait for the expected reads and the
     import path.
 

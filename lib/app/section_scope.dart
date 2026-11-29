@@ -20,7 +20,8 @@ Section sectionForRoute(AppRoute route) {
     AppRoute.addAsset ||
     AppRoute.accountEditor ||
     AppRoute.accountDetail ||
-    AppRoute.retirementDetail =>
+    AppRoute.retirementDetail ||
+    AppRoute.depositDetail =>
       Section.wealth,
     AppRoute.plan => Section.plan,
     AppRoute.paymentAdd => Section.spending,

@@ -277,6 +277,28 @@ final class AccountRepository {
     );
   }
 
+  /// X41f: the anchor recorded on [date] (the term start), or null.
+  Future<AnchorRow?> anchorOn({
+    required String accountId,
+    required String date,
+  }) async {
+    final row = await _db.customSelect(
+      'SELECT id, date, balance_minor, currency FROM balance_anchors '
+      'WHERE account_id = ? AND date = ? AND deleted_at IS NULL '
+      'ORDER BY created_at LIMIT 1',
+      variables: [Variable(accountId), Variable(date)],
+    ).getSingleOrNull();
+    if (row == null) {
+      return null;
+    }
+    return AnchorRow(
+      id: row.data['id'] as String,
+      date: row.data['date'] as String,
+      balanceMinor: row.data['balance_minor'] as int,
+      currency: row.data['currency'] as String,
+    );
+  }
+
   /// X41: the recorded balance points of one account between [from] and [to].
   ///
   /// A point exists only for the selected anchor date, a date with a posting,

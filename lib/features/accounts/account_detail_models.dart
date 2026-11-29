@@ -118,6 +118,55 @@ final class RetirementDetailView {
   bool get hasEstimate => contributedMinor != null;
 }
 
+/// X41f: one term deposit and its interest rule.
+final class DepositDetailView {
+  const DepositDetailView({
+    required this.id,
+    required this.name,
+    required this.currencyCode,
+    required this.includeInNetWorth,
+    required this.principalMinor,
+    required this.valueMinor,
+    this.institution,
+    this.start,
+    this.maturity,
+    this.valueDate,
+    this.interestMinor,
+    this.maturityValueMinor,
+    this.annualRateText,
+    this.compounding,
+    this.daysPassed = 0,
+    this.termDays = 0,
+  });
+
+  final String id;
+  final String name;
+  final String currencyCode;
+  final bool includeInNetWorth;
+  final String? institution;
+
+  /// The amount put in at the term start.
+  final int principalMinor;
+
+  /// The value today.
+  final int valueMinor;
+  final LocalDate? start;
+  final LocalDate? maturity;
+
+  /// The date of the last real value (the anchor the estimate starts from).
+  final LocalDate? valueDate;
+  final int? interestMinor;
+  final int? maturityValueMinor;
+
+  /// The annual rate as a fraction (0.041 is 4.1%).
+  final String? annualRateText;
+  final String? compounding;
+  final int daysPassed;
+  final int termDays;
+
+  bool get hasRule => start != null && maturity != null;
+}
+
 /// The X41 data port. One call is one commit boundary group.
 abstract interface class AccountDetailGateway {
   /// One account, or null when it is absent.
@@ -125,6 +174,9 @@ abstract interface class AccountDetailGateway {
 
   /// X41c: one retirement account with its estimate, or null when absent.
   Future<RetirementDetailView?> loadRetirement(String accountId);
+
+  /// X41f: one term deposit with its estimate, or null when absent.
+  Future<DepositDetailView?> loadDeposit(String accountId);
 
   /// X41b: records a real value and its date. The estimate restarts here.
   Future<void> setValue({
@@ -150,6 +202,10 @@ final class UnavailableAccountDetailGateway implements AccountDetailGateway {
 
   @override
   Future<RetirementDetailView?> loadRetirement(String accountId) async =>
+      throw const AccountsError(AccountsErrorCode.notWired);
+
+  @override
+  Future<DepositDetailView?> loadDeposit(String accountId) async =>
       throw const AccountsError(AccountsErrorCode.notWired);
 
   @override
