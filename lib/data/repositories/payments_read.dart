@@ -210,15 +210,43 @@ final class PaymentReadRepository {
     required String from,
     required String to,
     required String currency,
+    String? accountId,
   }) async {
     final row = await _db.customSelect(
       'SELECT COALESCE(SUM(-t.amount_minor), 0) AS total FROM transactions t '
       "WHERE t.deleted_at IS NULL AND t.kind = 'fee' "
-      'AND t.date >= ? AND t.date <= ? AND t.currency = ?',
+      'AND t.date >= ? AND t.date <= ? AND t.currency = ? '
+      'AND (? IS NULL OR t.account_id = ?)',
       variables: <Variable<Object>>[
         Variable<String>(from),
         Variable<String>(to),
         Variable<String>(currency),
+        Variable<String>(accountId),
+        Variable<String>(accountId),
+      ],
+    ).getSingle();
+    return row.data['total'] as int;
+  }
+
+  /// X48: the charges on one account in a range, as a positive amount.
+  ///
+  /// Expenses less refunds (SPEC 4.4: money out is expenses minus refunds).
+  Future<int> spendingTotal({
+    required String accountId,
+    required String from,
+    required String to,
+    required String currency,
+  }) async {
+    final row = await _db.customSelect(
+      'SELECT COALESCE(SUM(-t.amount_minor), 0) AS total FROM transactions t '
+      "WHERE t.deleted_at IS NULL AND t.kind IN ('expense', 'refund') "
+      'AND t.date >= ? AND t.date <= ? AND t.currency = ? '
+      'AND t.account_id = ?',
+      variables: <Variable<Object>>[
+        Variable<String>(from),
+        Variable<String>(to),
+        Variable<String>(currency),
+        Variable<String>(accountId),
       ],
     ).getSingle();
     return row.data['total'] as int;

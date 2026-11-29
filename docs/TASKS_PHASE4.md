@@ -446,6 +446,15 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
 - Acceptance: a card credit stays positive-owed; the limit bar uses percent
   tokens; missing statement shows Missing, never 0; goldens.
 - Evidence: widget tests, goldens. Reviewer: product and finance + design.
+- Status (2026-11-29): built. `CardOwe` gains the statement close date, the
+  new spending and the card fees; `PaymentReadRepository.spendingTotal` is a
+  new read and `feeTotal` takes an account. `OweGateway.loadCard` returns the
+  card with its recent payments. `X48Card` shows the hero with the due line,
+  the statement facts, the limit bar with the new spending and the limit left,
+  the close/interest/annual-fee/instalment rows, Pay this card and Recent.
+  X46's card row opens it. Tests: the screen (4) and four goldens.
+  DECISIONS `X48-CARD-GAPS`.
+- Remaining: instalment plans and the preselected transfer target.
 
 ### P4-08 — Wealth completion (X40)
 

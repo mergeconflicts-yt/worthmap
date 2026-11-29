@@ -8,6 +8,7 @@ library;
 import '../core/dates.dart';
 import '../data/repositories/accounts.dart';
 import '../data/repositories/payments_read.dart';
+import '../domain/periods/period_math.dart';
 import '../features/plan/cash_flow_models.dart';
 import '../features/spending/spending_models.dart';
 import '../features/wealth/owe_models.dart';
@@ -38,6 +39,7 @@ final class SqlOweGateway implements OweGateway {
         if (row.isLiability) row,
     ];
 
+    final yearStart = LocalDate(date.year, 1, 1);
     final loans = <LoanOwe>[];
     final cards = <CardOwe>[];
     final others = <String>[];
@@ -91,7 +93,23 @@ final class SqlOweGateway implements OweGateway {
         final statement = await accounts.latestCardStatement(row.id);
         final dueDate =
             statement == null ? null : LocalDate.tryParse(statement.dueDate);
+        final closeDate =
+            statement == null ? null : LocalDate.tryParse(statement.closeDate);
         final full = statement?.fullAmountMinor;
+        final newSpending = closeDate == null
+            ? null
+            : await payments.spendingTotal(
+                accountId: row.id,
+                from: addDays(closeDate, 1).toString(),
+                to: date.toString(),
+                currency: currencyCode,
+              );
+        final cardFees = await payments.feeTotal(
+          from: yearStart.toString(),
+          to: date.toString(),
+          currency: currencyCode,
+          accountId: row.id,
+        );
         if (full == null && (minor ?? 0) == 0) {
           // A paid-off card has no monthly payment.
         } else if (full == null) {
@@ -109,11 +127,15 @@ final class SqlOweGateway implements OweGateway {
             fullAmountMinor: full,
             minimumMinor: statement?.minimumMinor,
             dueDate: dueDate,
+            statementCloseDate: closeDate,
+            newSpendingMinor: newSpending,
+            feesYearMinor: cardFees,
             annualFeeMinor: cardDetails.annualFeeMinor,
             annualFeeDate: cardDetails.annualFeeDate == null
                 ? null
                 : LocalDate.tryParse(cardDetails.annualFeeDate!),
             payingAccountName: await _accountName(cardDetails.payingAccountId),
+            payingAccountId: cardDetails.payingAccountId,
             payingAccountAfterMinor: await _after(
               cardDetails.payingAccountId,
               dueDate,
@@ -125,7 +147,6 @@ final class SqlOweGateway implements OweGateway {
       others.add(row.name);
     }
 
-    final yearStart = LocalDate(date.year, 1, 1);
     final fees = await payments.feeTotal(
       from: yearStart.toString(),
       to: date.toString(),
@@ -156,6 +177,40 @@ final class SqlOweGateway implements OweGateway {
       }
     }
     return null;
+  }
+
+  @override
+  Future<CardDetailView?> loadCard(String id) async {
+    final view = await load();
+    CardOwe? card;
+    for (final item in view.cards) {
+      if (item.id == id) {
+        card = item;
+      }
+    }
+    if (card == null) {
+      return null;
+    }
+    final rows = await payments.recentForAccount(
+      accountId: id,
+      from: addDays(view.today, -60).toString(),
+      to: view.today.toString(),
+    );
+    return CardDetailView(
+      card: card,
+      today: view.today,
+      recent: <CardRecentPayment>[
+        for (final row in rows)
+          CardRecentPayment(
+            id: row.id,
+            date: LocalDate.tryParse(row.date) ?? view.today,
+            amountMinor: row.amountMinor,
+            currencyCode: row.currency,
+            merchantName: row.merchantName,
+            categoryName: row.categoryName,
+          ),
+      ],
+    );
   }
 
   Future<String?> _accountName(String? accountId) async {

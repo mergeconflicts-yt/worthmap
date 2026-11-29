@@ -15,6 +15,7 @@ import 'package:contour/features/wealth/owe_models.dart';
 import 'package:contour/features/wealth/x40_wealth.dart';
 import 'package:contour/features/wealth/x46_owe.dart';
 import 'package:contour/features/wealth/x47_loan.dart';
+import 'package:contour/features/wealth/x48_card.dart';
 import 'package:contour/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -70,6 +71,46 @@ void main() {
             gateway: FakePlanGateway(),
             cashFlow: FakeCashFlowGateway(current: cashFlowPlanRowView()),
             onOpenCashFlow: () {},
+          ),
+    ),
+    (
+      'x48_card',
+      const Size(420, 2600),
+      (context) => X48Card(
+            gateway: _GoldenOweGateway(),
+            cardId: 'card',
+            today: LocalDate(2026, 10, 13),
+            view: CardDetailView(
+              card: oweGoldenView().cards.first,
+              recent: <CardRecentPayment>[
+                CardRecentPayment(
+                  id: 'p1',
+                  date: LocalDate(2026, 10, 12),
+                  amountMinor: -1820,
+                  currencyCode: 'USD',
+                  merchantName: 'Uber',
+                  categoryName: 'Transport',
+                ),
+                CardRecentPayment(
+                  id: 'p2',
+                  date: LocalDate(2026, 10, 5),
+                  amountMinor: -12130,
+                  currencyCode: 'USD',
+                  merchantName: 'Whole Foods',
+                  categoryName: 'Groceries',
+                ),
+                CardRecentPayment(
+                  id: 'p3',
+                  date: LocalDate(2026, 9, 18),
+                  amountMinor: -1549,
+                  currencyCode: 'USD',
+                  merchantName: 'Netflix',
+                  categoryName: 'Subscriptions',
+                ),
+              ],
+              today: LocalDate(2026, 10, 13),
+            ),
+            onBack: () {},
           ),
     ),
     (
@@ -342,4 +383,11 @@ final class _GoldenOweGateway implements OweGateway {
   @override
   Future<LoanOwe?> loadLoan(String id) async =>
       oweGoldenView().loans.firstOrNull;
+
+  @override
+  Future<CardDetailView?> loadCard(String id) async => CardDetailView(
+        card: oweGoldenView().cards.first,
+        recent: const <CardRecentPayment>[],
+        today: LocalDate(2026, 10, 13),
+      );
 }

@@ -81,9 +81,13 @@ final class CardOwe {
     this.fullAmountMinor,
     this.minimumMinor,
     this.dueDate,
+    this.statementCloseDate,
+    this.newSpendingMinor,
+    this.feesYearMinor,
     this.annualFeeMinor,
     this.annualFeeDate,
     this.payingAccountName,
+    this.payingAccountId,
     this.payingAccountAfterMinor,
   });
 
@@ -100,9 +104,19 @@ final class CardOwe {
   final LocalDate? dueDate;
 
   final int? limitMinor;
+
+  /// The close date of the newest statement.
+  final LocalDate? statementCloseDate;
+
+  /// X48: the charges since the statement closed.
+  final int? newSpendingMinor;
+
+  /// X48: the fees recorded on this card this year.
+  final int? feesYearMinor;
   final int? annualFeeMinor;
   final LocalDate? annualFeeDate;
   final String? payingAccountName;
+  final String? payingAccountId;
 
   /// The paying account's balance after this statement is paid.
   final int? payingAccountAfterMinor;
@@ -131,6 +145,38 @@ final class CardOwe {
     final used = fullAmountMinor ?? balanceMinor;
     return used == null ? null : limit - used;
   }
+}
+
+/// X48: one card with its statement, spending and recent payments.
+final class CardDetailView {
+  const CardDetailView({
+    required this.card,
+    required this.recent,
+    required this.today,
+  });
+
+  final CardOwe card;
+  final List<CardRecentPayment> recent;
+  final LocalDate today;
+}
+
+/// One recent payment on the card (X48 "Recent").
+final class CardRecentPayment {
+  const CardRecentPayment({
+    required this.id,
+    required this.date,
+    required this.amountMinor,
+    required this.currencyCode,
+    this.merchantName,
+    this.categoryName,
+  });
+
+  final String id;
+  final LocalDate date;
+  final int amountMinor;
+  final String currencyCode;
+  final String? merchantName;
+  final String? categoryName;
 }
 
 /// X46: every liability and the debt facts.
@@ -195,6 +241,9 @@ abstract interface class OweGateway {
 
   /// X47: one loan, or null when it is absent.
   Future<LoanOwe?> loadLoan(String id);
+
+  /// X48: one card with its statement and recent payments, or null.
+  Future<CardDetailView?> loadCard(String id);
 }
 
 /// The app composition has not mounted a gateway.
@@ -206,6 +255,10 @@ final class UnavailableOweGateway implements OweGateway {
 
   @override
   Future<LoanOwe?> loadLoan(String id) async =>
+      throw const OweError(OweErrorCode.notWired);
+
+  @override
+  Future<CardDetailView?> loadCard(String id) async =>
       throw const OweError(OweErrorCode.notWired);
 }
 
