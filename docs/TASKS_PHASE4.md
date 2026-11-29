@@ -621,6 +621,25 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   goldens.
 - Evidence: widget tests, goldens. Reviewer: product and finance + design
   and accessibility.
+- Status (2026-11-29): the value foundation is built.
+  - `lib/domain/investments/valuation.dart`: one holding valued in the main
+    currency as quantity × price × FX, with one half-to-even round. A missing
+    price or rate is Missing, never zero; a held Missing holding makes the
+    total Missing; a zero-share holding is not held; an empty portfolio is
+    None recorded. Tests: `test/domain/investments/valuation_test.dart` (14),
+    including the Appendix A 12-holding total $129,800.26 and the INR/TWD
+    cases.
+  - `lib/domain/prices/exchange_rate.dart`: one directional pair with exact
+    conversion; a pair that does not cover both currencies converts nothing.
+  - `lib/data/repositories/portfolio.dart`: the holding read with its
+    security, authored transactions, newest local quote and the FX pair in
+    either direction. Tests: `test/data/portfolio_test.dart` (5).
+  - The Appendix A cash row is not read yet: cash in an investment account
+    comes from the account balance and is added once (next step).
+  - Remaining: the portfolio gateway (quantity from the position engine,
+    today's change, facts), the Appendix A demo fixture, the X43 screen with
+    its charts and the X89 screen. `REGULAR-INVEST`, `TREE-TARGETS` and
+    `ALL-BASIS` stay open for the screen. No golden changed in this step.
 
 ### P4-14 — Holding detail (X44)
 

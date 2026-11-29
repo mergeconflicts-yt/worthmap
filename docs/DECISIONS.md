@@ -244,6 +244,32 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 
 ## Decided
 
+### P4-PORTFOLIO-VALUE
+
+- Decision (2026-11-29, Phase 4 investments work; SPEC 4.5, 4.9, 12;
+  DATABASE_DESIGN 4.4–4.5; Appendix A). The portfolio value follows one rule:
+  - One holding = quantity × local price × FX rate, with one half-to-even
+    round to the main currency's minor unit. Quantity and price stay exact
+    `Decimal`.
+  - The price is the newest local quote on or before the value date. The rate
+    is the newest local FX pair on or before that date. Older inputs are
+    Estimated (`P4-PRICES-FX`).
+  - A held holding with a missing price or rate makes the portfolio total
+    Missing. A partial sum never stands for the whole. A holding with no
+    shares is not held: it is excluded and is not counted. An empty portfolio
+    is None recorded, never zero.
+  - The FX pair may be recorded in either direction. The app converts only
+    when the pair covers both currencies; it never triangulates and never
+    inverts a rate that is not recorded.
+  - Cash in an investment account comes from the account balance and is added
+    once, not as a security. The Appendix A cash row is the brokerage balance.
+  - The read is one holding at a time (N+1) for now. A bounded batch read is
+    part of the X43 performance work (`SYSTEM_DESIGN` 9).
+- Files: `lib/domain/investments/valuation.dart`,
+  `lib/domain/prices/exchange_rate.dart`,
+  `lib/data/repositories/portfolio.dart`.
+- Appendix A check: the 12 holdings total $129,800.26 at the cut-off.
+
 ### P4-PRICES-FX
 
 - Decision (2026-11-29, Phase 4 data work; SPEC 4.1, 4.9, 12;
