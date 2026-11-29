@@ -4,10 +4,16 @@
 // no state and logs nothing (AGENTS 2.6).
 library;
 
+import 'dart:convert';
+
+import 'package:decimal/decimal.dart';
+
 import '../core/dates.dart';
+import '../core/money.dart';
 import '../data/db/command_repository.dart';
 import '../data/repositories/accounts.dart';
 import '../data/repositories/payments_read.dart';
+import '../domain/values/value_projection.dart';
 import '../features/accounts/account_detail_models.dart';
 import '../features/accounts/account_models.dart';
 
@@ -84,6 +90,90 @@ final class SqlAccountDetailGateway implements AccountDetailGateway {
             categoryName: row.categoryName,
           ),
       ],
+    );
+  }
+
+  @override
+  Future<RetirementDetailView?> loadRetirement(String accountId) async {
+    final asOf = today();
+    final detail = await accounts.findById(
+      id: accountId,
+      asOf: asOf.toString(),
+    );
+    if (detail == null) {
+      return null;
+    }
+    final anchor = await accounts.currentAnchor(accountId);
+    if (anchor == null) {
+      return null;
+    }
+    final account = detail.account;
+    final currency = Currency.of(account.currency);
+    final statement = Money.fromMinor(anchor.balanceMinor, currency);
+    final statementDate = LocalDate.tryParse(anchor.date) ?? asOf;
+    final rule = await accounts.ruleFor(accountId);
+    if (rule == null || rule.method != 'contribution') {
+      return RetirementDetailView(
+        id: account.id,
+        name: account.name,
+        currencyCode: account.currency,
+        includeInNetWorth: account.includeInNetWorth,
+        institution: account.institution,
+        statementValueMinor: statement.minor,
+        statementDate: statementDate,
+        valueMinor: statement.minor,
+      );
+    }
+    final parameters = jsonDecode(rule.parametersJson) as Map<String, Object?>;
+    final monthly = (parameters['monthlyContributionMinor'] as num?)?.toInt();
+    final employer = (parameters['employerContributionMinor'] as num?)?.toInt();
+    final rateText = parameters['annualRate'] as String?;
+    final day = (parameters['contributionDay'] as num?)?.toInt();
+    if (monthly == null || rateText == null || day == null) {
+      return RetirementDetailView(
+        id: account.id,
+        name: account.name,
+        currencyCode: account.currency,
+        includeInNetWorth: account.includeInNetWorth,
+        institution: account.institution,
+        statementValueMinor: statement.minor,
+        statementDate: statementDate,
+        valueMinor: statement.minor,
+      );
+    }
+    final projected = projectContribution(
+      lastValue: statement,
+      lastValueDate: statementDate,
+      monthlyContribution: Money.fromMinor(monthly, currency),
+      employerContribution: Money.fromMinor(employer ?? 0, currency),
+      annualRate: Decimal.parse(rateText),
+      contributionDay: day,
+      asOf: asOf,
+    );
+    final split = contributionSplit(
+      lastValue: statement,
+      lastValueDate: statementDate,
+      monthlyContribution: Money.fromMinor(monthly, currency),
+      employerContribution: Money.fromMinor(employer ?? 0, currency),
+      annualRate: Decimal.parse(rateText),
+      contributionDay: day,
+      asOf: asOf,
+    );
+    return RetirementDetailView(
+      id: account.id,
+      name: account.name,
+      currencyCode: account.currency,
+      includeInNetWorth: account.includeInNetWorth,
+      institution: account.institution,
+      statementValueMinor: statement.minor,
+      statementDate: statementDate,
+      valueMinor: projected is EstimatedValue
+          ? projected.amount.minor
+          : statement.minor,
+      contributedMinor: split?.contributed.minor,
+      grownMinor: split?.grown.minor,
+      monthlyContributionMinor: monthly,
+      annualRateText: rateText,
     );
   }
 

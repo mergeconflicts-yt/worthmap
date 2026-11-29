@@ -173,4 +173,84 @@ void main() {
     ).getSingle();
     expect(row.data['revision'], 3);
   });
+
+  test('a pension estimates the value and the two parts', () async {
+    const pension = '00000000-0000-7000-8000-0000000000b1';
+    await vault.database.customStatement(
+      'INSERT INTO accounts (id, created_at, updated_at, deleted_at, '
+      'revision, name, type, currency, institution, is_liability, is_liquid, '
+      'include_in_net_worth, archived) '
+      "VALUES (?, ?, ?, NULL, 1, 'Workplace pension', 'pension', 'USD', NULL, "
+      '0, 0, 1, 0)',
+      [pension, nowMs, nowMs],
+    );
+    await vault.database.customStatement(
+      'INSERT INTO balance_anchors (id, created_at, updated_at, deleted_at, '
+      'revision, account_id, date, balance_minor, currency, source, '
+      'source_identity_id, inclusive, supersedes_anchor_id) '
+      "VALUES (?, ?, ?, NULL, 1, ?, '2026-07-31', 2270000, 'USD', 'manual', "
+      'NULL, 1, NULL)',
+      [_id(50), nowMs, nowMs, pension],
+    );
+    await vault.database.customStatement(
+      'INSERT INTO current_balance_anchors (account_id, anchor_id, '
+      'selected_operation_id) VALUES (?, ?, ?)',
+      [pension, _id(50), receipt],
+    );
+    await vault.database.customStatement(
+      'INSERT INTO valuation_rules (id, created_at, updated_at, deleted_at, '
+      'revision, account_id, method, parameters_json) '
+      "VALUES (?, ?, ?, NULL, 1, ?, 'contribution', ?)",
+      [
+        _id(51),
+        nowMs,
+        nowMs,
+        pension,
+        '{"v":1,"monthlyContributionMinor":50000,'
+            '"employerContributionMinor":0,"annualRate":"0.05",'
+            '"contributionDay":31}',
+      ],
+    );
+
+    final view = await gateway.loadRetirement(pension);
+    expect(view, isNotNull);
+    expect(view!.statementValueMinor, 2270000);
+    expect(view.statementDate, LocalDate(2026, 7, 31));
+    // The read date is 14 October: 22,700 + 1,000 contributed + 237.19 grown.
+    expect(view.valueMinor, 2393719);
+    expect(view.contributedMinor, 100000);
+    expect(view.grownMinor, 23719);
+    expect(view.monthlyContributionMinor, 50000);
+    expect(view.annualRateText, '0.05');
+    expect(view.hasEstimate, isTrue);
+  });
+
+  test('a pension without a rule has no estimate', () async {
+    const pension = '00000000-0000-7000-8000-0000000000b2';
+    await vault.database.customStatement(
+      'INSERT INTO accounts (id, created_at, updated_at, deleted_at, '
+      'revision, name, type, currency, institution, is_liability, is_liquid, '
+      'include_in_net_worth, archived) '
+      "VALUES (?, ?, ?, NULL, 1, 'Old pension', 'pension', 'USD', NULL, "
+      '0, 0, 1, 0)',
+      [pension, nowMs, nowMs],
+    );
+    await vault.database.customStatement(
+      'INSERT INTO balance_anchors (id, created_at, updated_at, deleted_at, '
+      'revision, account_id, date, balance_minor, currency, source, '
+      'source_identity_id, inclusive, supersedes_anchor_id) '
+      "VALUES (?, ?, ?, NULL, 1, ?, '2026-09-30', 100000, 'USD', 'manual', "
+      'NULL, 1, NULL)',
+      [_id(52), nowMs, nowMs, pension],
+    );
+    await vault.database.customStatement(
+      'INSERT INTO current_balance_anchors (account_id, anchor_id, '
+      'selected_operation_id) VALUES (?, ?, ?)',
+      [pension, _id(52), receipt],
+    );
+    final view = await gateway.loadRetirement(pension);
+    expect(view!.valueMinor, 100000);
+    expect(view.hasEstimate, isFalse);
+    expect(view.contributedMinor, isNull);
+  });
 }

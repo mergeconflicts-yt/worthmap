@@ -66,6 +66,9 @@ final class FakeDetailGateway implements AccountDetailGateway {
   Future<AccountDetailView?> load(String accountId) async => current;
 
   @override
+  Future<RetirementDetailView?> loadRetirement(String accountId) async => null;
+
+  @override
   Future<void> setValue({
     required String accountId,
     required int valueMinor,

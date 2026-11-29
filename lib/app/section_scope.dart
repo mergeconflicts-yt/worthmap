@@ -19,7 +19,8 @@ Section sectionForRoute(AppRoute route) {
     AppRoute.wealth ||
     AppRoute.addAsset ||
     AppRoute.accountEditor ||
-    AppRoute.accountDetail =>
+    AppRoute.accountDetail ||
+    AppRoute.retirementDetail =>
       Section.wealth,
     AppRoute.plan => Section.plan,
     AppRoute.paymentAdd => Section.spending,

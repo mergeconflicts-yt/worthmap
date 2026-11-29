@@ -338,9 +338,17 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
     the last-30-days chart, the two switches, Recent (with All payments) and
     the Update value row. X41b is built (`x41b_update_value_sheet.dart`):
     amount, value date, Save value and Cancel; Cancel writes nothing.
-  - Remaining: X41c (needs a dashed estimate line in `lib/design/charts`),
-    X41d (needs the cash flow forecast, P4-20), X41e and X41f. Payments due
-    and the last statement wait for the expected reads and the import path.
+  - X41c is built (`x41c_retirement.dart`,
+    `retirement_detail_controller.dart`): the estimated value with Est.,
+    the statement dot and the dashed rule estimate, the parts of the change
+    (last statement, added since, growth) and the rule. The parts come from
+    `contributionSplit`, so last value + added + growth = the value.
+    `LinePoint` gains `dashed` and `marker` for the estimate line. Tests:
+    the form (4), two vault cases, the split (3), and eight goldens.
+  - Remaining: X41d (needs the cash flow forecast, P4-20), X41e and X41f,
+    the retirement type tiles (SPEC-SYNC-001) and the paying-account rows.
+    Payments due and the last statement wait for the expected reads and the
+    import path.
 
 ### P4-05 — What you owe (X46)
 

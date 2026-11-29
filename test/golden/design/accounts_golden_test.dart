@@ -2,6 +2,7 @@
 library;
 
 import 'package:contour/core/dates.dart';
+import 'package:contour/core/money.dart';
 import 'package:contour/design/design.dart';
 import 'package:contour/features/accounts/account_date_sheet.dart';
 import 'package:contour/features/accounts/account_detail_models.dart';
@@ -13,6 +14,8 @@ import 'package:contour/features/accounts/deposit_setup_controller.dart';
 import 'package:contour/features/accounts/loan_setup_controller.dart';
 import 'package:contour/features/accounts/pension_setup_controller.dart';
 import 'package:contour/features/accounts/x41_account_detail.dart';
+import 'package:contour/features/accounts/x41b_update_value_sheet.dart';
+import 'package:contour/features/accounts/x41c_retirement.dart';
 import 'package:contour/features/accounts/x42_add_chooser.dart';
 import 'package:contour/features/accounts/x42b_account_editor.dart';
 import 'package:contour/features/accounts/x42b_card_editor.dart';
@@ -66,6 +69,9 @@ final class _DetailGateway implements AccountDetailGateway {
 
   @override
   Future<AccountDetailView?> load(String accountId) async => view;
+
+  @override
+  Future<RetirementDetailView?> loadRetirement(String accountId) async => null;
 
   @override
   Future<void> setValue({
@@ -141,6 +147,40 @@ AccountDetailView _detailView() => AccountDetailView(
         ),
       ],
     );
+
+final class _RetirementGateway implements AccountDetailGateway {
+  @override
+  Future<AccountDetailView?> load(String accountId) async => null;
+
+  @override
+  Future<RetirementDetailView?> loadRetirement(String accountId) async =>
+      RetirementDetailView(
+        id: 'p',
+        name: 'Workplace pension',
+        currencyCode: 'USD',
+        includeInNetWorth: true,
+        statementValueMinor: 2270000,
+        statementDate: LocalDate(2026, 7, 31),
+        valueMinor: 2393395,
+        contributedMinor: 100000,
+        grownMinor: 23395,
+        monthlyContributionMinor: 50000,
+        annualRateText: '0.05',
+      );
+
+  @override
+  Future<void> setValue({
+    required String accountId,
+    required int valueMinor,
+    required LocalDate date,
+  }) async {}
+
+  @override
+  Future<void> setCountsAsCash(String accountId, bool value) async {}
+
+  @override
+  Future<void> setIncludeInNetWorth(String accountId, bool value) async {}
+}
 
 final class _ChooserGateway implements AccountsGateway {
   @override
@@ -260,6 +300,78 @@ void main() {
     ('light', AppTheme.light()),
   ]) {
     for (final scale in goldenScales) {
+      testWidgets('retirement detail ${theme.$1} ${scale}x', (tester) async {
+        await loadContourFonts();
+        await tester.binding
+            .setSurfaceSize(Size(420, scale == 1.0 ? 2000 : 2800));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        await tester.pumpWidget(
+          goldenApp(
+            theme: theme.$2,
+            section: Section.wealth,
+            textScale: scale,
+            child: X41cRetirement(
+              gateway: _RetirementGateway(),
+              accountId: 'p',
+              onBack: () {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile(
+            'screens_x41c_retirement_${theme.$1}_${scale}x.png',
+          ),
+        );
+      });
+
+      testWidgets('update value sheet ${theme.$1} ${scale}x', (tester) async {
+        await loadContourFonts();
+        await tester.binding
+            .setSurfaceSize(Size(420, scale == 1.0 ? 900 : 1400));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        await tester.pumpWidget(
+          goldenApp(
+            theme: theme.$2,
+            section: Section.wealth,
+            textScale: scale,
+            child: Material(
+              color: theme.$2.extension<ContourTokens>()!.surfacePage,
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: AppSheet(
+                  title: 'Update value',
+                  semanticLabel: 'Update value',
+                  children: <Widget>[
+                    X41bUpdateValueSheet(
+                      initialValue: Money.fromMinor(
+                        2393395,
+                        Currency.of('USD'),
+                      ),
+                      initialDate: LocalDate(2026, 7, 31),
+                      currencyCode: 'USD',
+                      onSave: (_) {},
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile(
+            'screens_x41b_update_value_${theme.$1}_${scale}x.png',
+          ),
+        );
+      });
+
       testWidgets('account detail ${theme.$1} ${scale}x', (tester) async {
         await loadContourFonts();
         await tester.binding

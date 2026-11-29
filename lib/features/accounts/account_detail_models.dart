@@ -76,10 +76,55 @@ final class AccountDetailView {
   final bool estimated;
 }
 
+/// X41c: one retirement account and its contribution estimate.
+final class RetirementDetailView {
+  const RetirementDetailView({
+    required this.id,
+    required this.name,
+    required this.currencyCode,
+    required this.includeInNetWorth,
+    required this.statementValueMinor,
+    required this.statementDate,
+    this.institution,
+    this.valueMinor,
+    this.contributedMinor,
+    this.grownMinor,
+    this.monthlyContributionMinor,
+    this.annualRateText,
+  });
+
+  final String id;
+  final String name;
+  final String currencyCode;
+  final bool includeInNetWorth;
+  final String? institution;
+
+  /// The last real value and its statement date.
+  final int statementValueMinor;
+  final LocalDate statementDate;
+
+  /// The value today. It equals [statementValueMinor] when no rule exists.
+  final int? valueMinor;
+
+  /// The contributed and grown parts of the change, when a rule exists.
+  final int? contributedMinor;
+  final int? grownMinor;
+  final int? monthlyContributionMinor;
+
+  /// The annual rate as a fraction (0.05 is 5%).
+  final String? annualRateText;
+
+  /// True when a rule projects the value.
+  bool get hasEstimate => contributedMinor != null;
+}
+
 /// The X41 data port. One call is one commit boundary group.
 abstract interface class AccountDetailGateway {
   /// One account, or null when it is absent.
   Future<AccountDetailView?> load(String accountId);
+
+  /// X41c: one retirement account with its estimate, or null when absent.
+  Future<RetirementDetailView?> loadRetirement(String accountId);
 
   /// X41b: records a real value and its date. The estimate restarts here.
   Future<void> setValue({
@@ -101,6 +146,10 @@ final class UnavailableAccountDetailGateway implements AccountDetailGateway {
 
   @override
   Future<AccountDetailView?> load(String accountId) async =>
+      throw const AccountsError(AccountsErrorCode.notWired);
+
+  @override
+  Future<RetirementDetailView?> loadRetirement(String accountId) async =>
       throw const AccountsError(AccountsErrorCode.notWired);
 
   @override
