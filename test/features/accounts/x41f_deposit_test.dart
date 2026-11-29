@@ -21,6 +21,7 @@ DepositDetailView _view({bool rule = true}) => DepositDetailView(
       valueMinor: 1027893,
       start: rule ? LocalDate(2026, 2, 12) : null,
       maturity: rule ? LocalDate(2026, 11, 12) : null,
+      valueDate: rule ? LocalDate(2026, 10, 13) : null,
       interestMinor: rule ? 27893 : null,
       maturityValueMinor: rule ? 1031174 : null,
       annualRateText: rule ? '0.041' : null,
@@ -135,7 +136,7 @@ void main() {
 
     expect(gateway.setValueCalls, 1);
     expect(gateway.lastValueMinor, 1027893);
-    expect(gateway.lastDate, LocalDate(2026, 2, 12));
+    expect(gateway.lastDate, LocalDate(2026, 10, 13));
   });
 
   testWidgets('an unavailable deposit says so', (tester) async {

@@ -300,6 +300,7 @@ void main() {
     expect(view.maturityValueMinor, 1031174);
     expect(view.start, LocalDate(2026, 2, 12));
     expect(view.maturity, LocalDate(2026, 11, 12));
+    expect(view.valueDate, LocalDate(2026, 2, 12));
     expect(view.termDays, 273);
     expect(view.daysPassed, 244);
     expect(view.annualRateText, '0.041');
@@ -352,6 +353,7 @@ void main() {
     expect(view!.principalMinor, 1000000);
     expect(view.interestMinor, greaterThan(20000));
     expect(view.valueMinor, greaterThan(1020000));
+    expect(view.valueDate, LocalDate(2026, 9, 1));
     expect(view.daysPassed, 244);
   });
 }

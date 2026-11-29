@@ -208,6 +208,7 @@ final class _DepositDetailGateway implements AccountDetailGateway {
         valueMinor: 1027893,
         start: LocalDate(2026, 2, 12),
         maturity: LocalDate(2026, 11, 12),
+        valueDate: LocalDate(2026, 10, 13),
         interestMinor: 27893,
         maturityValueMinor: 1031174,
         annualRateText: '0.041',
