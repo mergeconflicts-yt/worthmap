@@ -530,6 +530,39 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   "Returns" switch conflict is recorded in Open questions
   (`X85-RETURNS-SWITCH`).
 
+### CLOSED-G09-EXPECTED
+
+- Decision (2026-11-29, prerequisite documentation work; TASKS_PHASE4
+  "Correction gates"). The expectation part of `G09` closes on the rules
+  below. The goals part stays open for v1.1 (SPEC 17.2). Shares from work
+  (P4-09) and the Expected rows of X40, X43 and X49 may build on them.
+  - **A schedule is not a record.** A future vest, share purchase, tax
+    withholding or dividend is Expected. It gives no quantity, cost basis,
+    balance, dividend received, tax total or net worth (SPEC 4.3, 4.11;
+    DATABASE_DESIGN 4.11, "EquityGrant, VestSchedule, VestEvent").
+  - **A confirmation makes the fact.** A passed vest date creates one Inbox
+    item. Confirm writes one linked investment event: the shares received, the
+    shares sold for tax, the withholding and the destination account (F13
+    steps 1–3; DATABASE_DESIGN 4.11).
+  - **An expected value at today's price carries Est.** X49 shows the
+    upcoming shares and their value at today's price with "Est." (SCREENS X49;
+    SPEC 4.9). A missing price gives Missing, never $0.
+  - **Unknown withholding stays unknown.** The schedule holds the tax method
+    only. It holds no tax amount (SPEC 9.5).
+  - **One confirmation per event.** A repeated generation or a repeated
+    confirmation adds no second Inbox item, lot or tax effect (F13-B). A later
+    statement matches the confirmed event (F13-D).
+  - **Expected rows stay apart.** The X49 list, the X40 Expected card and the
+    X43 regular investments row show Expected items outside every total
+    (SCREENS X40, X43, X49).
+- Scope. SPEC 4.3, 4.9, 4.11, 6.6, 9.5; F13; SCREENS X40, X43, X49;
+  DATABASE_DESIGN 4.11; the gate table. P4-09 builds on this closure.
+- Outside this gate. Goals, goal allocations and the 100% allocation cap stay
+  v1.1 (`G09` row; SPEC 17.2). This closure never sends an expected item into
+  a total.
+- Consequence. P4-09 builds X49 with Expected vests, one Inbox confirmation per
+  passed vest date, and the "Est." value at today's price.
+
 ### X50B-CASH-KINDS
 
 - Decision (2026-11-29, owner delegated this session). The cash flow of one
