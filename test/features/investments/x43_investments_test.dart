@@ -118,6 +118,7 @@ Future<void> _pump(WidgetTester tester, PortfolioView? view) async {
         gateway: FakePortfolioGateway(view),
         view: view,
         onBack: () {},
+        onOpenPrices: () {},
       ),
     ),
   );
@@ -163,6 +164,13 @@ void main() {
     expect(find.textContaining('82.9%'), findsOneWidget);
     expect(find.textContaining('9.7%'), findsOneWidget);
     expect(find.textContaining('7.4%'), findsOneWidget);
+  });
+
+  testWidgets('the Prices row opens X89', (tester) async {
+    await _pump(tester, _view());
+
+    expect(find.text('Prices'), findsOneWidget);
+    expect(find.text('13 Oct'), findsOneWidget);
   });
 
   testWidgets('an empty portfolio is None recorded, not zero', (tester) async {

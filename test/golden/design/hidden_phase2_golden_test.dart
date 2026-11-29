@@ -3,9 +3,11 @@ library;
 
 import 'package:contour/app/hidden_amounts.dart';
 import 'package:contour/app/portfolio_gateway.dart';
+import 'package:contour/core/dates.dart';
 import 'package:contour/design/design.dart';
 import 'package:contour/features/inbox/x60_inbox.dart';
 import 'package:contour/features/investments/x43_investments.dart';
+import 'package:contour/features/investments/x89_offline_prices.dart';
 import 'package:contour/features/spending/x30_spending.dart';
 import 'package:contour/features/spending/x36_category_detail.dart';
 import 'package:contour/features/spending/x37_all_payments.dart';
@@ -156,15 +158,37 @@ void main() {
           X43Investments(
             gateway: const UnavailablePortfolioGateway(),
             onBack: () {},
+            onOpenPrices: () {},
             view: portfolioGoldenView(),
           ),
-          height: scale == 1.0 ? 1900 : 4400,
+          height: scale == 1.0 ? 2100 : 4400,
           section: Section.wealth,
         );
         await expectLater(
           find.byType(MaterialApp),
           matchesGoldenFile(
             'screens_x43_investments_hidden_${theme.$1}_${scale}x.png',
+          ),
+        );
+      });
+
+      testWidgets('hidden offline prices ${theme.$1} ${scale}x',
+          (tester) async {
+        await pump(
+          tester,
+          X89OfflinePrices(
+            gateway: const UnavailablePortfolioGateway(),
+            today: LocalDate(2026, 10, 13),
+            onBack: () {},
+            view: offlinePricesGoldenView(),
+          ),
+          height: scale == 1.0 ? 1800 : 2600,
+          section: Section.wealth,
+        );
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile(
+            'screens_x89_offline_prices_hidden_${theme.$1}_${scale}x.png',
           ),
         );
       });
