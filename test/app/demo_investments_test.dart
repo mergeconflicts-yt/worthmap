@@ -40,6 +40,10 @@ void main() {
     expect(find.textContaining(r'+$31,600'), findsOneWidget);
     expect(find.textContaining('32.2% on cost'), findsOneWidget);
     expect(find.textContaining(r'+$2,140'), findsOneWidget);
+    // Bubbles is the default view; the list names each holding.
+    expect(find.byType(BubblePack), findsOneWidget);
+    await tester.tap(find.text('List'));
+    await tester.pumpAndSettle();
     expect(find.text('VTI'), findsOneWidget);
     expect(find.text('NVDA'), findsOneWidget);
     expect(find.text('Cash'), findsOneWidget);

@@ -5,6 +5,7 @@
 // 7.4%. The cost basis, the returns and the gain parts are Missing in this
 // build.
 
+import 'package:contour/app/hidden_amounts.dart';
 import 'package:contour/app/portfolio_gateway.dart';
 import 'package:contour/core/dates.dart';
 import 'package:contour/core/money.dart';
@@ -142,7 +143,6 @@ void main() {
     expect(find.text('Realised'), findsOneWidget);
     expect(find.text('Largest'), findsOneWidget);
     expect(find.textContaining('29.3%'), findsOneWidget);
-    expect(find.textContaining('NVDA'), findsWidgets);
     expect(find.textContaining(r'+$31,600'), findsOneWidget);
     expect(find.textContaining('32.2% on cost'), findsOneWidget);
     expect(find.textContaining(r'+$2,140'), findsOneWidget);
@@ -151,6 +151,10 @@ void main() {
   testWidgets('the holdings list shows each value and its today change',
       (tester) async {
     await _pump(tester, _view());
+
+    expect(find.byType(BubblePack), findsOneWidget);
+    await tester.tap(find.text('List'));
+    await tester.pumpAndSettle();
 
     expect(find.text('Holdings'), findsOneWidget);
     expect(find.text('4 HOLDINGS'), findsOneWidget);
@@ -171,6 +175,48 @@ void main() {
     expect(find.textContaining('82.9%'), findsOneWidget);
     expect(find.textContaining('9.7%'), findsOneWidget);
     expect(find.textContaining('7.4%'), findsOneWidget);
+  });
+
+  testWidgets('Bubbles is the default view and List is one tap away',
+      (tester) async {
+    await _pump(tester, _view());
+
+    expect(find.byType(BubblePack), findsOneWidget);
+    expect(find.text('VTI'), findsNothing);
+    expect(find.text('Size = value · Colour = gain today'), findsOneWidget);
+
+    await tester.tap(find.text('List'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BubblePack), findsNothing);
+    expect(find.text('VTI'), findsOneWidget);
+  });
+
+  testWidgets('hidden mode shows the list, not the bubble pack',
+      (tester) async {
+    final view = _view();
+    final controller = HiddenAmountsController(initial: true);
+    addTearDown(controller.dispose);
+    await tester.binding.setSurfaceSize(const Size(600, 4200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      HiddenAmountsHost(
+        controller: controller,
+        child: _wrap(
+          X43Investments(
+            gateway: FakePortfolioGateway(view),
+            view: view,
+            onBack: () {},
+            onOpenPrices: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BubblePack), findsNothing);
+    expect(find.text('Cash'), findsOneWidget);
+    expect(find.text('VTI'), findsOneWidget);
   });
 
   testWidgets('the Prices row opens X89', (tester) async {

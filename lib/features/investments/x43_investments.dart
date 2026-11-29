@@ -38,11 +38,14 @@ class X43Investments extends StatefulWidget {
   State<X43Investments> createState() => _X43InvestmentsState();
 }
 
+enum _HoldingsView { bubbles, list }
+
 class _X43InvestmentsState extends State<X43Investments> {
   PortfolioView? _view;
   bool _loading = true;
   bool _failed = false;
   PortfolioPeriod _period = PortfolioPeriod.oneDay;
+  _HoldingsView _holdingsView = _HoldingsView.bubbles;
 
   @override
   void initState() {
@@ -243,20 +246,65 @@ class _X43InvestmentsState extends State<X43Investments> {
 
   Widget _holdings(AppLocalizations l, PortfolioView view) {
     final tokens = context.tokens;
+    final hidden = HiddenAmountsScope.resolve(context, null);
+    // A bubble pack of amounts is not shown where a list exists (DESIGN 6.1).
+    final list = hidden || _holdingsView == _HoldingsView.list;
     return GlassCard(
       title: l.x43Holdings,
       meta: l.x43HoldingsCount(view.heldCount),
       variant: GlassCardVariant.list,
       child: Column(
         children: <Widget>[
-          for (final holding in view.holdings)
-            SelectRow(
-              name: holding.symbol,
-              line: holding.name,
-              chevron: false,
-              stackValue: true,
-              trailing: _holdingValue(l, holding),
+          if (!hidden) ...<Widget>[
+            ChipRow(
+              items: <ChipItem>[
+                ChipItem(
+                  label: l.x43ViewBubbles,
+                  semanticLabel: l.x43ViewBubbles,
+                  selected: _holdingsView == _HoldingsView.bubbles,
+                  onPressed: () =>
+                      setState(() => _holdingsView = _HoldingsView.bubbles),
+                ),
+                ChipItem(
+                  label: l.x43ViewList,
+                  semanticLabel: l.x43ViewList,
+                  selected: _holdingsView == _HoldingsView.list,
+                  onPressed: () =>
+                      setState(() => _holdingsView = _HoldingsView.list),
+                ),
+              ],
             ),
+            const VSpace(Space.s),
+          ],
+          if (list) ...<Widget>[
+            for (final holding in view.holdings)
+              SelectRow(
+                name: holding.symbol,
+                line: holding.name,
+                chevron: false,
+                stackValue: true,
+                trailing: _holdingValue(l, holding),
+              ),
+          ] else ...<Widget>[
+            BubblePack(
+              items: <BubbleItem>[
+                for (final holding in view.holdings)
+                  if (holding.value != null)
+                    BubbleItem(
+                      key: holding.symbol,
+                      label: holding.symbol,
+                      valueMinor: holding.value!.minor,
+                      changeMinor: holding.todayChange?.minor,
+                    ),
+              ],
+              spokenLabel: _bubblesSpoken(l, view),
+            ),
+            const VSpace(Space.xs),
+            Text(
+              l.x43BubbleKey,
+              style: AppText.caption.copyWith(color: tokens.textSecondary),
+            ),
+          ],
           if (view.value == null)
             Padding(
               padding: const EdgeInsets.only(top: Space.s),
@@ -268,6 +316,27 @@ class _X43InvestmentsState extends State<X43Investments> {
         ],
       ),
     );
+  }
+
+  /// One spoken label with every value the bubbles show (AGENTS 6.9).
+  String _bubblesSpoken(AppLocalizations l, PortfolioView view) {
+    final parts = <String>[
+      for (final holding in view.holdings)
+        if (holding.value != null)
+          <String>[
+            holding.symbol,
+            formatMoney(wholeMoney(holding.value!), trimZeroFraction: true),
+            if (holding.todayChange != null)
+              formatMoney(
+                wholeMoney(holding.todayChange!),
+                sign: SignStyle.always,
+                trimZeroFraction: true,
+              )
+            else
+              l.wealthMissing,
+          ].join(' '),
+    ];
+    return l.x43BubblesSpoken(parts.join('. '));
   }
 
   Widget _holdingValue(

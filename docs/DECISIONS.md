@@ -343,13 +343,29 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 
 ### X43-VIEWS
 
-- Decision (2026-11-29). The holdings card ships in the List view only.
-  Bubbles (the SCREENS default) and Tree need the `BubblePack` and `Treemap`
-  charts (DESIGN 7.2), which do not exist yet. `TREE-TARGETS` stays open: the
-  List is the full accessible path, so no feature is hidden.
+- Decision (2026-11-29, updated). The holdings card has Bubbles and List.
+  Bubbles is the default; List is one tap away. The `BubblePack` chart uses
+  area = value and the `data.heat` fill for the gain today, with the 1 pt
+  inner edge and labels only where they fit. The card carries the view chips
+  as a card control (CONTROL-ROW-SCOPE), the key "Size = value · Colour =
+  gain today" and one spoken label with every value.
+- Tree stays absent until `TREE-TARGETS` closes; List is the full accessible
+  path. In hidden mode the card shows the List only, because a bubble chart of
+  amounts is not shown where a list exists (DESIGN 6.1).
 - The class-colour monogram badge needs its own design component. The row
   shows the symbol and the name until the badge lands; colour is never the
   only signal.
+
+### X43-BUBBLE-CENTRE
+
+- Look gap (2026-11-29). DESIGN 7.2 says the largest bubble sits near the
+  centre. The first `BubblePack` lays bubbles in rows, largest first, so the
+  largest sits at the left of the top row.
+- Options. (a) Keep the row pack. (b) Place the largest in the centre and
+  arrange the rest around it by decreasing area. (c) One centred row.
+- Preferred. (b) when the pack is next tuned. The current layout still shows
+  the relative areas and the gain colours; the spoken label has every value.
+  DECISION-PENDING: X43-BUBBLE-CENTRE.
 
 ### P4-PORTFOLIO-VALUE
 
