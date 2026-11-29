@@ -139,3 +139,13 @@ PortfolioView portfolioGoldenView() {
     ],
   );
 }
+
+/// X89: the same portfolio two days after its last price.
+PortfolioView offlinePricesGoldenView() => PortfolioView(
+      mainCurrency: Currency.usd,
+      value: Money.fromMinor(12894000, Currency.usd),
+      valueEstimated: true,
+      priceDate: LocalDate(2026, 10, 11),
+      holdings: portfolioGoldenView().holdings,
+      currencies: portfolioGoldenView().currencies,
+    );

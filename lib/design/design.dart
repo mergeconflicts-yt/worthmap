@@ -29,6 +29,7 @@ export 'components/feedback/app_dialog.dart';
 export 'components/feedback/app_toast.dart';
 export 'components/feedback/confirm_bar.dart';
 export 'components/feedback/count_badge.dart';
+export 'components/feedback/status_banner.dart';
 export 'components/feedback/undo_bar.dart';
 export 'components/forms/amount_input.dart';
 export 'components/forms/app_field.dart';

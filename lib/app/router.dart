@@ -52,6 +52,7 @@ import '../features/import/x63_import.dart';
 import '../features/inbox/inbox_models.dart';
 import '../features/inbox/x60_inbox.dart';
 import '../features/investments/x43_investments.dart';
+import '../features/investments/x89_offline_prices.dart';
 import '../features/plan/cash_flow_models.dart';
 import '../features/plan/plan_models.dart';
 import '../features/plan/x41d_cash_bank.dart';
@@ -114,6 +115,7 @@ enum AppRoute {
   spending('/x30', 'X30'),
   wealth('/x40', 'X40'),
   investments('/x43', 'X43'),
+  offlinePrices('/x89', 'X89'),
   plan('/x50', 'X50'),
   whereItGoes('/x30c', 'X30c'),
   moneyIn('/x31', 'X31'),
@@ -641,6 +643,19 @@ final class ContourRouter {
             AppRoute.investments,
             X43Investments(
               gateway: _portfolio,
+              onBack: () => _closeOrHome(context),
+              onOpenPrices: () => context.push(AppRoute.offlinePrices.path),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoute.offlinePrices.path,
+          name: AppRoute.offlinePrices.screenId,
+          builder: (context, state) => _screenScaffold(
+            AppRoute.offlinePrices,
+            X89OfflinePrices(
+              gateway: _portfolio,
+              today: paymentToday(),
               onBack: () => _closeOrHome(context),
             ),
           ),

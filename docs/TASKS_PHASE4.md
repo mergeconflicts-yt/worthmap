@@ -604,9 +604,15 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   - The public path stays off: `GatewayOffStub` is the only market-data
     implementation and no public `price_quotes` row is written (DECISIONS
     `P4-PRICES-FX`, `P4-PRICE-PROVIDER`).
-  - Remaining: the X89 screen and the `StatusBanner` component wait for the
-    X43 value read (DECISIONS `P4-X89-ORDER`); the last market close needs
-    `P4-MARKET-CLOSE`.
+  - X89 is built (2026-11-29): the estimate `StatusBanner`, the estimated
+    value, the price facts and the manual source. The screen is reachable
+    from the X43 Prices row. Tests:
+    `test/features/investments/x89_offline_prices_test.dart` (5) plus four
+    goldens and four hidden goldens. DECISIONS `X89-OFFLINE-STATE`. The
+    provider wording from SCREENS waits for `P4-PRICE-PROVIDER`.
+  - Remaining: the last market close needs `P4-MARKET-CLOSE`; the public
+    provider wording and the "When online" next update wait for
+    `P4-PRICE-PROVIDER`.
 
 ### P4-13 — Investments hub (X43)
 

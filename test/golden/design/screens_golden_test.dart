@@ -6,6 +6,7 @@ import 'package:contour/core/dates.dart';
 import 'package:contour/design/design.dart';
 import 'package:contour/features/home/x03_home_first.dart';
 import 'package:contour/features/investments/x43_investments.dart';
+import 'package:contour/features/investments/x89_offline_prices.dart';
 import 'package:contour/features/plan/x41d_cash_bank.dart';
 import 'package:contour/features/plan/x50_plan.dart';
 import 'package:contour/features/plan/x50b_cash_flow.dart';
@@ -133,7 +134,18 @@ void main() {
       (context) => X43Investments(
             gateway: const UnavailablePortfolioGateway(),
             onBack: () {},
+            onOpenPrices: () {},
             view: portfolioGoldenView(),
+          ),
+    ),
+    (
+      'x89_offline_prices',
+      const Size(420, 1800),
+      (context) => X89OfflinePrices(
+            gateway: const UnavailablePortfolioGateway(),
+            today: LocalDate(2026, 10, 13),
+            onBack: () {},
+            view: offlinePricesGoldenView(),
           ),
     ),
     (

@@ -244,6 +244,30 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 
 ## Decided
 
+### X89-OFFLINE-STATE
+
+- Decision (2026-11-29). X89 is built as the stale-price state of the
+  investments value:
+  - The `StatusBanner` component takes an info and an estimate tone. The
+    estimate tone uses a new `role.state.estimate` token (dark #F5D76E,
+    light #8A5A00) for the icon and the title, as DESIGN_REFERENCE 6.1 gives.
+    It never uses an alarm colour.
+  - The banner names the price age ("Prices from 2 days ago."). The hero shows
+    the value with the kicker "INVESTMENTS · EST." and the side words "Est." /
+    "last prices".
+  - Today is Missing, never +$0. The prices card shows the holdings count, the
+    last price date, the source and the next update.
+  - The source is "Manual prices · Recorded on this phone" and the next update
+    is "None scheduled" while the public path stays off. SCREENS X89 names
+    "Public prices · Only symbols you turned on" and "When online"; that text
+    becomes true only when `P4-PRICE-PROVIDER` enables an audited provider.
+    Recording the manual truth now avoids a claim the app cannot keep.
+  - The screen is reachable from the X43 Prices row. It writes nothing and
+    makes no network call.
+- Files: `lib/design/components/feedback/status_banner.dart`,
+  `lib/features/investments/x89_offline_prices.dart`, the estimate token and
+  the `wifiOff` icon.
+
 ### X43-LARGEST
 
 - Conflict (2026-11-29). SCREENS X43 shows "Largest 24.0% (NVDA)". The

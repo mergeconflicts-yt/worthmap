@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../components/buttons/app_button.dart';
 import '../components/buttons/icon_button.dart';
 import '../components/buttons/info_button.dart';
+import '../components/feedback/status_banner.dart';
 import '../components/hero/ob_hero.dart';
 import '../components/rows/icon_tile.dart';
 import '../components/rows/select_row.dart';
@@ -229,6 +230,20 @@ class ComponentsGallery extends StatelessWidget {
                   semanticLabel: 'Settings',
                 ),
               ],
+            ),
+            const VSpace(Space.xxl),
+            _heading(context, 'StatusBanner'),
+            const StatusBanner(
+              icon: AppIcons.info,
+              title: 'A neutral note',
+              body: 'One or two sentences in the primary text colour.',
+            ),
+            const VSpace(Space.m),
+            const StatusBanner(
+              icon: AppIcons.wifiOff,
+              title: 'Prices from 2 days ago.',
+              body: 'You are offline. Values use the last prices.',
+              tone: StatusBannerTone.estimate,
             ),
             const VSpace(Space.xxl),
             _heading(context, 'WidgetSlot (editing)'),
