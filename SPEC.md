@@ -139,8 +139,8 @@ Wrong numbers destroy trust. Everything in this section is required.
 | Total gain since you started | Price gain + dividends + currency effect = unrealised + realised + dividends |
 | Price gain | Gain from price changes, in each holding's own currency |
 | Currency effect | Gain or loss from exchange-rate changes since purchase |
-| Time-weighted return | Return without deposit timing; for benchmarks (13.12) |
-| Money-weighted return | The user's own return with timing (XIRR) |
+| Time-weighted return | Return without deposit timing. v1 Phase 4 Returns (X43g) shows cumulative and annualised TWR; benchmark comparison in v1.1 (13.12) |
+| Money-weighted return | The user's own return with timing. v1 Phase 4 Returns shows XIRR; under one full year it is the return for the period, never labelled XIRR (13.12) |
 | Yield on cost | Dividends in the period ÷ invested |
 | Share of investments / of net worth | Holding value ÷ investments value, or ÷ net worth |
 
@@ -176,7 +176,7 @@ Wrong numbers destroy trust. Everything in this section is required.
 | 6.4 Inbox and import | Confirm every capture; read files on the phone | X60–X69b, X88 |
 | 6.5 Spending | Spent for the period against the limit, by category, repeating, money in | X30–X39b |
 | 6.6 Wealth | Net worth, what you own and owe, Expected items | X40, X41–X42b, X46–X49 |
-| 6.7 Investments | Value, gains, holdings, allocation, dividends, returns | X43–X45, X89 |
+| 6.7 Investments | Value, gains, holdings, allocation, dividends, basic returns (TWR and XIRR) | X43–X45, X89 |
 | 6.8 Plan | Calendar, cash flow, goals, protection, tax, calculators | X50–X59b |
 | 6.9 Month close and Settings | Monthly close; settings, recovery, privacy | X70, X71, X80–X86 |
 

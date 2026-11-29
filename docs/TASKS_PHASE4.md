@@ -98,7 +98,7 @@ the gate table in `docs/flows/USAGE_FLOWS_REFERENCE.md`.
 | Gate | Blocks in Phase 4 | Status | Task |
 |---|---|---|---|
 | `G03` Investment events | Holdings, lots, sales, position observations, X44 and all returns | Closed 2026-11-29 (`CLOSED-G03`) | P4-11 |
-| `G04` Basic returns | X43g XIRR/TWR; PERF-001 corrects SPEC 4.5, 6.7, 13.12, 17 and DESIGN X43/X43g/X43j together | **Open** | P4-17 |
+| `G04` Basic returns | X43g XIRR/TWR; PERF-001 corrects SPEC 4.5, 6.7, 13.12, 17 and DESIGN X43/X43g/X43j together | Closed 2026-11-29 (`CLOSED-G04`) | P4-17 |
 | `G09` Goals and expected values | Vest expectations at today's price (X49); goals and target mix stay v1.1 | Not closed; goals stay v1.1 | P4-09 |
 | `G10` Month close | X70/X71 revisions, coverage and evidence pins | **Open** | P4-21 |
 | `G11` Local recovery | X83 generations, attachment and key leases, atomic switch | **Open** | P4-22 |
@@ -639,10 +639,12 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
 - Objective: cumulative TWR, annualised TWR, XIRR and the metric
   availability rules.
 - Refs: SPEC 4.5, 13.12; SCREENS X43g; flows F11; `G04`, PERF-001.
-- Depends on: P4-11, P4-12, P4-13; the `G04` documentation correction.
+- Depends on: P4-11, P4-12, P4-13. The `G04` correction is closed
+  (`CLOSED-G04`).
 - Owner: Domain builder then Feature builder. Files allowed:
   `lib/domain/returns/*`, `lib/features/investments/*`.
-- Contract: one period control for exactly those dates and currency.
+- Contract: one period control (1M · 1Y · 3Y · 5Y · All, default 1Y) for
+  exactly those dates and currency.
   Under one full year: cumulative TWR and the money-weighted return for the
   period, never labelled XIRR. Annual periods: XIRR per year; annualised TWR
   is the CAGR of the return index. Each metric is available or Missing on

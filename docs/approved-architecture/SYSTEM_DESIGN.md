@@ -226,7 +226,7 @@ Transaction is the canonical cash/account posting; never add a second cash ledge
 - XIRR: opening valuation, dated external flows, closing valuation. TWR also needs valuations at the specified flow boundaries.
 - Transfers inside the selected portfolio are internal; crossing its boundary is external.
 - Never average holding XIRRs. Missing old cost can block gain, not recent returns. Chart samples never become solver inputs.
-- These meanings follow PERF-001. G04 still requires the normative TWR timing/formula correction.
+- These meanings follow PERF-001. `CLOSED-G04` fixes the TWR timing and the v1 Phase 4 scope.
 - A DecimalMath interface does fractional powers/root finding. The decimal integer power is not a fractional exponent; never wrap dart:math.pow or an unbounded Newton loop and call it exact. Decimal API
 - Foundation work fixes precision, rate domain, bracketing/search, residual tolerance, iteration/time budgets and ambiguity detection against an independent high-precision oracle: at least 34 significant digits plus guard digits, repeated at higher precision with stable displayed results.
 - Multiple sign-change/ambiguous histories return Not available unless the solver contract establishes one supported result; a bounded search cannot prove uniqueness. Non-convergence is not 0%.

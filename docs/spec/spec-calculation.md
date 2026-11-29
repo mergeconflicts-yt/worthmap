@@ -72,12 +72,16 @@
 
 ### 13.12 Returns and benchmarks
 
-- Time-weighted (TWR): split the period at every external cash flow. Sub-period r = endValue / (startValue + flow) − 1 (flow at start of day), the same as (endValue − startValue − flow) / (startValue + flow). TWR = Π(1 + r) − 1. Per year only for periods over 1 year: (1 + TWR)^(365/days) − 1.
+- Scope (PERF-001, `CLOSED-G04`): v1 Phase 4 ships basic Returns (X43g) with one period control. The benchmark comparison stays v1.1 (17.2).
+- Time-weighted (TWR): split the period at every external cash flow. Sub-period r = endValue / (startValue + flow) − 1 (flow at start of day), the same as (endValue − startValue − flow) / (startValue + flow). TWR = Π(1 + r) − 1. Annualised TWR = (1 + TWR)^(365/days) − 1, shown only for periods over 1 year; it is the CAGR of the return index, not raw balance growth.
 - Test (FIN-3-01): start 100, flow +100 at the start of the day, end 220 → r = 10%. The old `/ startValue` form gave 20%.
-- Money-weighted (XIRR): dated cash flows (deposits negative, withdrawals positive, end value positive). Newton–Raphson, then bisection. No solution → "Not available".
+- Test (F11-B): 100 → 121 over 730 days with no flows → cumulative TWR 21%, annualised TWR 10%, XIRR 10%.
+- Test (F11-C): deposits with no growth → TWR 0%.
+- Money-weighted (XIRR): dated cash flows (deposits negative, withdrawals positive, end value positive). Newton–Raphson, then bisection. No solution → "Not available". Under one full year the result is the money-weighted return for the period and is never labelled XIRR; annual periods show XIRR per year.
+- Availability per metric: XIRR needs opening and closing values and dated external flows; TWR also needs a valuation at each flow boundary. Multiple XIRR roots or no valid result → "Not available". Missing old cost can block gain but not a complete recent return. Missing is never 0%.
 - Dividends and interest count as return. Fees and taxes reduce return.
-- Benchmark: indexed to 100 at period start, same scale as the holdings' TWR index.
-- Test: a fixture with known flows and values gives TWR and XIRR within 0.01 points of a reference calculation. More PERF-001 cases: docs/DECISIONS.md.
+- Benchmark: indexed to 100 at period start, same scale as the holdings' TWR index. v1.1 only.
+- Test: a fixture with known flows and values gives TWR and XIRR within 0.01 points of a reference calculation.
 
 ### 13.13 Cost basis and realised gains
 
