@@ -687,9 +687,18 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
     The gateway tests cover the arithmetic (11).
   - X43 shows "+$31,600 · 32.2% on cost" and "+$2,140 · in 2026"; the demo
     matches Appendix A. DECISIONS `P4-COST-BASIS`.
-  - Remaining: the Bubbles and Tree views, the period history, Regular
+  - Remaining: the Tree view (`TREE-TARGETS`), the period history, Regular
     investments, the total gain parts, the rows to X43e/f/g/h/j, the holding
     rows to X44 and the class badge.
+- Status (2026-11-29, fifth step): the Bubbles view is built.
+  - `lib/design/charts/bubble_pack.dart`: area = value, `data.heat` fill by
+    the gain today, a 1 pt inner edge, labels only where they fit, one spoken
+    label. Added to the charts gallery with an empty state and four goldens.
+  - X43's holdings card has Bubbles (default) and List chips, the key and the
+    spoken label; hidden mode shows the List only. Tests: the X43 screen (10)
+    and the demo. DECISIONS `X43-VIEWS` updated, `X43-BUBBLE-CENTRE` opened.
+  - Remaining: the Tree view, the period history, Regular investments, the
+    total gain parts and the rows to X43e/f/g/h/j.
 
 ### P4-14 — Holding detail (X44)
 
