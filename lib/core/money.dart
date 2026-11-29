@@ -149,6 +149,22 @@ final class Money implements Comparable<Money> {
     return _of(roundToBigInt(product, mode), currency);
   }
 
+  /// SPEC 4.1: converts to [target] at a dated exchange rate.
+  ///
+  /// [rate] is target major units per source major unit. The result uses the
+  /// target's minor units and half-to-even rounding, the conversion rule. A
+  /// same-currency conversion returns this amount unchanged. A zero or
+  /// negative rate throws [ArgumentError].
+  Money convertTo(Currency target, Decimal rate) {
+    if (rate <= Decimal.zero) {
+      throw ArgumentError.value(rate, 'rate', 'Must be greater than zero');
+    }
+    if (target == currency) {
+      return this;
+    }
+    return Money.fromDecimal(toDecimal() * rate, target);
+  }
+
   /// The exact value as a [Decimal] of major units.
   Decimal toDecimal() {
     final value = Decimal.fromInt(minor).shift(-currency.minorUnits);
