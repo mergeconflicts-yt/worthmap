@@ -2,8 +2,10 @@
 library;
 
 import 'package:contour/app/hidden_amounts.dart';
+import 'package:contour/app/portfolio_gateway.dart';
 import 'package:contour/design/design.dart';
 import 'package:contour/features/inbox/x60_inbox.dart';
+import 'package:contour/features/investments/x43_investments.dart';
 import 'package:contour/features/spending/x30_spending.dart';
 import 'package:contour/features/spending/x36_category_detail.dart';
 import 'package:contour/features/spending/x37_all_payments.dart';
@@ -12,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../features/inbox/fake_inbox_gateway.dart';
+import '../../features/investments/portfolio_golden_view.dart';
 import '../../features/spending/fake_payments_read_gateway.dart';
 import '../../features/spending/fake_spending_gateway.dart';
 import 'golden_harness.dart';
@@ -143,6 +146,25 @@ void main() {
           find.byType(MaterialApp),
           matchesGoldenFile(
             'screens_x60_inbox_hidden_${theme.$1}_${scale}x.png',
+          ),
+        );
+      });
+
+      testWidgets('hidden investments ${theme.$1} ${scale}x', (tester) async {
+        await pump(
+          tester,
+          X43Investments(
+            gateway: const UnavailablePortfolioGateway(),
+            onBack: () {},
+            view: portfolioGoldenView(),
+          ),
+          height: scale == 1.0 ? 1900 : 4400,
+          section: Section.wealth,
+        );
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile(
+            'screens_x43_investments_hidden_${theme.$1}_${scale}x.png',
           ),
         );
       });

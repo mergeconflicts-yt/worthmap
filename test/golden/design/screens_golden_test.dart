@@ -1,9 +1,11 @@
 @Tags(<String>['golden'])
 library;
 
+import 'package:contour/app/portfolio_gateway.dart';
 import 'package:contour/core/dates.dart';
 import 'package:contour/design/design.dart';
 import 'package:contour/features/home/x03_home_first.dart';
+import 'package:contour/features/investments/x43_investments.dart';
 import 'package:contour/features/plan/x41d_cash_bank.dart';
 import 'package:contour/features/plan/x50_plan.dart';
 import 'package:contour/features/plan/x50b_cash_flow.dart';
@@ -20,6 +22,7 @@ import 'package:contour/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../features/investments/portfolio_golden_view.dart';
 import '../../features/plan/fake_cash_flow_gateway.dart';
 import '../../features/plan/fake_plan_gateway.dart';
 import '../../features/wealth/fake_owe_gateway.dart';
@@ -122,6 +125,15 @@ void main() {
             today: LocalDate(2026, 10, 13),
             loan: oweGoldenView().loans.first,
             onBack: () {},
+          ),
+    ),
+    (
+      'x43_investments',
+      const Size(420, 4400),
+      (context) => X43Investments(
+            gateway: const UnavailablePortfolioGateway(),
+            onBack: () {},
+            view: portfolioGoldenView(),
           ),
     ),
     (
