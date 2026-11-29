@@ -753,6 +753,11 @@ final class DemoComposition {
       newId: nextId,
     );
     final importGateway = SqlImportGateway(imports: importStaging);
+    final portfolioGateway = SqlPortfolioGateway(
+      portfolio: PortfolioRepository(db: db, clockUtc: clockUtc),
+      accounts: accounts,
+      today: () => today,
+    );
     final homeGateway = SqlHomeGateway(
       accounts: accounts,
       categories: categories,
@@ -760,14 +765,12 @@ final class DemoComposition {
       schedules: schedules,
       occurrences: occurrences,
       spending: spendingGateway,
+      portfolio: portfolioGateway,
       today: () => today,
       // Synthetic demo target (SPEC 13.2 sample). The release path passes
       // none until the goals record ships (G09, v1.1).
       netWorthTargetMinor: 100000000,
       netWorthTargetDate: LocalDate(2040, 12, 1),
-      // Synthetic demo "today" change for the Quick look investment line.
-      // Real holdings and prices arrive in Phase 5.
-      investmentsTodayMinor: 55000,
     );
     final planGateway = SqlPlanGateway(
       occurrences: occurrences,
@@ -797,11 +800,6 @@ final class DemoComposition {
       today: () => today,
       cashFlow: cashFlowGateway,
       spending: spendingGateway,
-    );
-    final portfolioGateway = SqlPortfolioGateway(
-      portfolio: PortfolioRepository(db: db, clockUtc: clockUtc),
-      accounts: accounts,
-      today: () => today,
     );
     final historyGateway = SqlHistoryGateway(
       history: historyRepository,
