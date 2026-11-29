@@ -26,10 +26,12 @@ import '../../data/repositories/drafts.dart';
 import '../../data/repositories/history.dart';
 import '../../data/repositories/imports.dart';
 import '../../data/repositories/inbox.dart';
+import '../../data/repositories/investments.dart';
 import '../../data/repositories/occurrences.dart';
 import '../../data/repositories/payments.dart';
 import '../../data/repositories/payments_read.dart';
 import '../../data/repositories/portfolio.dart';
+import '../../data/repositories/prices.dart';
 import '../../data/repositories/schedules.dart';
 import '../../data/repositories/transfers.dart';
 import '../../data/repositories/write_plan.dart';
@@ -58,6 +60,7 @@ import '../transfer_draft_store.dart';
 import '../transfers_gateway.dart';
 import '../wealth_gateway.dart';
 import 'demo_gallery.dart';
+import 'investment_sample.dart';
 import 'sample_statement.dart';
 
 /// Builds the in-memory demo router with synthetic data.
@@ -103,6 +106,8 @@ final class DemoComposition {
       newOperationId: nextId,
     );
     final accounts = AccountRepository(db: db, clockUtc: clockUtc);
+    final investments = InvestmentRepository(db: db, clockUtc: clockUtc);
+    final prices = PriceRepository(db: db, clockUtc: clockUtc);
     final categories = CategoryRepository(db: db, clockUtc: clockUtc);
     final payments = PaymentRepository(db: db, clockUtc: clockUtc);
     final transfers = TransferRepository(db: db, clockUtc: clockUtc);
@@ -257,6 +262,18 @@ final class DemoComposition {
         'pension',
         'USD',
         2270000,
+      );
+
+      // Appendix A portfolio (P4-13): holdings, trades, quotes and FX.
+      await InvestmentSample.seed(
+        db: db,
+        investments: investments,
+        prices: prices,
+        brokerageId: brokerage,
+        newId: nextId,
+        nowMs: clockUtc().millisecondsSinceEpoch,
+        today: today,
+        run: run,
       );
 
       // Value rules and debt details (SPEC 9.2; P4-VALUE-METHOD-BASIS).

@@ -244,6 +244,30 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 
 ## Decided
 
+### P4-DEMO-PORTFOLIO
+
+- Decision (2026-11-29). The demo composition seeds the Appendix A portfolio
+  as synthetic data (PF-01): 11 securities plus the brokerage cash, 12 rows in
+  X43.
+  - Trades are designed to the Appendix A cost basis: $98,200 with the $6,000
+    cash. Purchase prices and fees give the holding totals; the INR and TWD
+    purchases use the fixture rates (INR 130, TWD 30 per USD) so the cost in
+    USD matches. The 2026 sales give +$2,140 realised (AAPL part +$1,610, VXUS
+    whole +$530).
+  - Quotes are dated today and the previous close, so X43 shows a real today's
+    change (+$550, +0.4%) and each holding's change.
+  - Today's FX rates are INR 84 and TWD 32 per USD, as Appendix A gives.
+  - The demo has one brokerage account. Appendix A's two accounts join to
+    $129,800.26; the brokerage balance stays $129,800.00, so the cash row is
+    $5,999.74 and shows $6,000. The 26 cents are NVDA's exact value against
+    the whole-dollar account value.
+  - All-time realised stays $6,880 in Appendix A but the ledger holds the 2026
+    sales only; X43 shows the 2026 figure, and no screen shows all-time yet.
+- Files: `lib/app/demo/investment_sample.dart`, the demo composition, the
+  X43 demo test.
+- The demo shows the whole-dollar Appendix A figures; the exact fixtures stay
+  in the screen tests.
+
 ### X89-OFFLINE-STATE
 
 - Decision (2026-11-29). X89 is built as the stale-price state of the

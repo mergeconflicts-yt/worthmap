@@ -149,7 +149,7 @@ class _X43InvestmentsState extends State<X43Investments> {
                 hidden: true,
               ).text
             : formatMoney(
-                change.amount,
+                wholeMoney(change.amount),
                 sign: SignStyle.always,
                 trimZeroFraction: true,
               );
@@ -289,7 +289,7 @@ class _X43InvestmentsState extends State<X43Investments> {
     final changeText = change == null
         ? (holding.assetClass == 'cash' ? l.x43NoReturn : l.wealthMissing)
         : formatValueState(
-            ValueSpec.real(change),
+            ValueSpec.real(wholeMoney(change)),
             hidden: hidden,
             sign: SignStyle.always,
             trimZeroFraction: true,

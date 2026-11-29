@@ -94,6 +94,10 @@ PortfolioView preparePortfolio({
       currency: securityCurrency,
     );
     final quantity = book.positions[row.security.id]?.quantity ?? Decimal.zero;
+    if (quantity <= Decimal.zero) {
+      // A sold holding is not held and contributes no change.
+      continue;
+    }
 
     final quote = row.quote;
     final price = quote == null ? null : Decimal.tryParse(quote.priceDecimal);

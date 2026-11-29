@@ -1,0 +1,48 @@
+// X43 with the demo composition: the real Appendix A portfolio.
+//
+// The demo seeds the 12 positions, the trades, the quotes and the two FX
+// pairs. The hub shows $129,800, today's change and 12 holdings with the cash
+// row.
+
+import 'package:contour/app/app.dart';
+import 'package:contour/app/demo/demo_composition.dart';
+import 'package:contour/design/design.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('the demo portfolio opens from the Wealth tile', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 4600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final router = await DemoComposition.build();
+    await tester.pumpWidget(ContourApp(router: router));
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppTabBar),
+        matching: find.text('Wealth'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final tile = find.descendant(
+      of: find.byType(TypeTile),
+      matching: find.text('Investments'),
+    );
+    expect(tile, findsWidgets);
+    await tester.tap(tile.first);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('129,800'), findsOneWidget);
+    expect(find.textContaining(r'+$550'), findsOneWidget);
+    expect(find.text('12 HOLDINGS'), findsOneWidget);
+    expect(find.text('VTI'), findsOneWidget);
+    expect(find.text('NVDA'), findsOneWidget);
+    expect(find.text('Cash'), findsOneWidget);
+    expect(find.text('no return'), findsOneWidget);
+    // The currency split from the demo holdings.
+    expect(find.text('By currency'), findsOneWidget);
+    expect(find.textContaining('82.9%'), findsOneWidget);
+  });
+}
