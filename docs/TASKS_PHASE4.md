@@ -587,7 +587,7 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
     on the item date is Real; the nearest earlier rate is Estimated; a price
     older than the last market close is Estimated; no value on or before the
     date is Missing. A later value is never used. Tests:
-    `test/domain/prices/market_inputs_test.dart` (8).
+    `test/domain/prices/market_inputs_test.dart` (10).
   - `lib/core/money.dart` gains `Money.convertTo(Currency, Decimal rate)`:
     conversion at the dated rate, half-to-even to the target minor units, a
     same-currency no-op, a rejected zero or negative rate. Tests: five cases
