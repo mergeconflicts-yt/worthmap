@@ -258,6 +258,18 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 - The chart steps on event days only (DESIGN_REFERENCE 7.2) and the lowest
   point carries the end-point mark.
 
+### X41D-ACCOUNT-ROLE
+
+- Decision (2026-11-29, owner delegated this session). SCREENS X41d shows the
+  Checking row as "First Bank · pays your bills". No field holds a paying role:
+  SPEC 6.6 gives an account a name, balance, institution, cash and net-worth
+  switches only, and the schedule holds its own paying account. The row
+  therefore shows the number of payments due from that account in the window
+  ("5 payments due") and nothing else. A paying role would need its own field
+  and decision.
+- The available card opens X14 in the sources. X14 ships with P4-18, so the
+  card shows the number and the arithmetic without a tap until then.
+
 ### P4-CARD-MINIMUM-RULE
 
 - Decision (2026-11-28, owner). The card minimum is read from each
