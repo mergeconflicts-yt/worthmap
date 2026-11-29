@@ -73,7 +73,7 @@ void main() {
     ),
     (
       'x46_owe',
-      const Size(420, 2600),
+      const Size(420, 3800),
       (context) => X46Owe(
             gateway: _GoldenOweGateway(),
             onBack: () {},
