@@ -582,6 +582,27 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   labels match SPEC 4.9; goldens.
 - Evidence: fake gateway tests, network policy test, goldens. Reviewer:
   privacy and security + product and finance.
+- Status (2026-11-29): the data and rule half is built.
+  - `lib/domain/prices/market_inputs.dart`: the dated selection rule. A rate
+    on the item date is Real; the nearest earlier rate is Estimated; a price
+    older than the last market close is Estimated; no value on or before the
+    date is Missing. A later value is never used. Tests:
+    `test/domain/prices/market_inputs_test.dart` (10).
+  - `lib/core/money.dart` gains `Money.convertTo(Currency, Decimal rate)`:
+    conversion at the dated rate, half-to-even to the target minor units, a
+    same-currency no-op, a rejected zero or negative rate. Tests: five cases
+    in `test/core/money_test.dart`.
+  - `lib/data/repositories/prices.dart`: typed reads and prepared writes for
+    `manual_quotes` and `fx_observations`. The read takes the newest row on or
+    before the date; the pair is directional; a missing row is null; a zero
+    or negative price or rate and a same-currency pair are rejected. Tests:
+    `test/data/prices_test.dart` (12).
+  - The public path stays off: `GatewayOffStub` is the only market-data
+    implementation and no public `price_quotes` row is written (DECISIONS
+    `P4-PRICES-FX`, `P4-PRICE-PROVIDER`).
+  - Remaining: the X89 screen and the `StatusBanner` component wait for the
+    X43 value read (DECISIONS `P4-X89-ORDER`); the last market close needs
+    `P4-MARKET-CLOSE`.
 
 ### P4-13 — Investments hub (X43)
 

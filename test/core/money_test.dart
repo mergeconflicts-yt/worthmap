@@ -184,4 +184,67 @@ void main() {
       expect(min().times(Decimal.one).minor, minInt);
     });
   });
+
+  // SPEC 4.1; SPEC 12: conversion uses the item's dated rate and rounds half to
+  // even to the target currency's minor units.
+  group('convertTo', () {
+    test('converts major units at the dated rate', () {
+      final usd = Money.fromMinor(10000, Currency.usd);
+
+      final eur = usd.convertTo(Currency.eur, Decimal.parse('0.85'));
+
+      expect(eur.minor, 8500);
+      expect(eur.currency, Currency.eur);
+    });
+
+    test('rounds half to even at the target minor unit', () {
+      expect(
+        Money.fromMinor(1, Currency.usd)
+            .convertTo(Currency.usd, Decimal.parse('1')),
+        Money.fromMinor(1, Currency.usd),
+      );
+      // 0.01 USD at 0.5 is 0.005 EUR: a tie that rounds to even (0.00).
+      expect(
+        Money.fromMinor(1, Currency.usd)
+            .convertTo(Currency.eur, Decimal.parse('0.5'))
+            .minor,
+        0,
+      );
+      // 0.03 USD at 0.5 is 0.015 EUR: a tie that rounds to even (0.02).
+      expect(
+        Money.fromMinor(3, Currency.usd)
+            .convertTo(Currency.eur, Decimal.parse('0.5'))
+            .minor,
+        2,
+      );
+    });
+
+    test('a same-currency conversion returns the same amount', () {
+      final amount = Money.fromMinor(12345, Currency.usd);
+
+      expect(amount.convertTo(Currency.usd, Decimal.parse('1.9')), amount);
+    });
+
+    test('a liability keeps its sign', () {
+      final owed = Money.fromMinor(-5000, Currency.usd);
+
+      expect(
+        owed.convertTo(Currency.eur, Decimal.parse('0.85')).minor,
+        -4250,
+      );
+    });
+
+    test('a zero or negative rate is rejected', () {
+      expect(
+        () => Money.fromMinor(100, Currency.usd)
+            .convertTo(Currency.eur, Decimal.zero),
+        throwsArgumentError,
+      );
+      expect(
+        () => Money.fromMinor(100, Currency.usd)
+            .convertTo(Currency.eur, Decimal.parse('-0.85')),
+        throwsArgumentError,
+      );
+    });
+  });
 }
