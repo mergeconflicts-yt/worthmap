@@ -192,6 +192,18 @@ void main() {
     expect(find.text('VTI'), findsOneWidget);
   });
 
+  testWidgets('Tree shows the treemap and List stays one tap away',
+      (tester) async {
+    await _pump(tester, _view());
+
+    await tester.tap(find.text('Tree'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Treemap), findsOneWidget);
+    expect(find.byType(BubblePack), findsNothing);
+    expect(find.text('VTI'), findsNothing);
+  });
+
   testWidgets('hidden mode shows the list, not the bubble pack',
       (tester) async {
     final view = _view();

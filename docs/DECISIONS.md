@@ -343,18 +343,31 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 
 ### X43-VIEWS
 
-- Decision (2026-11-29, updated). The holdings card has Bubbles and List.
-  Bubbles is the default; List is one tap away. The `BubblePack` chart uses
+- Decision (2026-11-29, updated). The holdings card has Bubbles, List and
+  Tree. Bubbles is the default; List and Tree are one tap away. The `BubblePack` chart uses
   area = value and the `data.heat` fill for the gain today, with the 1 pt
   inner edge and labels only where they fit. The card carries the view chips
   as a card control (CONTROL-ROW-SCOPE), the key "Size = value · Colour =
   gain today" and one spoken label with every value.
-- Tree stays absent until `TREE-TARGETS` closes; List is the full accessible
-  path. In hidden mode the card shows the List only, because a bubble chart of
-  amounts is not shown where a list exists (DESIGN 6.1).
+- Tree is a picture only (`TREE-TARGETS`); List is the full accessible path.
+  In hidden mode the card shows the List only, because a chart of amounts is
+  not shown where a list exists (DESIGN 6.1).
 - The class-colour monogram badge needs its own design component. The row
   shows the symbol and the name until the badge lands; colour is never the
   only signal.
+
+### TREE-TARGETS
+
+- Decision (2026-11-29). A treemap tile is not a target. The Tree view is a
+  picture of the value and the gain; the List is the full accessible path and
+  the one tap target. A tile may therefore be under 44 pt, and the chart
+  carries one spoken label with every holding, value and change. Small tiles
+  keep no label of their own.
+- The Tile sizes follow the value share, squarified, with a 2 pt gap; the fill
+  uses the same `data.heat` scale as the bubbles and the label uses the theme
+  text colour.
+- Sources: DESIGN 7.2, DESIGN_REFERENCE 7.2; SCREENS X43; AGENTS 6.9.
+- This closes the planning gap `TREE-TARGETS`.
 
 ### X43-BUBBLE-CENTRE
 

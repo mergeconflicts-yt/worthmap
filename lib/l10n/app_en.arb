@@ -4803,6 +4803,8 @@
   "@x43ViewBubbles": {"description": "X43 holdings view chip."},
   "x43ViewList": "List",
   "@x43ViewList": {"description": "X43 holdings view chip."},
+  "x43ViewTree": "Tree",
+  "@x43ViewTree": {"description": "X43 holdings view chip."},
   "x43BubbleKey": "Size = value · Colour = gain today",
   "@x43BubbleKey": {"description": "X43 bubble pack key."},
   "x43BubblesSpoken": "Holdings: {items}",
