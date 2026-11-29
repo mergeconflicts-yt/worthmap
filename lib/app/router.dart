@@ -53,6 +53,7 @@ import '../features/inbox/inbox_models.dart';
 import '../features/inbox/x60_inbox.dart';
 import '../features/plan/cash_flow_models.dart';
 import '../features/plan/plan_models.dart';
+import '../features/plan/x41d_cash_bank.dart';
 import '../features/plan/x50_plan.dart';
 import '../features/plan/x50b_cash_flow.dart';
 import '../features/settings/x80_settings.dart';
@@ -94,6 +95,7 @@ enum AppRoute {
   depositDetail('/x41f', 'X41f'),
   carDetail('/x41e', 'X41e'),
   cashFlow('/x50b', 'X50b'),
+  cashBank('/x41d', 'X41d'),
   paymentAdd('/x20', 'X20'),
   transferAdd('/x26', 'X26'),
   voiceCapture('/x24', 'X24'),
@@ -623,7 +625,23 @@ final class ContourRouter {
             AppRoute.cashFlow,
             X50bCashFlow(
               gateway: _cashFlow,
+              accountId: state.uri.queryParameters['account'],
               onBack: () => _closeOrHome(context),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoute.cashBank.path,
+          name: AppRoute.cashBank.screenId,
+          builder: (context, state) => _screenScaffold(
+            AppRoute.cashBank,
+            X41dCashBank(
+              gateway: _cashFlow,
+              onBack: () => _closeOrHome(context),
+              onOpenCashFlow: (String accountId) => context.push(
+                '${AppRoute.cashFlow.path}?account=$accountId',
+              ),
+              onOpenCalendar: () => context.go(AppRoute.plan.path),
             ),
           ),
         ),

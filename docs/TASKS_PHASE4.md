@@ -53,9 +53,10 @@ backup":
   - P4-20 cash flow: the domain forecast, `StepChart`, X50b and the X50 row
     (2026-11-29). The X51 before/after rows and the dated Add wait for a dated
     payment draft.
+  - P4-04 finished with X41d (2026-11-29).
 - Absent and needed in this phase:
-  - The rest of the account detail family (X41d), X40b, X46, X47, X48 and
-    X49.
+  - The account detail family is complete (X41, X41b, X41c, X41d, X41e,
+    X41f). X40b, X46, X47, X48 and X49 are absent.
   - The whole investments model: securities, holdings, lots, investment
     transactions, realised gain, quotes and FX.
   - The X43 family, X89, X11–X15, X70, X71 and X83.
@@ -370,10 +371,16 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
     and the rule. The loan part of "Value and loan" shows Missing
     (DECISIONS `X41E-LOAN-LINK`). Tests: the screen (4), the draft (3), the
     save (3), two vault reads, and eight goldens.
-  - Remaining: X41d (needs the cash flow forecast, P4-20), the
-    retirement type tiles (SPEC-SYNC-001) and the paying-account rows.
-    Payments due and the last statement wait for the expected reads and the
-    import path.
+  - X41d is built (`x41d_cash_bank.dart`, `cash_accounts_controller.dart`):
+    the cash you can use hero, the available-until row, the step chart of
+    every cash account, the lowest/due/income facts and the account rows.
+    `CashFlowGateway.loadAll` reads every cash account, and `StepChart` now
+    takes several series with held points. DECISIONS `X41D-ACCOUNT-ROLE`.
+    Tests: the domain cash arithmetic (7), three `loadAll` gateway cases, the
+    screen (3), and four goldens.
+  - Remaining: the retirement type tiles (SPEC-SYNC-001), the paying-account
+    rows, and the X14 sheet (P4-18) behind the available card. Payments due
+    and the last statement wait for the expected reads and the import path.
 
 ### P4-05 — What you owe (X46)
 

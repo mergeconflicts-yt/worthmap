@@ -120,7 +120,7 @@ class MultiLineChart extends StatelessWidget {
           runSpacing: Space.xxs,
           children: <Widget>[
             for (final MultiLineSeries line in series)
-              _LegendItem(
+              ChartLegendItem(
                 name: line.name,
                 colour: colours.mark(line.mark),
               ),
@@ -155,8 +155,12 @@ class MultiLineChart extends StatelessWidget {
   }
 }
 
-class _LegendItem extends StatelessWidget {
-  const _LegendItem({required this.name, required this.colour});
+class ChartLegendItem extends StatelessWidget {
+  const ChartLegendItem({
+    required this.name,
+    required this.colour,
+    super.key,
+  });
 
   final String name;
   final Color colour;

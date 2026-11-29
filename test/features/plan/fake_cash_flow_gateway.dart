@@ -2,13 +2,15 @@
 import 'package:contour/core/dates.dart';
 import 'package:contour/core/money.dart';
 import 'package:contour/domain/forecast/cash_forecast.dart';
+import 'package:contour/domain/periods/period_math.dart';
 import 'package:contour/features/plan/cash_flow_models.dart';
 
 /// A fixed cash flow view, or a read failure.
 final class FakeCashFlowGateway implements CashFlowGateway {
-  FakeCashFlowGateway({this.current, this.fail = false});
+  FakeCashFlowGateway({this.current, this.all, this.fail = false});
 
   final CashFlowView? current;
+  final CashAccountsView? all;
   final bool fail;
 
   @override
@@ -17,6 +19,28 @@ final class FakeCashFlowGateway implements CashFlowGateway {
       throw const CashFlowError(CashFlowErrorCode.loadFailed);
     }
     return current;
+  }
+
+  @override
+  Future<CashAccountsView?> loadAll() async {
+    if (fail) {
+      throw const CashFlowError(CashFlowErrorCode.loadFailed);
+    }
+    if (all != null) {
+      return all;
+    }
+    final view = current;
+    if (view == null) {
+      return null;
+    }
+    return CashAccountsView(
+      currencyCode: view.currencyCode,
+      today: view.today,
+      horizonEnd: view.horizonEnd,
+      nextIncomeDate: view.nextIncomeDate,
+      accounts: <CashFlowView>[view],
+      otherAccountEvents: view.otherAccountEvents,
+    );
   }
 }
 
@@ -50,6 +74,7 @@ CashFlowView _build({
     currencyCode: 'USD',
     today: from,
     horizonEnd: to,
+    dueEnd: addDays(to, -1),
     forecast: forecast,
     payments: <CashEvent>[
       for (final event in events)
@@ -97,3 +122,36 @@ CashFlowView cashFlowPlanRowView() => _build(
         ),
       ],
     );
+
+/// X41d: Checking and Savings with the Appendix A figures.
+CashAccountsView cashAccountsGoldenView() {
+  final checking = cashFlowGoldenView();
+  final savings = _build(
+    from: LocalDate(2026, 10, 13),
+    to: LocalDate(2026, 11, 1),
+    opening: 15000,
+    others: 0,
+    events: const <CashEvent>[],
+  );
+  return CashAccountsView(
+    currencyCode: 'USD',
+    today: LocalDate(2026, 10, 13),
+    horizonEnd: LocalDate(2026, 11, 1),
+    nextIncomeDate: LocalDate(2026, 11, 1),
+    accounts: <CashFlowView>[
+      checking,
+      CashFlowView(
+        accountId: 'b',
+        accountName: 'Savings',
+        currencyCode: 'USD',
+        today: LocalDate(2026, 10, 13),
+        horizonEnd: LocalDate(2026, 11, 1),
+        dueEnd: LocalDate(2026, 10, 31),
+        forecast: savings.forecast,
+        payments: const <CashEvent>[],
+        nextIncomeDate: LocalDate(2026, 11, 1),
+      ),
+    ],
+    otherAccountEvents: 1,
+  );
+}

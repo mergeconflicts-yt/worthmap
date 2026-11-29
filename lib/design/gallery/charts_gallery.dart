@@ -77,6 +77,16 @@ class ChartsGallery extends StatelessWidget {
     BillingMark(day: 20, name: 'Phone', amount: _usd(45)),
   ];
 
+  /// A second cash account: flat, to show the multi-series shape.
+  static final List<StepPoint> _savingsSteps = <StepPoint>[
+    StepPoint(label: '13 Oct', amount: _usd(15000)),
+    StepPoint(label: '20 Oct', amount: _usd(15000)),
+    StepPoint(label: '22 Oct', amount: _usd(15000)),
+    StepPoint(label: '25 Oct', amount: _usd(15000)),
+    StepPoint(label: '28 Oct', amount: _usd(15000)),
+    StepPoint(label: '30 Oct', amount: _usd(15000)),
+  ];
+
   /// The Appendix A cash flow: event days only (SCREENS X50b).
   static final List<StepPoint> _steps = <StepPoint>[
     StepPoint(label: '13 Oct', amount: _usd(6450)),
@@ -205,7 +215,14 @@ class ChartsGallery extends StatelessWidget {
             const _Heading('StepChart'),
             StepChart(
               title: 'Cash flow: 6,450 today, lowest 4,035 on 30 Oct',
-              points: _steps,
+              series: <StepSeries>[
+                StepSeries(name: 'Checking', points: _steps),
+                StepSeries(
+                  name: 'Savings',
+                  points: _savingsSteps,
+                  mark: ChartMark.inCash,
+                ),
+              ],
             ),
             const VSpace(Space.xxl),
             const _Heading('0bHero · period'),
@@ -270,7 +287,14 @@ class ChartsGallery extends StatelessWidget {
                   const VSpace(Space.xxl),
                   StepChart(
                     title: 'Cash flow: 6,450 today, lowest 4,035 on 30 Oct',
-                    points: _steps,
+                    series: <StepSeries>[
+                      StepSeries(name: 'Checking', points: _steps),
+                      StepSeries(
+                        name: 'Savings',
+                        points: _savingsSteps,
+                        mark: ChartMark.inCash,
+                      ),
+                    ],
                     hidden: true,
                   ),
                   const VSpace(Space.xxl),

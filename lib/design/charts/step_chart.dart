@@ -1,10 +1,10 @@
-// DESIGN 7.2: `StepChart` — the cash flow shape (X50b).
+// DESIGN 7.2: `StepChart` — the cash flow shape (X50b, X41d).
 //
 // The chart steps on event days only: the balance holds until the next event,
 // then moves at once. No smoothing and no daily value are drawn (SCREENS
-// X50b). DESIGN_REFERENCE 7.2: the lowest point carries the end-point mark.
-// A missing balance is a gap, never a zero. The hidden state keeps the shape
-// and masks the spoken values.
+// X50b, X41d). DESIGN_REFERENCE 7.2: the lowest point carries the end-point
+// mark. A missing balance is a gap, never a zero. The hidden state keeps the
+// shape and masks the spoken values.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -14,46 +14,70 @@ import '../../l10n/generated/app_localizations.dart';
 import '../format/hidden_amounts.dart';
 import '../format/value_presentation.dart';
 import '../theme/app_theme.dart';
+import '../tokens/space.dart';
 import '../tokens/tokens.g.dart';
 import '../typography/app_text.dart';
 import 'chart_frame.dart';
 import 'chart_tone.dart';
+import 'multi_line_chart.dart';
 
 /// One event day of a step chart. A null [amount] is Missing and leaves a gap.
 class StepPoint {
-  const StepPoint({required this.label, required this.amount});
+  const StepPoint({
+    required this.label,
+    required this.amount,
+    this.hold = false,
+  });
 
   /// The axis label, already formatted (for example "30 Oct").
   final String label;
   final Money? amount;
+
+  /// True for a point aligned to another series' date: the step holds its
+  /// balance here and the chart draws no dot, so only real event days mark.
+  final bool hold;
 }
 
-/// A step chart over [points], oldest first.
+/// One line of the chart. Every series shares the same dates.
+class StepSeries {
+  const StepSeries({
+    required this.name,
+    required this.points,
+    this.mark = ChartMark.neutral,
+  });
+
+  /// The legend name in words (an account name, for example).
+  final String name;
+  final List<StepPoint> points;
+  final ChartMark mark;
+}
+
+/// A step chart over [series], oldest first.
 class StepChart extends StatelessWidget {
   const StepChart({
     required this.title,
-    required this.points,
+    required this.series,
     this.emptyLabel,
     this.hidden,
-    this.mark = ChartMark.neutral,
     this.height = 140,
     super.key,
   });
 
   /// The one accessible name: the exact values in reading order.
   final String title;
-  final List<StepPoint> points;
+  final List<StepSeries> series;
 
   /// Shown when every point is Missing.
   final String? emptyLabel;
   final bool? hidden;
-  final ChartMark mark;
   final double height;
 
   @override
   Widget build(BuildContext context) {
     final hiddenNow = HiddenAmountsScope.resolve(context, hidden);
-    final hasValue = points.any((point) => point.amount != null);
+    final hasValue = series.any(
+      (StepSeries line) => line.points.any((StepPoint p) => p.amount != null),
+    );
     final tokens = context.tokens;
     if (!hasValue) {
       final l = AppLocalizations.of(context);
@@ -68,35 +92,54 @@ class StepChart extends StatelessWidget {
       );
     }
     final colours = ChartColours.of(context, ChartTone.onStage);
-    return ChartFrame(
-      preview: true,
-      label: hiddenNow ? amountHiddenLabel : title,
-      chart: SizedBox(
-        height: height,
-        width: double.infinity,
-        child: CustomPaint(
-          painter: _StepPainter(
-            points: points,
-            mark: colours.mark(mark),
-            base: colours.chrome.base,
-            axis: colours.chrome.axis,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        ChartFrame(
+          preview: true,
+          label: hiddenNow ? amountHiddenLabel : title,
+          chart: SizedBox(
+            height: height,
+            width: double.infinity,
+            child: CustomPaint(
+              painter: _StepPainter(
+                series: <({Color colour, List<StepPoint> points})>[
+                  for (final StepSeries line in series)
+                    (colour: colours.mark(line.mark), points: line.points),
+                ],
+                base: colours.chrome.base,
+                axis: colours.chrome.axis,
+              ),
+            ),
           ),
         ),
-      ),
+        if (series.length > 1) ...<Widget>[
+          const VSpace(Space.s),
+          Wrap(
+            spacing: Space.m,
+            runSpacing: Space.xxs,
+            children: <Widget>[
+              for (final StepSeries line in series)
+                ChartLegendItem(
+                  name: line.name,
+                  colour: colours.mark(line.mark),
+                ),
+            ],
+          ),
+        ],
+      ],
     );
   }
 }
 
 class _StepPainter extends CustomPainter {
   const _StepPainter({
-    required this.points,
-    required this.mark,
+    required this.series,
     required this.base,
     required this.axis,
   });
 
-  final List<StepPoint> points;
-  final Color mark;
+  final List<({Color colour, List<StepPoint> points})> series;
   final Color base;
   final Color axis;
 
@@ -108,25 +151,26 @@ class _StepPainter extends CustomPainter {
     var min = 0.0;
     var max = 0.0;
     var hasValue = false;
-    for (final point in points) {
-      final amount = point.amount;
-      if (amount == null) continue;
-      final value = amount.minor.toDouble();
-      if (!hasValue) {
-        min = value;
-        max = value;
-        hasValue = true;
-      } else {
-        if (value < min) min = value;
-        if (value > max) max = value;
+    for (final line in series) {
+      for (final point in line.points) {
+        final amount = point.amount;
+        if (amount == null) continue;
+        final value = amount.minor.toDouble();
+        if (!hasValue) {
+          min = value;
+          max = value;
+          hasValue = true;
+        } else {
+          if (value < min) min = value;
+          if (value > max) max = value;
+        }
       }
     }
     if (!hasValue) return;
-    final range = max - min;
-    final span = range == 0 ? 1.0 : range;
+    final span = max - min == 0 ? 1.0 : max - min;
     final plotHeight = size.height - _padTop - _padBottom;
-    final stepX =
-        points.length <= 1 ? 0.0 : (size.width - 8) / (points.length - 1);
+    final length = series.isEmpty ? 0 : series.first.points.length;
+    final stepX = length <= 1 ? 0.0 : (size.width - 8) / (length - 1);
 
     double yOf(double value) =>
         _padTop + plotHeight - ((value - min) / span) * plotHeight;
@@ -151,70 +195,86 @@ class _StepPainter extends CustomPainter {
         ..strokeWidth = 1,
     );
 
-    final line = Paint()
-      ..color = mark
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.miter;
+    // The lowest point of every series carries the end-point mark.
+    final lowest = _lowest();
 
-    // The step: hold the balance to the next event day, then move at once.
-    final path = Path();
-    int? previous;
-    for (var index = 0; index < points.length; index++) {
-      final amount = points[index].amount;
-      if (amount == null) {
-        previous = null;
-        continue;
+    for (final line in series) {
+      final paint = Paint()
+        ..color = line.colour
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.miter;
+      final path = Path();
+      StepPoint? previous;
+      for (var index = 0; index < line.points.length; index++) {
+        final point = line.points[index];
+        final amount = point.amount;
+        if (amount == null) {
+          previous = null;
+          continue;
+        }
+        final y = yOf(amount.minor.toDouble());
+        if (previous == null) {
+          path.moveTo(xOf(index), y);
+        } else {
+          path.lineTo(xOf(index), yOf(previous.amount!.minor.toDouble()));
+          path.lineTo(xOf(index), y);
+        }
+        previous = point;
       }
-      final y = yOf(amount.minor.toDouble());
-      if (previous == null) {
-        path.moveTo(xOf(index), y);
-      } else {
-        path.lineTo(xOf(index), yOf(_valueAt(previous)));
-        path.lineTo(xOf(index), y);
-      }
-      previous = index;
-    }
-    canvas.drawPath(path, line);
+      canvas.drawPath(path, paint);
 
-    // The lowest point carries the end-point mark (DESIGN 7.2).
-    final lowest = _lowestIndex();
-    for (var index = 0; index < points.length; index++) {
-      final amount = points[index].amount;
-      if (amount == null) continue;
-      final centre = Offset(xOf(index), yOf(amount.minor.toDouble()));
-      if (index == lowest) {
+      for (var index = 0; index < line.points.length; index++) {
+        final point = line.points[index];
+        final amount = point.amount;
+        if (amount == null || point.hold) continue;
+        final centre = Offset(xOf(index), yOf(amount.minor.toDouble()));
+        if (lowest != null &&
+            identical(lowest.line, line.points) &&
+            lowest.index == index) {
+          canvas.drawCircle(
+            centre,
+            GlowTokens.haloRadius,
+            Paint()
+              ..color = line.colour.withValues(
+                alpha: GlowTokens.markMaxOpacity * 0.25,
+              ),
+          );
+        }
         canvas.drawCircle(
           centre,
-          GlowTokens.haloRadius,
-          Paint()
-            ..color = mark.withValues(alpha: GlowTokens.markMaxOpacity * 0.25),
+          GlowTokens.endDotDiameter / 2,
+          Paint()..color = line.colour,
         );
       }
-      canvas.drawCircle(
-        centre,
-        GlowTokens.endDotDiameter / 2,
-        Paint()..color = mark,
-      );
     }
 
-    _label(canvas, size, points.first.label, 0, alignEnd: false);
-    _label(canvas, size, points.last.label, size.width, alignEnd: true);
+    final labels = series.isEmpty ? const <StepPoint>[] : series.first.points;
+    if (labels.isNotEmpty) {
+      _label(canvas, size, labels.first.label, 0, alignEnd: false);
+      _label(canvas, size, labels.last.label, size.width, alignEnd: true);
+    }
   }
 
-  double _valueAt(int index) => points[index].amount!.minor.toDouble();
-
-  int? _lowestIndex() {
-    int? lowest;
-    for (var index = 0; index < points.length; index++) {
-      final amount = points[index].amount;
-      if (amount == null) continue;
-      if (lowest == null || amount.minor <= points[lowest].amount!.minor) {
-        lowest = index;
+  ({int index, List<StepPoint> line})? _lowest() {
+    int? lowestIndex;
+    List<StepPoint>? lowestLine;
+    for (final line in series) {
+      for (var index = 0; index < line.points.length; index++) {
+        final amount = line.points[index].amount;
+        if (amount == null) continue;
+        if (lowestIndex == null ||
+            amount.minor < lowestLine![lowestIndex].amount!.minor) {
+          lowestIndex = index;
+          lowestLine = line.points;
+        }
       }
     }
-    return lowest;
+    if (lowestIndex == null || lowestLine == null) {
+      return null;
+    }
+    return (index: lowestIndex, line: lowestLine);
   }
 
   void _label(
@@ -238,8 +298,7 @@ class _StepPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_StepPainter oldDelegate) =>
-      oldDelegate.points != points ||
-      oldDelegate.mark != mark ||
+      oldDelegate.series != series ||
       oldDelegate.base != base ||
       oldDelegate.axis != axis;
 }

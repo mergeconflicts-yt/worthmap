@@ -4,6 +4,7 @@ library;
 import 'package:contour/core/dates.dart';
 import 'package:contour/design/design.dart';
 import 'package:contour/features/home/x03_home_first.dart';
+import 'package:contour/features/plan/x41d_cash_bank.dart';
 import 'package:contour/features/plan/x50_plan.dart';
 import 'package:contour/features/plan/x50b_cash_flow.dart';
 import 'package:contour/features/settings/x80_settings.dart';
@@ -65,6 +66,14 @@ void main() {
             gateway: FakePlanGateway(),
             cashFlow: FakeCashFlowGateway(current: cashFlowPlanRowView()),
             onOpenCashFlow: () {},
+          ),
+    ),
+    (
+      'x41d_cash_bank',
+      const Size(420, 2400),
+      (context) => X41dCashBank(
+            gateway: FakeCashFlowGateway(all: cashAccountsGoldenView()),
+            onBack: () {},
           ),
     ),
     (

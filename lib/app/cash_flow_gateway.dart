@@ -1,14 +1,15 @@
-// X50b (SPEC 4.8; flow F14): the app composition for the cash flow forecast.
+// X50b, X41d (SPEC 4.4, 4.8; flows F14, F10): the app composition for the
+// cash flow forecast.
 //
-// It reads one cash account, its balance at the read date and the unsettled
-// occurrences of the window. It writes nothing and logs nothing (AGENTS 2.6).
+// It reads the cash accounts, their balances at the read date and the
+// unsettled occurrences of the window. It writes nothing and logs nothing
+// (AGENTS 2.6).
 //
-// Cash event kinds follow SPEC 4.8: expected income is money in; bills,
-// subscriptions, premiums, EMIs, taxes, one-off payments and repeating
-// investments are money out. A dividend, a transfer and a vest are not in that
-// list, so they are not forecast here. An event applies to the account its rule
-// names, so a card charge never reaches the paying account before the statement
-// is paid (SPEC 4.8).
+// Cash event kinds follow SPEC 4.8 (DECISIONS `X50B-CASH-KINDS`): expected
+// income is money in; bills, subscriptions, premiums, EMIs, taxes, one-off
+// payments and repeating investments are money out. An event applies to the
+// account its rule names, so a card charge never reaches the paying account
+// before the statement is paid.
 library;
 
 import '../core/dates.dart';
@@ -49,6 +50,23 @@ final class SqlCashFlowGateway implements CashFlowGateway {
 
   @override
   Future<CashFlowView?> load({String? accountId}) async {
+    final all = await loadAll();
+    if (all == null) {
+      return null;
+    }
+    if (accountId == null) {
+      return all.accounts.first;
+    }
+    for (final view in all.accounts) {
+      if (view.accountId == accountId) {
+        return view;
+      }
+    }
+    return null;
+  }
+
+  @override
+  Future<CashAccountsView?> loadAll() async {
     final date = today();
     final rows = await accounts.list();
     final cash = <AccountRow>[
@@ -58,30 +76,68 @@ final class SqlCashFlowGateway implements CashFlowGateway {
     if (cash.isEmpty) {
       return null;
     }
-    final account = accountId == null
-        ? cash.first
-        : cash.where((row) => row.id == accountId).firstOrNull;
-    if (account == null) {
-      return null;
-    }
     final lookahead = addDays(date, kCashFlowLookaheadDays);
-    final rowsInWindow =
-        await occurrences.upcomingBetween(from: date, to: lookahead);
-
-    final nextIncome = _nextIncome(rowsInWindow, date);
+    final window = await occurrences.upcomingBetween(from: date, to: lookahead);
+    final nextIncome = _nextIncome(window, date);
     final horizon = nextIncome ?? addDays(date, kCashFlowFallbackDays);
+    // SPEC 4.4: due before the next income, so the income day is not due.
+    final dueEnd = nextIncome == null ? horizon : addDays(nextIncome, -1);
 
+    final views = <CashFlowView>[];
+    for (final account in cash) {
+      views.add(
+        await _view(
+          account: account,
+          window: window,
+          date: date,
+          nextIncome: nextIncome,
+          horizon: horizon,
+          dueEnd: dueEnd,
+          cashIds: <String>{for (final row in cash) row.id},
+        ),
+      );
+    }
+    var others = 0;
+    for (final row in window) {
+      final eventDate = LocalDate.tryParse(row.date);
+      if (eventDate == null || eventDate.compareTo(dueEnd) > 0) {
+        continue;
+      }
+      if (row.accountId == null ||
+          !cash.any((account) => account.id == row.accountId)) {
+        others += 1;
+      }
+    }
+    return CashAccountsView(
+      currencyCode: cash.first.currency,
+      today: date,
+      horizonEnd: horizon,
+      nextIncomeDate: nextIncome,
+      accounts: List<CashFlowView>.unmodifiable(views),
+      otherAccountEvents: others,
+    );
+  }
+
+  Future<CashFlowView> _view({
+    required AccountRow account,
+    required List<UpcomingOccurrenceRow> window,
+    required LocalDate date,
+    required LocalDate? nextIncome,
+    required LocalDate horizon,
+    required LocalDate dueEnd,
+    required Set<String> cashIds,
+  }) async {
     final events = <CashEvent>[];
     final payments = <CashEvent>[];
-    var otherAccountEvents = 0;
-    for (final row in rowsInWindow) {
+    var others = 0;
+    for (final row in window) {
       final eventDate = LocalDate.tryParse(row.date);
       if (eventDate == null) {
         continue;
       }
       if (row.accountId != account.id) {
-        if (eventDate.compareTo(horizon) <= 0) {
-          otherAccountEvents += 1;
+        if (eventDate.compareTo(dueEnd) <= 0) {
+          others += 1;
         }
         continue;
       }
@@ -98,33 +154,32 @@ final class SqlCashFlowGateway implements CashFlowGateway {
       );
       events.add(event);
       if (_kMoneyOutKinds.contains(row.kind) &&
-          eventDate.compareTo(horizon) <= 0) {
+          eventDate.compareTo(dueEnd) <= 0) {
         payments.add(event);
       }
     }
-
     final detail = await accounts.findById(
       id: account.id,
       asOf: date.toString(),
     );
     final balance = detail?.balance;
-    final currency = Currency.of(account.currency);
     return CashFlowView(
       accountId: account.id,
       accountName: account.name,
       currencyCode: account.currency,
       today: date,
       horizonEnd: horizon,
+      dueEnd: dueEnd,
       forecast: projectCashFlow(
         opening: balance is KnownBalance ? balance.amount : null,
         events: events,
         from: date,
         to: horizon,
-        currency: currency,
+        currency: Currency.of(account.currency),
       ),
       payments: List<CashEvent>.unmodifiable(payments),
       nextIncomeDate: nextIncome,
-      otherAccountEvents: otherAccountEvents,
+      otherAccountEvents: others,
     );
   }
 

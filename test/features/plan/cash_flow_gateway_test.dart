@@ -383,6 +383,62 @@ void main() {
     expect(view.forecast.lowest!.balance?.minor, 640500);
   });
 
+  test('loadAll gives the Appendix A available until 1 Nov', () async {
+    await seedAppendixA();
+    final view = await gateway.loadAll();
+    expect(view, isNotNull);
+    expect(view!.accountCount, 2);
+    expect(
+      <String>[for (final account in view.accounts) account.accountName],
+      <String>['Checking', 'Savings'],
+    );
+    expect(view.cashTotal, Money.fromMinor(2145000, Currency.usd));
+    expect(view.dueTotal, Money.fromMinor(241500, Currency.usd));
+    expect(view.availableUntil, Money.fromMinor(1903500, Currency.usd));
+    expect(view.nextIncomeDate, LocalDate(2026, 11, 1));
+    expect(view.lowest!.account.accountName, 'Checking');
+    expect(view.lowest!.point.balance?.minor, 403500);
+    expect(view.lowest!.point.date, LocalDate(2026, 10, 30));
+  });
+
+  test('a payment on the income day is not due before it', () async {
+    await seedAppendixA();
+    await addOccurrence(
+      scheduleId: _id(nextId++),
+      name: 'Insurance',
+      kind: 'premium',
+      amountMinor: 10000,
+      date: '2026-11-01',
+      accountId: _checking,
+      key: '2026-11d',
+    );
+    final view = await gateway.loadAll();
+    // The payment is in the chart on 1 Nov but not in the due total.
+    expect(view!.dueTotal, Money.fromMinor(241500, Currency.usd));
+    expect(
+      view.accounts.first.payments.where((e) => e.name == 'Insurance'),
+      isEmpty,
+    );
+    expect(
+      view.accounts.first.forecast.points.last.balance?.minor,
+      1213500,
+    );
+  });
+
+  test('a Missing balance makes cash and available Missing', () async {
+    await seedAppendixA();
+    // The Savings account has no selected anchor: its balance is Missing.
+    await vault.database.customStatement(
+      'DELETE FROM current_balance_anchors WHERE account_id = ?',
+      [_savings],
+    );
+    final view = await gateway.loadAll();
+    expect(view!.cashTotal, isNull);
+    expect(view.availableUntil, isNull);
+    expect(view.dueTotal, Money.fromMinor(241500, Currency.usd));
+    expect(view.lowest, isNull);
+  });
+
   test('a vault without a cash account returns null', () async {
     await addAccount(
       id: _visa,

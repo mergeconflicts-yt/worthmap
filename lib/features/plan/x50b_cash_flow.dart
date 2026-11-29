@@ -162,7 +162,9 @@ class _X50bCashFlowState extends State<X50bCashFlow> {
         children: <Widget>[
           StepChart(
             title: label,
-            points: points,
+            series: <StepSeries>[
+              StepSeries(name: view.accountName, points: points),
+            ],
             emptyLabel: l.x50bChartEmpty,
           ),
           if (forecast.points.any((point) => point.estimated)) ...<Widget>[

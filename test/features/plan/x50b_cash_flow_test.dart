@@ -8,6 +8,7 @@ import 'package:contour/core/dates.dart';
 import 'package:contour/core/money.dart';
 import 'package:contour/design/design.dart';
 import 'package:contour/domain/forecast/cash_forecast.dart';
+import 'package:contour/domain/periods/period_math.dart';
 import 'package:contour/features/plan/cash_flow_models.dart';
 import 'package:contour/features/plan/x50b_cash_flow.dart';
 import 'package:contour/l10n/generated/app_localizations.dart';
@@ -62,6 +63,7 @@ CashFlowView _view({bool missing = false, bool income = true, int others = 1}) {
     currencyCode: 'USD',
     today: from,
     horizonEnd: to,
+    dueEnd: addDays(to, -1),
     forecast: forecast,
     payments: <CashEvent>[
       for (final event in events)
@@ -79,6 +81,16 @@ final class FakeCashFlowGateway implements CashFlowGateway {
 
   @override
   Future<CashFlowView?> load({String? accountId}) async => current;
+
+  @override
+  Future<CashAccountsView?> loadAll() async => current == null
+      ? null
+      : CashAccountsView(
+          currencyCode: current!.currencyCode,
+          today: current!.today,
+          horizonEnd: current!.horizonEnd,
+          accounts: <CashFlowView>[current!],
+        );
 }
 
 Widget _wrap(Widget child) => MaterialApp(
