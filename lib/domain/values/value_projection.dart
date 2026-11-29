@@ -157,6 +157,26 @@ ProjectedValue projectInterest({
   );
 }
 
+/// One monthly contribution of a `contribution` rule.
+final class ContributionPart {
+  const ContributionPart({required this.date, required this.amount});
+
+  final LocalDate date;
+  final Money amount;
+}
+
+/// The two parts of the change since the last real value (X41c).
+///
+/// [contributed] is the money added; [grown] is the estimate growth on the last
+/// value and on the contributions, so the parts add up:
+/// last value + contributed + grown = the projected value.
+final class ContributionSplit {
+  const ContributionSplit({required this.contributed, required this.grown});
+
+  final Money contributed;
+  final Money grown;
+}
+
 /// SPEC 9.2 `contribution`: a pension from its last statement.
 ///
 /// Each contribution grows from its own date. The day is clamped to the month
@@ -171,9 +191,7 @@ ProjectedValue projectContribution({
   required LocalDate asOf,
   Money? employerContribution,
 }) {
-  if (contributionDay < 1 || contributionDay > 31) {
-    throw ArgumentError.value(contributionDay, 'contributionDay', '1 to 31');
-  }
+  _checkContributionDay(contributionDay);
   if (_before(asOf, lastValueDate)) {
     return const UnavailableValue(ValueUnavailable.beforeStart);
   }
@@ -183,37 +201,114 @@ ProjectedValue projectContribution({
     annualRate,
     daysBetween(lastValueDate, asOf),
   );
-  final perMonth = Decimal.fromInt(monthlyContribution.minor) +
-      Decimal.fromInt((employerContribution ?? Money.zero(currency)).minor);
-  if (perMonth != Decimal.zero) {
-    final firstMonth = LocalDate(lastValueDate.year, lastValueDate.month, 1);
-    for (var index = 0;; index++) {
-      final month = addMonths(firstMonth, index);
-      if (month.year > asOf.year ||
-          (month.year == asOf.year && month.month > asOf.month)) {
-        break;
-      }
-      final day = math.min(
-        contributionDay,
-        LocalDate.daysInMonth(month.year, month.month),
-      );
-      final date = LocalDate(month.year, month.month, day);
-      final afterLast = date.compareTo(lastValueDate) > 0;
-      final notFuture = date.compareTo(asOf) <= 0;
-      if (afterLast && notFuture) {
-        total += _grown(
-          perMonth,
-          annualRate,
-          daysBetween(date, asOf),
-        );
-      }
-    }
+  for (final part in _contributions(
+    lastValueDate: lastValueDate,
+    monthlyContribution: monthlyContribution,
+    annualRate: annualRate,
+    contributionDay: contributionDay,
+    asOf: asOf,
+    employerContribution: employerContribution,
+  )) {
+    total += _grown(
+      Decimal.fromInt(part.amount.minor),
+      annualRate,
+      daysBetween(part.date, asOf),
+    );
   }
   return EstimatedValue(
     amount: _toMoney(total, currency),
     date: asOf,
     basis: ValueBasis.contribution,
   );
+}
+
+/// X41c: the contributed part and the grown part since [lastValueDate].
+///
+/// Null when the read date is before the last value. The parts come from the
+/// same projection, so they add up to its value.
+ContributionSplit? contributionSplit({
+  required Money lastValue,
+  required LocalDate lastValueDate,
+  required Money monthlyContribution,
+  required Decimal annualRate,
+  required int contributionDay,
+  required LocalDate asOf,
+  Money? employerContribution,
+}) {
+  final projected = projectContribution(
+    lastValue: lastValue,
+    lastValueDate: lastValueDate,
+    monthlyContribution: monthlyContribution,
+    annualRate: annualRate,
+    contributionDay: contributionDay,
+    asOf: asOf,
+    employerContribution: employerContribution,
+  );
+  if (projected is! EstimatedValue) {
+    return null;
+  }
+  final contributedMinor = _contributions(
+    lastValueDate: lastValueDate,
+    monthlyContribution: monthlyContribution,
+    annualRate: annualRate,
+    contributionDay: contributionDay,
+    asOf: asOf,
+    employerContribution: employerContribution,
+  ).fold<int>(0, (sum, part) => sum + part.amount.minor);
+  final currency = lastValue.currency;
+  return ContributionSplit(
+    contributed: Money.fromMinor(contributedMinor, currency),
+    grown: Money.fromMinor(
+      projected.amount.minor - lastValue.minor - contributedMinor,
+      currency,
+    ),
+  );
+}
+
+/// The contribution dates and amounts after [lastValueDate] and up to [asOf].
+List<ContributionPart> _contributions({
+  required LocalDate lastValueDate,
+  required Money monthlyContribution,
+  required Decimal annualRate,
+  required int contributionDay,
+  required LocalDate asOf,
+  required Money? employerContribution,
+}) {
+  final currency = monthlyContribution.currency;
+  final perMonth = monthlyContribution.minor +
+      (employerContribution ?? Money.zero(currency)).minor;
+  if (perMonth == 0) {
+    return const <ContributionPart>[];
+  }
+  final parts = <ContributionPart>[];
+  final firstMonth = LocalDate(lastValueDate.year, lastValueDate.month, 1);
+  for (var index = 0;; index++) {
+    final month = addMonths(firstMonth, index);
+    if (month.year > asOf.year ||
+        (month.year == asOf.year && month.month > asOf.month)) {
+      break;
+    }
+    final day = math.min(
+      contributionDay,
+      LocalDate.daysInMonth(month.year, month.month),
+    );
+    final date = LocalDate(month.year, month.month, day);
+    if (date.compareTo(lastValueDate) > 0 && date.compareTo(asOf) <= 0) {
+      parts.add(
+        ContributionPart(
+          date: date,
+          amount: Money.fromMinor(perMonth, currency),
+        ),
+      );
+    }
+  }
+  return parts;
+}
+
+void _checkContributionDay(int day) {
+  if (day < 1 || day > 31) {
+    throw ArgumentError.value(day, 'contributionDay', '1 to 31');
+  }
 }
 
 /// SPEC 9.2 `depreciation`: straight-line from a purchase value.

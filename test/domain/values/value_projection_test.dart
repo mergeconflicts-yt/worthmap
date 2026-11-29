@@ -220,6 +220,52 @@ void main() {
         throwsArgumentError,
       );
     });
+
+    test('the split adds up to the Appendix A projection', () {
+      final split = contributionSplit(
+        lastValue: usd(2270000),
+        lastValueDate: LocalDate(2026, 7, 31),
+        monthlyContribution: usd(50000),
+        annualRate: Decimal.parse('0.05'),
+        contributionDay: 31,
+        asOf: LocalDate(2026, 10, 13),
+      );
+      expect(split, isNotNull);
+      expect(split!.contributed.minor, 100000);
+      expect(split.grown.minor, 23395);
+      expect(
+        2270000 + split.contributed.minor + split.grown.minor,
+        2393395,
+      );
+    });
+
+    test('the employer part counts as contributed', () {
+      final split = contributionSplit(
+        lastValue: usd(100000),
+        lastValueDate: LocalDate(2026, 1, 1),
+        monthlyContribution: usd(10000),
+        employerContribution: usd(5000),
+        annualRate: Decimal.zero,
+        contributionDay: 1,
+        asOf: LocalDate(2026, 3, 1),
+      );
+      expect(split!.contributed.minor, 30000);
+      expect(split.grown.minor, 0);
+    });
+
+    test('a read before the last value has no split', () {
+      expect(
+        contributionSplit(
+          lastValue: usd(100000),
+          lastValueDate: LocalDate(2026, 7, 31),
+          monthlyContribution: usd(10000),
+          annualRate: Decimal.parse('0.05'),
+          contributionDay: 31,
+          asOf: LocalDate(2026, 7, 30),
+        ),
+        isNull,
+      );
+    });
   });
 
   group('depreciation', () {
