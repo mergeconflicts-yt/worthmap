@@ -39,6 +39,9 @@ enum ChartMark {
   wants,
   invested,
   inCash,
+
+  /// DESIGN 2.4: the debt hue, for owe bars, loan lines and the loan gauge.
+  debt,
 }
 
 /// DESIGN 7.1: the neutral chart chrome for one [ChartTone].
@@ -140,6 +143,7 @@ final class ChartColours {
         ChartMark.wants => ColorTokensDark.dataCategoryWants,
         ChartMark.invested => ColorTokensDark.dataCategoryInvested,
         ChartMark.inCash => ColorTokensDark.dataCategoryInCash,
+        ChartMark.debt => ColorTokensDark.dataDebt,
       };
     }
     return switch (mark) {
@@ -162,6 +166,7 @@ final class ChartColours {
       ChartMark.wants => ColorTokensLight.dataCategoryWantsMark,
       ChartMark.invested => ColorTokensLight.dataCategoryInvestedMark,
       ChartMark.inCash => ColorTokensLight.dataCategoryInCashMark,
+      ChartMark.debt => ColorTokensLight.dataDebtMark,
     };
   }
 }

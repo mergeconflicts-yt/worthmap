@@ -11,13 +11,16 @@ import 'package:contour/features/settings/x80_settings.dart';
 import 'package:contour/features/settings/x86_privacy.dart';
 import 'package:contour/features/start/x01_welcome.dart';
 import 'package:contour/features/start/x02_lock.dart';
+import 'package:contour/features/wealth/owe_models.dart';
 import 'package:contour/features/wealth/x40_wealth.dart';
+import 'package:contour/features/wealth/x46_owe.dart';
 import 'package:contour/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../features/plan/fake_cash_flow_gateway.dart';
 import '../../features/plan/fake_plan_gateway.dart';
+import '../../features/wealth/fake_owe_gateway.dart';
 import '../../features/wealth/fake_wealth_gateway.dart';
 import 'golden_harness.dart';
 
@@ -66,6 +69,15 @@ void main() {
             gateway: FakePlanGateway(),
             cashFlow: FakeCashFlowGateway(current: cashFlowPlanRowView()),
             onOpenCashFlow: () {},
+          ),
+    ),
+    (
+      'x46_owe',
+      const Size(420, 2600),
+      (context) => X46Owe(
+            gateway: _GoldenOweGateway(),
+            onBack: () {},
+            view: oweGoldenView(),
           ),
     ),
     (
@@ -309,4 +321,9 @@ void main() {
       }
     }
   }
+}
+
+final class _GoldenOweGateway implements OweGateway {
+  @override
+  Future<OweView> load() async => oweGoldenView();
 }

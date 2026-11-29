@@ -202,6 +202,28 @@ final class PaymentReadRepository {
     return row.data['n'] as int;
   }
 
+  /// SPEC 4.10, X46: the fees recorded in a range, as a positive amount.
+  ///
+  /// A fee is money out with `kind = 'fee'`. No fee in the range is a real
+  /// zero.
+  Future<int> feeTotal({
+    required String from,
+    required String to,
+    required String currency,
+  }) async {
+    final row = await _db.customSelect(
+      'SELECT COALESCE(SUM(-t.amount_minor), 0) AS total FROM transactions t '
+      "WHERE t.deleted_at IS NULL AND t.kind = 'fee' "
+      'AND t.date >= ? AND t.date <= ? AND t.currency = ?',
+      variables: <Variable<Object>>[
+        Variable<String>(from),
+        Variable<String>(to),
+        Variable<String>(currency),
+      ],
+    ).getSingle();
+    return row.data['total'] as int;
+  }
+
   /// The full payment for X39, or null when it is absent or deleted.
   Future<PaymentDetailRow?> detail(String id) async {
     final row = await _db.customSelect(

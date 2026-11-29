@@ -188,6 +188,27 @@ final class MissingBalance extends AccountBalance {
   const MissingBalance();
 }
 
+/// X46, X48: one card statement (immutable evidence).
+final class CardStatementRow {
+  const CardStatementRow({
+    required this.id,
+    required this.accountId,
+    required this.closeDate,
+    required this.dueDate,
+    required this.fullAmountMinor,
+    required this.minimumMinor,
+    required this.currency,
+  });
+
+  final String id;
+  final String accountId;
+  final String closeDate;
+  final String dueDate;
+  final int fullAmountMinor;
+  final int minimumMinor;
+  final String currency;
+}
+
 /// Account reads and prepared writes.
 final class AccountRepository {
   AccountRepository({
@@ -432,6 +453,32 @@ final class AccountRepository {
         )
         .getSingle();
     return row.data['d'] as String?;
+  }
+
+  /// X46, X48: the newest statement of one card, or null when none is stored.
+  ///
+  /// A statement is immutable evidence (DATABASE_DESIGN 4.2); the newest close
+  /// date is the current one.
+  Future<CardStatementRow?> latestCardStatement(String accountId) async {
+    final row = await _db.customSelect(
+      'SELECT id, account_id, close_date, due_date, full_amount_minor, '
+      'minimum_minor, currency FROM card_statements '
+      'WHERE account_id = ? AND deleted_at IS NULL '
+      'ORDER BY close_date DESC, created_at DESC LIMIT 1',
+      variables: <Variable<Object>>[Variable(accountId)],
+    ).getSingleOrNull();
+    if (row == null) {
+      return null;
+    }
+    return CardStatementRow(
+      id: row.data['id'] as String,
+      accountId: row.data['account_id'] as String,
+      closeDate: row.data['close_date'] as String,
+      dueDate: row.data['due_date'] as String,
+      fullAmountMinor: row.data['full_amount_minor'] as int,
+      minimumMinor: row.data['minimum_minor'] as int,
+      currency: row.data['currency'] as String,
+    );
   }
 
   /// The live value rule of [accountId], or null when none is stored.

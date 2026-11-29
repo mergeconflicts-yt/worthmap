@@ -396,6 +396,17 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
 - Acceptance: the Appendix A figures match; an empty type shows None
   recorded; the row opens X47 or X48; goldens.
 - Evidence: widget tests, goldens. Reviewer: product and finance + design.
+- Status (2026-11-29): built (`x46_owe.dart`, `owe_models.dart`,
+  `SqlOweGateway`). The owed total, the split bar with largest-remainder
+  shares, the debt facts, one loan card with the `RingMeter` paid-off gauge,
+  one card card with the statement and limit bar, and the empty other type.
+  `AccountRepository.latestCardStatement` and
+  `PaymentReadRepository.feeTotal` are new reads. `ChartMark.debt` maps the
+  existing `data.debt` token. DECISIONS `X46-DEBT-FACTS`. Tests: the gateway
+  (3) with the Appendix A debts, the screen (4), and four goldens.
+- Remaining: the loan and card rows open X47 and X48 when P4-06 and P4-07
+  land; the interest part of "Interest and fees" waits for the P4-06
+  schedule.
 
 ### P4-06 — Loan detail (X47)
 

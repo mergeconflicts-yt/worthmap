@@ -76,8 +76,10 @@ import '../features/spending/x39_payment_detail.dart';
 import '../features/spending/x84_rules.dart';
 import '../features/start/x01_welcome.dart';
 import '../features/start/x02_lock.dart';
+import '../features/wealth/owe_models.dart';
 import '../features/wealth/wealth_models.dart';
 import '../features/wealth/x40_wealth.dart';
+import '../features/wealth/x46_owe.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'import_intake.dart';
 import 'payments_gateway.dart';
@@ -96,6 +98,7 @@ enum AppRoute {
   carDetail('/x41e', 'X41e'),
   cashFlow('/x50b', 'X50b'),
   cashBank('/x41d', 'X41d'),
+  owe('/x46', 'X46'),
   paymentAdd('/x20', 'X20'),
   transferAdd('/x26', 'X26'),
   voiceCapture('/x24', 'X24'),
@@ -183,6 +186,7 @@ final class ContourRouter {
     WealthGateway? wealth,
     PlanGateway? plan,
     CashFlowGateway? cashFlow,
+    OweGateway? owe,
     ImportGateway? imports,
     ImportFileIntake? importFiles,
     ImportPasswordVault? importPasswords,
@@ -216,6 +220,7 @@ final class ContourRouter {
         _wealth = wealth ?? const UnavailableWealthGateway(),
         _plan = plan ?? const UnavailablePlanGateway(),
         _cashFlow = cashFlow ?? const UnavailableCashFlowGateway(),
+        _owe = owe ?? const UnavailableOweGateway(),
         _imports = imports ?? const UnavailableImportGateway(),
         _importFiles = importFiles ?? const PlatformImportFileIntake(),
         _importPasswords = importPasswords;
@@ -241,6 +246,9 @@ final class ContourRouter {
 
   /// The X50b port. The default is the unavailable state.
   final CashFlowGateway _cashFlow;
+
+  /// The X46 port. The default is the unavailable state.
+  final OweGateway _owe;
 
   /// The vehicle port for X42b. The default is the unavailable state.
   final VehicleGateway _vehicles;
@@ -642,6 +650,18 @@ final class ContourRouter {
                 '${AppRoute.cashFlow.path}?account=$accountId',
               ),
               onOpenCalendar: () => context.go(AppRoute.plan.path),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoute.owe.path,
+          name: AppRoute.owe.screenId,
+          builder: (context, state) => _screenScaffold(
+            AppRoute.owe,
+            X46Owe(
+              gateway: _owe,
+              onBack: () => _closeOrHome(context),
+              onAdd: () => context.push(AppRoute.addAsset.path),
             ),
           ),
         ),
