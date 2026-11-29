@@ -4,6 +4,7 @@ library;
 export 'charts/area_line_chart.dart';
 export 'charts/billing_strip.dart';
 export 'charts/brand_mark.dart';
+export 'charts/bubble_pack.dart';
 export 'charts/chart_frame.dart';
 export 'charts/chart_tone.dart';
 export 'charts/chart_values.dart';

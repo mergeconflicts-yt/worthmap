@@ -2,6 +2,7 @@ import 'package:contour/core/money.dart';
 import 'package:flutter/widgets.dart';
 
 import '../charts/billing_strip.dart';
+import '../charts/bubble_pack.dart';
 import '../charts/chart_frame.dart';
 import '../charts/chart_tone.dart';
 import '../charts/period_bar_chart.dart';
@@ -211,6 +212,58 @@ class ChartsGallery extends StatelessWidget {
             const VSpace(Space.xxl),
             const _Heading('BillingStrip · empty'),
             _emptyBilling(),
+            const VSpace(Space.xxl),
+            const _Heading('BubblePack'),
+            const BubblePack(
+              spokenLabel:
+                  'VTI 38,000 today +96. NVDA 31,200 today +343. BND 15,000 '
+                  'today +15. Cash 6,000. GLD 4,800 today -14. JNJ 2,400 '
+                  'today +5.',
+              items: <BubbleItem>[
+                BubbleItem(
+                  key: 'VTI',
+                  label: 'VTI',
+                  valueMinor: 3800000,
+                  changeMinor: 9600,
+                ),
+                BubbleItem(
+                  key: 'NVDA',
+                  label: 'NVDA',
+                  valueMinor: 3120000,
+                  changeMinor: 34300,
+                ),
+                BubbleItem(
+                  key: 'BND',
+                  label: 'BND',
+                  valueMinor: 1500000,
+                  changeMinor: 1500,
+                ),
+                BubbleItem(
+                  key: 'Cash',
+                  label: 'Cash',
+                  valueMinor: 600000,
+                ),
+                BubbleItem(
+                  key: 'GLD',
+                  label: 'GLD',
+                  valueMinor: 480000,
+                  changeMinor: -1400,
+                ),
+                BubbleItem(
+                  key: 'JNJ',
+                  label: 'JNJ',
+                  valueMinor: 240000,
+                  changeMinor: 500,
+                ),
+              ],
+            ),
+            const VSpace(Space.xxl),
+            const _Heading('BubblePack · empty'),
+            const BubblePack(
+              spokenLabel: 'No holdings',
+              emptyLabel: 'None recorded',
+              items: <BubbleItem>[],
+            ),
             const VSpace(Space.xxl),
             const _Heading('StepChart'),
             StepChart(
