@@ -258,6 +258,20 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 - The chart steps on event days only (DESIGN_REFERENCE 7.2) and the lowest
   point carries the end-point mark.
 
+### X48-CARD-GAPS
+
+- Decision (2026-11-29, owner delegated this session). Three X48 rows have no
+  complete source:
+  - **Statement closes** is the newest statement's close date plus one month
+    (only when it is after today). The card stores the statement day, but the
+    close date of the next statement needs a schedule the vault does not hold;
+    a card without a statement shows Missing.
+  - **Interest and fees** is the fees recorded on the card this year
+    (`kind = 'fee'`). No charge recorded is a real zero for recorded charges.
+  - **Instalment plans** shows "None recorded": no instalment read exists.
+- "Pay this card" opens X26 without a preselected target. The transfer route
+  takes no target parameter yet; a preselected card needs its own change.
+
 ### X47-SCHEDULE-ROUNDING
 
 - Conflict (found 2026-11-29). SCREENS X47 shows the next four payments in
