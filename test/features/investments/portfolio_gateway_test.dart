@@ -215,13 +215,13 @@ void main() {
 
     expect(
       <String>[for (final c in view.currencies) c.code],
-      <String>['INR', 'TWD', 'USD'],
+      <String>['USD', 'INR', 'TWD'],
     );
     expect(
       <String>[
         for (final c in view.currencies) c.share.value.toStringAsFixed(1),
       ],
-      <String>['9.7', '7.4', '82.9'],
+      <String>['82.9', '9.7', '7.4'],
     );
   });
 
