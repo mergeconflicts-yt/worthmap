@@ -338,7 +338,7 @@ class _X43InvestmentsState extends State<X43Investments> {
             keptCount,
             hidden,
           ),
-          if (!_filter.isDefault) ...<Widget>[
+          if (_filter.isFiltered) ...<Widget>[
             const VSpace(Space.xs),
             Text(
               _filterSummary(l, view),
@@ -420,9 +420,9 @@ class _X43InvestmentsState extends State<X43Investments> {
       AppIconButton(
         key: const ValueKey<String>('x43-filter'),
         icon: AppIcons.filter,
-        semanticLabel: _filter.isDefault ? l.x43Filter : l.x43FilterActive,
+        semanticLabel: _filter.isFiltered ? l.x43FilterActive : l.x43Filter,
         variant: AppIconButtonVariant.plain,
-        dot: !_filter.isDefault,
+        dot: _filter.isFiltered,
         onPressed: () => _openFilter(l, view),
       ),
     ];
@@ -465,7 +465,7 @@ class _X43InvestmentsState extends State<X43Investments> {
     bool hidden,
   ) {
     final tokens = context.tokens;
-    final caption = _filter.isDefault
+    final caption = !_filter.isFiltered
         ? l.x43HoldingsCount(count)
         : l.x43ShareOf(
             value == null
