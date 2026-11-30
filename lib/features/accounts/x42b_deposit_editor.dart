@@ -26,6 +26,7 @@ class X42bDepositEditor extends StatefulWidget {
     required this.onSaved,
     this.today,
     this.controller,
+    this.currencyCode = 'USD',
     super.key,
   });
 
@@ -36,6 +37,9 @@ class X42bDepositEditor extends StatefulWidget {
 
   /// Save success: returns the new account to the caller, selected.
   final ValueChanged<AccountSummary> onSaved;
+
+  /// The account currency default (the main currency).
+  final String currencyCode;
 
   /// The local date for the default start and the preview.
   final LocalDate? today;
@@ -50,7 +54,11 @@ class X42bDepositEditor extends StatefulWidget {
 class _X42bDepositEditorState extends State<X42bDepositEditor> {
   late final LocalDate _today = widget.today ?? _localToday();
   late final DepositSetupController _controller = widget.controller ??
-      DepositSetupController(gateway: widget.gateway, today: _today);
+      DepositSetupController(
+        gateway: widget.gateway,
+        today: _today,
+        currencyCode: widget.currencyCode,
+      );
   late final TextEditingController _nameField =
       TextEditingController(text: _controller.name);
   late final TextEditingController _rateField =

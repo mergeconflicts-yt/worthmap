@@ -17,10 +17,17 @@ import '../../l10n/generated/app_localizations.dart';
 
 /// X80: Settings, five cards with icon rows.
 class X80Settings extends StatelessWidget {
-  const X80Settings({required this.onClose, super.key});
+  const X80Settings({
+    required this.onClose,
+    this.currencyCode = 'USD',
+    super.key,
+  });
 
   /// Back. The route supplies it, so a screen opened directly still leaves.
   final VoidCallback onClose;
+
+  /// The chosen main currency (SPEC 4.4).
+  final String currencyCode;
 
   @override
   Widget build(BuildContext context) {
@@ -110,7 +117,7 @@ class X80Settings extends StatelessWidget {
               row(
                 icon: AppIcons.bank,
                 name: l.x80MainCurrency,
-                value: 'USD',
+                value: currencyCode,
               ),
               row(
                 icon: AppIcons.card,

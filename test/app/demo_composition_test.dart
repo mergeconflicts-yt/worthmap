@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:contour/app/app.dart';
-import 'package:contour/app/demo/demo_composition.dart';
+import 'package:contour/app/composition/app_composition.dart';
 import 'package:contour/design/design.dart';
 import 'package:contour/features/history/c06_history.dart';
 import 'package:contour/features/spending/x30_spending.dart';
@@ -15,7 +15,7 @@ void main() {
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(600, 3200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    final router = await DemoComposition.build();
+    final router = await AppComposition.build();
     await tester.pumpWidget(ContourApp(router: router));
     await tester.pumpAndSettle();
 
@@ -36,7 +36,7 @@ void main() {
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(600, 3400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    final router = await DemoComposition.build();
+    final router = await AppComposition.build();
     await tester.pumpWidget(ContourApp(router: router));
     await tester.pumpAndSettle();
 

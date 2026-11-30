@@ -25,6 +25,7 @@ class X42bCardEditor extends StatefulWidget {
     required this.onSaved,
     this.today,
     this.controller,
+    this.currencyCode = 'USD',
     super.key,
   });
 
@@ -37,6 +38,9 @@ class X42bCardEditor extends StatefulWidget {
   final ValueChanged<AccountSummary> onSaved;
   final LocalDate? today;
 
+  /// The account currency default (the main currency).
+  final String currencyCode;
+
   /// Test and golden seam: a prepared draft. The caller owns it.
   final CardSetupController? controller;
 
@@ -45,8 +49,11 @@ class X42bCardEditor extends StatefulWidget {
 }
 
 class _X42bCardEditorState extends State<X42bCardEditor> {
-  late final CardSetupController _controller =
-      widget.controller ?? CardSetupController(gateway: widget.gateway);
+  late final CardSetupController _controller = widget.controller ??
+      CardSetupController(
+        gateway: widget.gateway,
+        currencyCode: widget.currencyCode,
+      );
   late final TextEditingController _nameField =
       TextEditingController(text: _controller.name);
   late final TextEditingController _limitField =

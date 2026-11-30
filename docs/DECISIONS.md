@@ -3813,3 +3813,98 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   first `--update-goldens` run, and no diff can prove that a baseline did not
   silently change. If the review evidence must be auditable in git, revert
   this entry and commit the images again.
+
+### DEV-REAL-SIMULATOR-APP
+
+- Decision (2026-11-30, owner asked for the real app from scratch in the
+  simulator). A new debug entry point `lib/main_real.dart` starts the full
+  app over an empty persistent vault in the app container. The shared
+  `AppComposition` (moved from `DemoComposition`) takes `seed`,
+  `syntheticSamples`, `gallery` and `initialLocation`. The demo keeps its
+  synthetic seed; the real entry passes empty settings.
+
+- The vault uses `UnverifiedOpenCipher` and a Keychain-held key
+  (`SecureKeyStore`, `WhenUnlockedThisDeviceOnly`). It is not encrypted: no
+  SQLCipher build exists (gate DB-A, `T07-CIPHER-BUILD`) and PF-01 stays
+  open. The entry is debug-only; a release build falls back to the release
+  app in `main.dart` and never opens this vault.
+
+- The vault lives in the app-support directory (`path_provider 2.1.6`,
+  Flutter Authors, BSD-3-Clause, no network). The composition inserts the
+  main currency row (USD) before the first read and no other demo row.
+
+- First start opens X01. Start opens the designed first-run Home X03 until
+  the first account exists. `HomeHost` reads the account count and switches
+  to X10 in the same session after Save (no restart). The tab bar is present.
+  Home and Spending open the expense form; Wealth and Plan open the X29 Add
+  chooser (Account, Expense, Income, Transfer, Import) per SPEC 5.3. Add more
+  accounts from Wealth: tap a type row that shows "None yet".
+
+- Run: `flutter run -t lib/main_real.dart` on a simulator. Data survives
+  restarts. Delete the app from the simulator to start from scratch.
+
+- Files: `lib/main_real.dart`, `lib/app/real/real_bootstrap.dart`,
+  `lib/app/composition/app_composition.dart`, `lib/app/router.dart`,
+  `lib/features/add/x29_add_chooser.dart`, `lib/features/home/home_host.dart`,
+  `lib/features/home/x03_home_first.dart`,
+  `lib/features/home/x10_home.dart`,
+  `lib/features/accounts/account_setup_controller.dart` (a disposed screen no
+  longer gets a late draft notification), l10n (`devAppStarting`,
+  `devAppFailed`, `x29*`), `test/app/real_composition_test.dart`,
+  `test/features/add/x29_add_chooser_test.dart`,
+  `test/features/home/home_host_test.dart`,
+  `test/features/home/x10_home_test.dart`, `test/app/router_test.dart`,
+  `integration_test/real_app_test.dart` (it adds a bank account and asserts
+  the X10 switch).
+
+- Still open: PF-01, DB-A, `T07-CIPHER-BUILD`, S06 (Keychain device
+  evidence). The X29 first-row 2 pt section edge waits for a size token and a
+  `SelectRow` variant; the sheet uses the icon tile only.
+
+### MAIN-CURRENCY-CHOICE
+
+- Decision (2026-11-30, owner asked to change the main currency on Start).
+  X01 now opens a chooser sheet with the v1 currencies (USD, EUR, GBP, JPY,
+  INR, TWD; the same set the account forms offer). The starting value comes
+  from the device region (`defaultMainCurrency`), else USD.
+
+- The choice is stored in `main-currency` next to the vault (one code, no
+  personal data). Start writes the choice and rebuilds the routes with the
+  same open vault, so Home, Spending, Wealth, Plan, Settings and the X03 date
+  line use the new currency in the same session. The account forms default to
+  it. The person can still set a different currency on one account.
+
+- Files: `lib/app/main_currency.dart`, `lib/app/real/real_bootstrap.dart`,
+  `lib/app/composition/app_composition.dart`, `lib/app/router.dart`,
+  `lib/features/start/x01_welcome.dart`, `lib/features/home/x03_home_first.dart`,
+  `lib/features/home/home_host.dart`, `lib/features/settings/x80_settings.dart`,
+  the six account editors and their setup controllers, l10n (`x01Currency*`,
+  `currency*`), `test/app/main_currency_test.dart`,
+  `test/features/start/x01_welcome_test.dart`; the device test chooses EUR and
+  adds an account in EUR.
+
+- Still open: FX conversion. Totals assume accounts use the main currency;
+  a cross-currency account total is not converted (no rate source in this
+  build). The account form still offers the other codes. A mixed-currency
+  total must become Missing or convert at the item date rate when the FX
+  read lands (SPEC 4.4).
+
+### HOME-QUICK-LOOK-TARGETS
+
+- Decision (2026-11-30, owner asked for tappable Quick look tiles). The four
+  X10 tiles open their pages:
+  - Cash → Wealth (X40), where the cash and bank group sits.
+  - Card bill → the one card's detail (X48) when the summary has one card;
+    otherwise What you owe (X46).
+  - Investments → X43.
+  - Subscriptions → Repeating (X34).
+
+- `HomeTile` gained an optional `onTap` (AppInteraction gives focus, hover and
+  keyboard activation). `HomeSummary.cardAccountId` carries the one card's id;
+  null with no card or more than one.
+
+- Files: `lib/design/components/rows/home_tile_grid.dart`,
+  `lib/features/home/home_models.dart`, `lib/features/home/home_host.dart`,
+  `lib/features/home/x10_home.dart`, `lib/app/home_gateway.dart`,
+  `lib/app/router.dart`, `test/features/home/x10_home_test.dart`; the device
+  test opens Investments from the Home tile.

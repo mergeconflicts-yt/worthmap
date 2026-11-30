@@ -17,12 +17,15 @@ enum VehicleSetupStatus { editing, saving, saved, failed }
 
 /// The vehicle draft and its save state.
 final class VehicleSetupController extends ChangeNotifier {
-  VehicleSetupController({required this.gateway});
+  VehicleSetupController({
+    required this.gateway,
+    String currencyCode = 'USD',
+  }) : _currencyCode = currencyCode;
 
   final VehicleGateway gateway;
 
   String _name = '';
-  String _currencyCode = 'USD';
+  String _currencyCode;
   String _valueText = '';
   String _rateText = '';
   bool _includeInNetWorth = true;

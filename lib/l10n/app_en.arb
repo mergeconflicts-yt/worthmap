@@ -56,9 +56,50 @@
   "@x01CurrencyLine": {
     "description": "X01 currency row grey line."
   },
-  "x01CurrencySpoken": "Your main currency: US dollar (USD). Change",
+  "x01CurrencySpoken": "Your main currency: {name}. Change",
   "@x01CurrencySpoken": {
-    "description": "X01 currency row semantic label."
+    "description": "X01 currency row semantic label.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "x01CurrencySheetTitle": "Main currency",
+  "@x01CurrencySheetTitle": {
+    "description": "X01 currency chooser sheet title."
+  },
+  "x01CurrencySheetSpoken": "Main currency. Choose one.",
+  "@x01CurrencySheetSpoken": {
+    "description": "X01 currency chooser sheet spoken name."
+  },
+  "x01CurrencySelected": "Selected",
+  "@x01CurrencySelected": {
+    "description": "X01 currency chooser row for the current currency."
+  },
+  "currencyUsd": "US dollar",
+  "@currencyUsd": {
+    "description": "Name of USD."
+  },
+  "currencyEur": "Euro",
+  "@currencyEur": {
+    "description": "Name of EUR."
+  },
+  "currencyGbp": "British pound",
+  "@currencyGbp": {
+    "description": "Name of GBP."
+  },
+  "currencyJpy": "Japanese yen",
+  "@currencyJpy": {
+    "description": "Name of JPY."
+  },
+  "currencyInr": "Indian rupee",
+  "@currencyInr": {
+    "description": "Name of INR."
+  },
+  "currencyTwd": "New Taiwan dollar",
+  "@currencyTwd": {
+    "description": "Name of TWD."
   },
   "x01Start": "Start",
   "@x01Start": {
@@ -3226,6 +3267,14 @@
   "@demoFailed": {
     "description": "P29 debug demo entry (never in a release build)."
   },
+  "devAppStarting": "Starting the app…",
+  "@devAppStarting": {
+    "description": "DEV-REAL-SIMULATOR-APP start state (debug build only)."
+  },
+  "devAppFailed": "The app did not start.",
+  "@devAppFailed": {
+    "description": "DEV-REAL-SIMULATOR-APP failure state (debug build only)."
+  },
   "demoGoTo": "Go to",
   "@demoGoTo": {
     "description": "P29 demo-only Home card (debug build)."
@@ -3832,6 +3881,63 @@
   "tabAdd": "Add",
   "@tabAdd": {
     "description": "Tab bar Add control spoken name."
+  },
+  "x29Title": "Add",
+  "@x29Title": {
+    "description": "X29 Add chooser sheet title (SPEC 5.3)."
+  },
+  "x29Spoken": "Add, from {section}",
+  "@x29Spoken": {
+    "description": "X29 sheet spoken name, with the opener section.",
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "x29Account": "Something you own or owe",
+  "@x29Account": {
+    "description": "X29 first row name (X42)."
+  },
+  "x29AccountLine": "Account, investment, deposit, loan, card, asset",
+  "@x29AccountLine": {
+    "description": "X29 first row line."
+  },
+  "x29Expense": "Expense",
+  "@x29Expense": {
+    "description": "X29 expense row name (X20)."
+  },
+  "x29ExpenseLine": "Amount first, 3 taps",
+  "@x29ExpenseLine": {
+    "description": "X29 expense row line."
+  },
+  "x29Income": "Income",
+  "@x29Income": {
+    "description": "X29 income row name (X20)."
+  },
+  "x29IncomeLine": "Salary, bonus, other money in",
+  "@x29IncomeLine": {
+    "description": "X29 income row line."
+  },
+  "x29Transfer": "Transfer",
+  "@x29Transfer": {
+    "description": "X29 transfer row name (X26)."
+  },
+  "x29TransferLine": "Between your own accounts",
+  "@x29TransferLine": {
+    "description": "X29 transfer row line."
+  },
+  "x29Import": "Import a file",
+  "@x29Import": {
+    "description": "X29 import row name (X63)."
+  },
+  "x29ImportLine": "Statement, positions, receipt",
+  "@x29ImportLine": {
+    "description": "X29 import row line."
+  },
+  "x29Caption": "The first choice is something you own or owe.",
+  "@x29Caption": {
+    "description": "X29 sheet caption."
   },
   "sectionNotAvailable": "Not available in this version.",
   "@sectionNotAvailable": {

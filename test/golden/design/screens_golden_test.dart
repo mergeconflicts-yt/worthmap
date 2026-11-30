@@ -213,7 +213,7 @@ void main() {
       l.x01CurrencyCardMeta,
       l.x01CurrencyName,
       l.x01CurrencyLine,
-      l.x01CurrencySpoken,
+      l.x01CurrencySpoken('US dollar (USD)'),
       l.x01Start,
       l.x01Caption,
       l.x02Locked,

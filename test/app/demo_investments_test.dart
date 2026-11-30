@@ -5,7 +5,7 @@
 // row.
 
 import 'package:contour/app/app.dart';
-import 'package:contour/app/demo/demo_composition.dart';
+import 'package:contour/app/composition/app_composition.dart';
 import 'package:contour/core/money.dart';
 import 'package:contour/design/design.dart';
 import 'package:flutter/material.dart';
@@ -15,7 +15,7 @@ void main() {
   testWidgets('the demo portfolio opens from the Wealth tile', (tester) async {
     await tester.binding.setSurfaceSize(const Size(420, 4600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    final router = await DemoComposition.build();
+    final router = await AppComposition.build();
     await tester.pumpWidget(ContourApp(router: router));
     await tester.pumpAndSettle();
 

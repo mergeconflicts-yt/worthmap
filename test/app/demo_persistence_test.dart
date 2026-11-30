@@ -5,7 +5,7 @@
 // must not seed again.
 import 'dart:io';
 
-import 'package:contour/app/demo/demo_composition.dart';
+import 'package:contour/app/composition/app_composition.dart';
 import 'package:contour/data/db/db.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -22,7 +22,7 @@ void main() {
       final path = '${directory.path}/contour-demo.db';
 
       late Vault first;
-      await DemoComposition.build(
+      await AppComposition.build(
         dbPath: path,
         onVault: (Vault vault) => first = vault,
       );
@@ -33,7 +33,7 @@ void main() {
 
       // A second build opens the same file. No seed runs twice.
       late Vault second;
-      await DemoComposition.build(
+      await AppComposition.build(
         dbPath: path,
         onVault: (Vault vault) => second = vault,
       );

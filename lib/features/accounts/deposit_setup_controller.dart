@@ -46,7 +46,9 @@ final class DepositSetupController extends ChangeNotifier {
   DepositSetupController({
     required this.gateway,
     required this.today,
-  }) : _start = today;
+    String currencyCode = 'USD',
+  })  : _start = today,
+        _currencyCode = currencyCode;
 
   final DepositGateway gateway;
 
@@ -54,7 +56,7 @@ final class DepositSetupController extends ChangeNotifier {
   final LocalDate today;
 
   String _name = '';
-  String _currencyCode = 'USD';
+  String _currencyCode;
   String _amountText = '';
   String _rateText = '';
   Compounding _compounding = Compounding.monthly;

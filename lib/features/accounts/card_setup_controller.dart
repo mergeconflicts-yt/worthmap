@@ -17,12 +17,15 @@ enum CardSetupStatus { editing, saving, saved, failed }
 
 /// The card draft and its save state.
 final class CardSetupController extends ChangeNotifier {
-  CardSetupController({required this.gateway});
+  CardSetupController({
+    required this.gateway,
+    String currencyCode = 'USD',
+  }) : _currencyCode = currencyCode;
 
   final CardGateway gateway;
 
   String _name = '';
-  String _currencyCode = 'USD';
+  String _currencyCode;
   String _balanceText = '';
   String _limitText = '';
   String _statementDayText = '';

@@ -23,6 +23,7 @@ class X42bPensionEditor extends StatefulWidget {
     required this.onSaved,
     this.today,
     this.controller,
+    this.currencyCode = 'USD',
     super.key,
   });
 
@@ -33,6 +34,9 @@ class X42bPensionEditor extends StatefulWidget {
 
   /// Save success: returns the new account to the caller, selected.
   final ValueChanged<AccountSummary> onSaved;
+
+  /// The account currency default (the main currency).
+  final String currencyCode;
 
   /// The local date for the default statement date.
   final LocalDate? today;
@@ -47,7 +51,11 @@ class X42bPensionEditor extends StatefulWidget {
 class _X42bPensionEditorState extends State<X42bPensionEditor> {
   late final LocalDate _today = widget.today ?? _localToday();
   late final PensionSetupController _controller = widget.controller ??
-      PensionSetupController(gateway: widget.gateway, today: _today);
+      PensionSetupController(
+        gateway: widget.gateway,
+        today: _today,
+        currencyCode: widget.currencyCode,
+      );
   late final TextEditingController _nameField =
       TextEditingController(text: _controller.name);
   late final TextEditingController _contributionField =

@@ -15,6 +15,8 @@
 //   - the gallery is a debug-only route.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -42,11 +44,12 @@ import '../features/add/transfer_models.dart';
 import '../features/add/voice/x24_voice_capture.dart';
 import '../features/add/x20_add_payment.dart';
 import '../features/add/x26_transfer.dart';
+import '../features/add/x29_add_chooser.dart';
 import '../features/history/c06_history.dart';
 import '../features/history/history_models.dart';
+import '../features/home/home_host.dart';
 import '../features/home/home_models.dart';
 import '../features/home/x03_home_first.dart';
-import '../features/home/x10_home.dart';
 import '../features/import/import_models.dart';
 import '../features/import/x63_import.dart';
 import '../features/inbox/inbox_models.dart';
@@ -207,7 +210,11 @@ final class ContourRouter {
     String? initialLocation,
     Widget? gallery,
     bool demoEntries = false,
+    String mainCurrency = 'USD',
+    Future<void> Function(String code)? onStartFromWelcome,
   })  : _initialLocation = initialLocation ?? AppRoute.welcome.path,
+        _mainCurrency = mainCurrency,
+        _onStartFromWelcome = onStartFromWelcome,
         _demoEntries = demoEntries,
         _gallery = gallery,
         _gate = gate ?? const AlwaysOpenGate(),
@@ -332,6 +339,12 @@ final class ContourRouter {
   /// The X64 password vault. Null keeps the password in the dialog only.
   final ImportPasswordVault? _importPasswords;
 
+  /// The chosen main currency (SPEC 4.4).
+  final String _mainCurrency;
+
+  /// Saves the X01 choice and opens Home. Null keeps the debug jump.
+  final Future<void> Function(String code)? _onStartFromWelcome;
+
   /// The first route. The demo composition starts on the gallery.
   final String _initialLocation;
 
@@ -388,7 +401,13 @@ final class ContourRouter {
         return AppRoute.lock.path;
       },
       routes: [
-        _route(AppRoute.welcome, const X01Welcome()),
+        _route(
+          AppRoute.welcome,
+          X01Welcome(
+            currencyCode: _mainCurrency,
+            onStart: _onStartFromWelcome,
+          ),
+        ),
         _route(AppRoute.lock, const X02Lock()),
         GoRoute(
           path: AppRoute.home.path,
@@ -403,12 +422,34 @@ final class ContourRouter {
                     onAddPayment: _demoEntries
                         ? () => context.push(AppRoute.paymentAdd.path)
                         : null,
+                    currencyCode: _mainCurrency,
                   )
-                : X10Home(
+                : HomeHost(
                     gateway: _home,
                     onInbox: () => context.push(AppRoute.inbox.path),
                     onSettings: () => context.push(AppRoute.settings.path),
                     onSpending: () => context.push(AppRoute.spending.path),
+                    currencyCode: _mainCurrency,
+                    onCash: () => selectTab(Section.wealth, context),
+                    onCard: (String? id) => unawaited(
+                      context.push(
+                        id == null
+                            ? AppRoute.owe.path
+                            : '${AppRoute.cardDetail.path}?card=$id',
+                      ),
+                    ),
+                    onInvestments: () => unawaited(
+                      context.push(AppRoute.investments.path),
+                    ),
+                    onSubscriptions: () => unawaited(
+                      context.push(AppRoute.repeating.path),
+                    ),
+                    onAddAccount: () async {
+                      final saved = await context.push<AccountSummary>(
+                        AppRoute.accountEditor.path,
+                      );
+                      return saved != null;
+                    },
                   ),
           ),
         ),
@@ -436,6 +477,7 @@ final class ContourRouter {
                 AppRoute.accountEditor,
                 X42bDepositEditor(
                   gateway: _deposits,
+                  currencyCode: _mainCurrency,
                   onClose: () => _closeOrHome(context),
                   onSaved: (AccountSummary account) => context.pop(account),
                 ),
@@ -446,6 +488,7 @@ final class ContourRouter {
                 AppRoute.accountEditor,
                 X42bPensionEditor(
                   gateway: _pensions,
+                  currencyCode: _mainCurrency,
                   onClose: () => _closeOrHome(context),
                   onSaved: (AccountSummary account) => context.pop(account),
                 ),
@@ -457,6 +500,7 @@ final class ContourRouter {
                 X42bCardEditor(
                   gateway: _cards,
                   accounts: _accounts,
+                  currencyCode: _mainCurrency,
                   onClose: () => _closeOrHome(context),
                   onSaved: (AccountSummary account) => context.pop(account),
                 ),
@@ -468,6 +512,7 @@ final class ContourRouter {
                 X42bLoanEditor(
                   gateway: _loans,
                   accounts: _accounts,
+                  currencyCode: _mainCurrency,
                   onClose: () => _closeOrHome(context),
                   onSaved: (AccountSummary account) => context.pop(account),
                 ),
@@ -478,6 +523,7 @@ final class ContourRouter {
                 AppRoute.accountEditor,
                 X42bVehicleEditor(
                   gateway: _vehicles,
+                  currencyCode: _mainCurrency,
                   onClose: () => _closeOrHome(context),
                   onSaved: (AccountSummary account) => context.pop(account),
                 ),
@@ -488,6 +534,7 @@ final class ContourRouter {
               X42bAccountEditor(
                 gateway: _accounts,
                 drafts: _accountDrafts,
+                currencyCode: _mainCurrency,
                 kind: kind,
                 onClose: () => _closeOrHome(context),
                 onSaved: (AccountSummary account) => context.pop(account),
@@ -996,7 +1043,10 @@ final class ContourRouter {
           name: AppRoute.settings.screenId,
           builder: (context, state) => _screenScaffold(
             AppRoute.settings,
-            X80Settings(onClose: () => _closeOrHome(context)),
+            X80Settings(
+              onClose: () => _closeOrHome(context),
+              currencyCode: _mainCurrency,
+            ),
           ),
         ),
         _route(AppRoute.privacy, const X86Privacy()),
@@ -1096,9 +1146,51 @@ final class ContourRouter {
       ],
       selected: selected,
       onSelect: (section) => selectTab(section, context),
-      onAdd: () => context.push(AppRoute.paymentAdd.path),
+      onAdd: () => _openAdd(context, selected),
       addSemanticLabel: l.tabAdd,
     );
+  }
+
+  /// SPEC 5.3: Home and Spending open the expense form. The other tab roots
+  /// open the X29 chooser.
+  Future<void> _openAdd(BuildContext context, Section section) async {
+    if (section == Section.home || section == Section.spending) {
+      unawaited(context.push(AppRoute.paymentAdd.path));
+      return;
+    }
+    final l = AppLocalizations.of(context);
+    final label = switch (section) {
+      Section.home => l.tabHome,
+      Section.spending || Section.income => l.tabSpending,
+      Section.wealth => l.tabWealth,
+      Section.plan => l.tabPlan,
+    };
+    final choice = await showAddChooser(context, sectionLabel: label);
+    if (choice == null || !context.mounted) {
+      return;
+    }
+    switch (choice) {
+      case AddChoice.account:
+        unawaited(context.push(AppRoute.addAsset.path));
+        return;
+      case AddChoice.expense:
+        unawaited(context.push(AppRoute.paymentAdd.path));
+        return;
+      case AddChoice.income:
+        unawaited(
+          context.push(
+            AppRoute.paymentAdd.path,
+            extra: PaymentKind.income,
+          ),
+        );
+        return;
+      case AddChoice.transfer:
+        unawaited(context.push(AppRoute.transferAdd.path));
+        return;
+      case AddChoice.importFile:
+        unawaited(context.push(AppRoute.importHub.path));
+        return;
+    }
   }
 
   /// A tab select opens the section root (SPEC 5.1); a re-select logs and

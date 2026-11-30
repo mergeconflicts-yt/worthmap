@@ -2,30 +2,102 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/main_currency.dart';
 import '../../design/design.dart';
 import '../../l10n/generated/app_localizations.dart';
 
 /// SPEC 6.1 X01: the Welcome start screen. One required choice (the main
 /// currency), Start. No tab bar, no header. No amounts.
 ///
-/// G01 is decided (DECISIONS CLOSED-G01-ACCOUNT-PREREQUISITES,
-/// 2026-11-22); the currency chooser sheet and the Start flow land with F01
-/// acceptance in Phase 2.
-class X01Welcome extends StatelessWidget {
-  const X01Welcome({super.key});
+/// The currency row opens the chooser. Start saves the choice and opens the
+/// first-run Home. Without [onStart] (tests and the demo) the debug jump to
+/// X03 stays.
+class X01Welcome extends StatefulWidget {
+  const X01Welcome({
+    this.currencyCode = 'USD',
+    this.onStart,
+    super.key,
+  });
+
+  /// The stored or device-region main currency.
+  final String currencyCode;
+
+  /// Saves the choice and opens Home. Null keeps the debug jump.
+  final Future<void> Function(String code)? onStart;
+
+  @override
+  State<X01Welcome> createState() => _X01WelcomeState();
+}
+
+class _X01WelcomeState extends State<X01Welcome> {
+  late String _code = widget.currencyCode;
+
+  String _name(AppLocalizations l, String code) => switch (code) {
+        'EUR' => l.currencyEur,
+        'GBP' => l.currencyGbp,
+        'JPY' => l.currencyJpy,
+        'INR' => l.currencyInr,
+        'TWD' => l.currencyTwd,
+        _ => l.currencyUsd,
+      };
+
+  Future<void> _chooseCurrency() async {
+    final l = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final role = tokens.role(context.section);
+    final chosen = await showAppSheet<String>(
+      context,
+      title: l.x01CurrencySheetTitle,
+      semanticLabel: l.x01CurrencySheetSpoken,
+      children: <Widget>[
+        for (final code in mainCurrencies)
+          Builder(
+            builder: (BuildContext sheetContext) => SelectRow(
+              name: _name(l, code),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    code,
+                    style: AppText.body.copyWith(color: tokens.textSecondary),
+                  ),
+                  if (code == _code) ...<Widget>[
+                    const HSpace(Space.s),
+                    AppIcon(
+                      data: AppIcons.check,
+                      size: SizeTokens.iconM,
+                      color: role.text,
+                    ),
+                  ],
+                ],
+              ),
+              semanticLabel: code == _code
+                  ? '${_name(l, code)}. ${l.x01CurrencySelected}'
+                  : '${_name(l, code)}. $code',
+              onTap: () => Navigator.of(sheetContext).pop(code),
+            ),
+          ),
+      ],
+    );
+    if (chosen != null && mounted) {
+      setState(() => _code = chosen);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final tokens = context.tokens;
     final role = tokens.role(context.section);
+    final currencyName = '${_name(l, _code)} ($_code)';
     return PageBackground(
       child: ListView(
-        padding: const EdgeInsets.only(
-          top: Space.xxl,
+        padding: EdgeInsets.only(
+          // The page owns the status-bar inset (DESIGN 5 safe area).
+          top: Space.xxl + MediaQuery.paddingOf(context).top,
           left: Space.page,
           right: Space.page,
-          bottom: Space.xxl,
+          bottom: Space.xxl + MediaQuery.paddingOf(context).bottom,
         ),
         children: [
           // Hero without number (DESIGN 6.7): kicker, title, line.
@@ -72,26 +144,23 @@ class X01Welcome extends StatelessWidget {
             title: l.x01CurrencyCardTitle,
             meta: l.x01CurrencyCardMeta,
             child: SelectRow(
-              name: l.x01CurrencyName,
+              name: currencyName,
               line: l.x01CurrencyLine,
-              value: 'USD',
-              semanticLabel: l.x01CurrencySpoken,
-              // DECISION-PENDING: T10-CURRENCY-CHOOSER. The chooser sheet is
-              // part of the F01 flow; the row is informational until then.
+              value: _code,
+              semanticLabel: l.x01CurrencySpoken(currencyName),
+              onTap: _chooseCurrency,
             ),
           ),
           const VSpace(Space.card),
           AppButton(
             label: l.x01Start,
-            onPressed: () {
-              // The Start action completes the currency choice and opens the
-              // first-run Home (X03). Built with F01 in Phase 2 against the
-              // decided G01 anchor (DECISIONS CLOSED-G01-ACCOUNT-PREREQUISITES).
-              //
-              // Prototype affordance, debug builds only: jump to the
-              // first-run Home skeleton so the Phase 1 screens can be walked
-              // on a simulator. No settings commit happens; F01 owns the
-              // real flow and removes this shim.
+            onPressed: () async {
+              final onStart = widget.onStart;
+              if (onStart != null) {
+                await onStart(_code);
+                return;
+              }
+              // Tests and the demo: no settings commit, jump to X03.
               if (kDebugMode) {
                 GoRouter.of(context).go('/x03');
               }

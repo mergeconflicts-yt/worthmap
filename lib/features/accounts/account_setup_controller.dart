@@ -24,8 +24,10 @@ final class AccountSetupController extends ChangeNotifier {
     required this.today,
     AccountKind? kind,
     this.drafts,
+    String currencyCode = 'USD',
   })  : _kind = kind,
-        _date = today {
+        _date = today,
+        _currencyCode = currencyCode {
     if (kind != null) {
       _countsAsCash = !kind.isLiability;
     }
@@ -41,7 +43,7 @@ final class AccountSetupController extends ChangeNotifier {
 
   String _name = '';
   AccountKind? _kind;
-  String _currencyCode = 'USD';
+  String _currencyCode;
   String _amountText = '';
   LocalDate _date;
   bool _countsAsCash = true;
@@ -52,7 +54,23 @@ final class AccountSetupController extends ChangeNotifier {
   bool _unsupportedDraft = false;
   bool _loadingDraft = false;
   bool _userEdited = false;
+  bool _disposed = false;
   Future<void> _persistChain = Future<void>.value();
+
+  /// A late draft read or save must not notify a disposed screen.
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  @override
+  void notifyListeners() {
+    if (_disposed) {
+      return;
+    }
+    super.notifyListeners();
+  }
 
   String get name => _name;
   AccountKind? get kind => _kind;
