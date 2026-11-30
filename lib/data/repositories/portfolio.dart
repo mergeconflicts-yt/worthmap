@@ -73,7 +73,7 @@ final class PortfolioRepository {
     final rows = await _db
         .customSelect(
           'SELECT h.id, h.account_id, h.security_id, s.symbol, s.exchange, '
-          's.name, s.currency, s.type, s.asset_class FROM holdings h '
+          's.name, s.currency, s.type, s.asset_class, s.sector FROM holdings h '
           'JOIN securities s ON s.id = h.security_id '
           'WHERE h.deleted_at IS NULL AND s.deleted_at IS NULL '
           'ORDER BY s.symbol',
@@ -91,6 +91,7 @@ final class PortfolioRepository {
         currency: row.data['currency'] as String,
         type: row.data['type'] as String,
         assetClass: row.data['asset_class'] as String,
+        sector: row.data['sector'] as String?,
       );
       final quote = await _prices.latestManualQuote(
         securityId: security.id,
