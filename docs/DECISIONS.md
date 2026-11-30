@@ -244,6 +244,54 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 
 ## Decided
 
+### ONBOARDING-ENTRY-WORDS
+
+- Decision (2026-11-30, owner request: "not clear where to input my income, my
+  card bill, my investments"). The first-run Home (X03) named only a "main
+  account" and a "first expense". The centre Add button opens the expense form
+  on Home (SPEC 5.3), so income sat behind a segment the person did not expect,
+  and the X42 chooser had no Investments group at all.
+- Decision. The five-step list stays five steps (SPEC 3.3: no setup wall; SPEC
+  6.1: one required choice). Only the words change:
+  - Row 1: "Add a bank, card or investment", line "Balance or value, 20
+    seconds" (opens X42).
+  - Row 3: "Record money in or out", line "Expense, income, or speak" (opens
+    X20, which already holds the Expense/Income segments).
+  - Hero line: "Add your first account to see this number."
+  - X42: the Credit card hint becomes "Card bill". The Investments group
+    appears with the Broker account type.
+- No new control, route or setup step. An expense still takes 3 taps (SPEC
+  3.1), because Home keeps the direct expense form.
+- The X42 group list shows only types with a form. Bonds, recurring deposits,
+  gold and silver, and shares from work stay out until their forms exist
+  (SPEC 6.6 lists them; SPEC-SYNC-001 keeps the data model open).
+- Files: `docs/spec/spec-screens.md`, `docs/screens/SCREENS.md`, the X03 and
+  X42 widgets and their l10n strings.
+
+### BROKER-FORM-VALUE
+
+- Decision (2026-11-30, owner request). For a broker account, "value today" is
+  required in X42b, and the optional holdings text stays out of this form.
+- Why. The SPEC X42b table gave only "Account name" as required. An account
+  with no value has no anchor, so it reads Missing and cannot join net worth.
+  The shared account form already requires a balance (SPEC 6.6; G01-E: an
+  entered zero is real).
+- The entered value is the **total** value of the account. X43 computes cash
+  as the account balance less its holdings and adds it once
+  (`lib/app/portfolio_gateway.dart`, "cash in each investment account"). The
+  demo composition seeds the brokerage the same way. A later holding
+  therefore needs the account value updated with it (X41b).
+- Defaults: counts as cash you can use is off (it is not a spending account;
+  SPEC 4.2); include in net worth is on.
+- DECISION-PENDING: BROKER-FORM-HOLDINGS. Where does the first holding enter?
+  Options: (a) this form, with ticker, quantity, cost and date; (b) the
+  holding detail (X44) after the account saves. Preferred: (b). It keeps X42b
+  amount-first and matches the one-write-per-command rule; (a) would need
+  holding rows inside the account command before P4-11 ships its UI.
+- Files: `lib/features/accounts/x42b_account_editor.dart`, the X42 chooser,
+  l10n, goldens.
+
+
 ### P4-COST-BASIS
 
 - Decision (2026-11-29). Invested and realised are held in the main currency:
