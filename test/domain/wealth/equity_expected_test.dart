@@ -117,4 +117,37 @@ void main() {
       Money.zero(Currency.usd),
     );
   });
+
+  test('a passed slot without an event needs one confirmation', () {
+    expect(
+      confirmationDates(
+        slots: slots,
+        eventDates: const <String>{},
+        today: today,
+      ),
+      <LocalDate>[LocalDate(2026, 8, 15)],
+    );
+  });
+
+  test('a slot with any event row needs no confirmation', () {
+    expect(
+      confirmationDates(
+        slots: slots,
+        eventDates: <String>{'2026-08-15'},
+        today: today,
+      ),
+      isEmpty,
+    );
+  });
+
+  test('today is not a passed date', () {
+    expect(
+      confirmationDates(
+        slots: <LocalDate>[today, LocalDate(2026, 11, 4)],
+        eventDates: const <String>{},
+        today: today,
+      ),
+      isEmpty,
+    );
+  });
 }

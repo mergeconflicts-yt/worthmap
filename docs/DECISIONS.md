@@ -696,6 +696,36 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 - A stacked column chart needs a design component with goldens before the
   screen adds it.
 
+### X49-ENTRY
+
+- Decision (2026-11-30, this session). X49 opens from the "Unvested shares" row
+  of the X40 "Not in net worth" card, and from the demo menu. The row is
+  informational until the callback is supplied, so a screen without the route
+  keeps no chevron and no target.
+- The X42 "Add, choose type" entry waits for the X42b grant form (P4-03). X42
+  opens a form for a type; it does not open a tracker. No row is added before
+  the form can save.
+
+### X49-INBOX-ROW
+
+- Look gap (2026-11-30). A passed schedule date creates one `toConfirm`
+  `vest_events` row through `planPassedEvents`, never a holding (F13). The X60
+  Inbox list needs a payment shape today: `InboxRow` requires an amount and a
+  currency, and an `inbox_items` row carries `suggestion_type = 'vestConfirm'`
+  with a proposed payment JSON. A vest item has no amount, so a row built from
+  it would show a zero or a blank amount (SPEC 4.3, unknown is never zero).
+- The data state ships; the X60 and X61 item shape needs design work and a
+  golden before a vest row appears. No `inbox_items` row is written until then.
+
+### X49-DEMO-GRANT
+
+- Decision (2026-11-30, this session). The demo seeds one synthetic RSU grant
+  on the Acme Corporation stock in the demo brokerage account: 20 shares a
+  quarter, two confirmed vests with 4 shares sold for tax, and one passed date
+  that the generator marks `toConfirm`. No holding is created, because
+  unvested shares are never owned (SPEC 4.3). The security has no holding, so
+  the Appendix A portfolio total and the X43 number do not change.
+
 ### X48-CARD-GAPS
 
 - Decision (2026-11-29, owner delegated this session). Three X48 rows have no

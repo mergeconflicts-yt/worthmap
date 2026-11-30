@@ -18,11 +18,8 @@ import '../core/money.dart';
 import '../core/percent.dart';
 import '../data/repositories/equity.dart';
 import '../data/repositories/investments.dart';
-import '../data/repositories/occurrences.dart';
 import '../data/repositories/prices.dart';
 import '../domain/investments/position.dart';
-import '../domain/periods/period_math.dart';
-import '../domain/periods/period_range.dart';
 import '../domain/wealth/equity_expected.dart';
 
 /// One Expected vest or share purchase on X49.
@@ -254,7 +251,7 @@ final class SqlEquityGateway implements EquityGateway {
     required InvestmentRepository investments,
     required PriceRepository prices,
     required LocalDate Function() today,
-    int? Function()? netWorthMinor,
+    Future<int?> Function()? netWorthMinor,
   })  : _equity = equity,
         _investments = investments,
         _prices = prices,
@@ -265,7 +262,7 @@ final class SqlEquityGateway implements EquityGateway {
   final InvestmentRepository _investments;
   final PriceRepository _prices;
   final LocalDate Function() _today;
-  final int? Function()? _netWorthMinor;
+  final Future<int?> Function()? _netWorthMinor;
 
   @override
   Future<EquityView?> load() async {
@@ -281,7 +278,7 @@ final class SqlEquityGateway implements EquityGateway {
     }
     final schedule = schedules.first;
     final events = await _equity.eventsFor(grant.id);
-    final slots = _slots(schedule);
+    final slots = vestScheduleSlots(schedule);
     final quote = await _prices.latestManualQuote(
       securityId: grant.securityId,
       asOf: today,
@@ -291,6 +288,7 @@ final class SqlEquityGateway implements EquityGateway {
         ? null
         : Money.fromDecimal(Decimal.parse(quote.priceDecimal), currency);
     final held = await _heldShares(grant, currency);
+    final netWorth = _netWorthMinor == null ? null : await _netWorthMinor();
     return prepareEquity(
       grant: grant,
       schedule: schedule,
@@ -299,25 +297,8 @@ final class SqlEquityGateway implements EquityGateway {
       price: price,
       today: today,
       heldShares: held,
-      netWorthMinor: _netWorthMinor?.call(),
+      netWorthMinor: netWorth,
     );
-  }
-
-  /// The schedule slots, bounded to the last date or four years.
-  List<LocalDate> _slots(VestScheduleRow schedule) {
-    final first = LocalDate.parse(schedule.firstDate);
-    final last = schedule.lastDate == null
-        ? addDays(first, 365 * 4)
-        : LocalDate.parse(schedule.lastDate!);
-    if (last.compareTo(first) < 0) {
-      return const <LocalDate>[];
-    }
-    final slots = RecurrenceRule.parse(schedule.rrule).slotsIn(
-      DateRange(first, last),
-      start: first,
-      end: last,
-    );
-    return slots.length > 500 ? slots.sublist(0, 500) : slots;
   }
 
   /// The shares the employer-plan account holds now, or null.

@@ -23,6 +23,7 @@ import '../../data/repositories/accounts.dart';
 import '../../data/repositories/budgets.dart';
 import '../../data/repositories/categories.dart';
 import '../../data/repositories/drafts.dart';
+import '../../data/repositories/equity.dart';
 import '../../data/repositories/history.dart';
 import '../../data/repositories/imports.dart';
 import '../../data/repositories/inbox.dart';
@@ -39,10 +40,12 @@ import '../../domain/periods/budget_month.dart';
 import '../../domain/periods/period_math.dart';
 import '../../domain/periods/period_range.dart';
 import '../../features/import/import_models.dart';
+import '../../features/wealth/wealth_models.dart';
 import '../account_detail_gateway.dart';
 import '../account_draft_store.dart';
 import '../accounts_gateway.dart';
 import '../cash_flow_gateway.dart';
+import '../equity_gateway.dart';
 import '../history_gateway.dart';
 import '../home_gateway.dart';
 import '../import_gateway.dart';
@@ -60,6 +63,7 @@ import '../transfer_draft_store.dart';
 import '../transfers_gateway.dart';
 import '../wealth_gateway.dart';
 import 'demo_gallery.dart';
+import 'equity_sample.dart';
 import 'investment_sample.dart';
 import 'sample_statement.dart';
 
@@ -107,6 +111,7 @@ final class DemoComposition {
     );
     final accounts = AccountRepository(db: db, clockUtc: clockUtc);
     final investments = InvestmentRepository(db: db, clockUtc: clockUtc);
+    final equity = EquityRepository(db: db, clockUtc: clockUtc);
     final prices = PriceRepository(db: db, clockUtc: clockUtc);
     final categories = CategoryRepository(db: db, clockUtc: clockUtc);
     final payments = PaymentRepository(db: db, clockUtc: clockUtc);
@@ -275,6 +280,33 @@ final class DemoComposition {
         today: today,
         run: run,
       );
+
+      // Shares from work (P4-09): one RSU grant on the brokerage account.
+      await EquitySample.seed(
+        investments: investments,
+        prices: prices,
+        equity: equity,
+        brokerageId: brokerage,
+        newId: nextId,
+        today: today,
+        run: run,
+      );
+      // A passed vest date without a confirmation becomes one toConfirm item
+      // (F13 step 1). A second run creates no second row (F13-B).
+      for (final grant in await equity.grants()) {
+        for (final schedule in await equity.schedulesFor(grant.id)) {
+          final plans = equity.planPassedEvents(
+            grant: grant,
+            schedule: schedule,
+            events: await equity.eventsFor(grant.id),
+            today: today,
+            newId: nextId,
+          );
+          for (final plan in plans) {
+            await run(plan, 'equity.generate', 'vestEvent', '{"v":1}');
+          }
+        }
+      }
 
       // Value rules and debt details (SPEC 9.2; P4-VALUE-METHOD-BASIS).
       LocalDate thisYear(int month, int dayOfMonth) =>
@@ -805,6 +837,15 @@ final class DemoComposition {
       occurrences: occurrences,
       today: () => today,
     );
+    final equityGateway = SqlEquityGateway(
+      equity: equity,
+      investments: investments,
+      prices: prices,
+      today: () => today,
+      // The X49 share of net worth reads the same total as X40.
+      netWorthMinor: () async =>
+          (await wealthGateway.load(WealthPeriod.max)).netWorthMinor,
+    );
     final oweGateway = SqlOweGateway(
       accounts: accounts,
       payments: paymentReads,
@@ -832,6 +873,7 @@ final class DemoComposition {
       cashFlow: cashFlowGateway,
       owe: oweGateway,
       portfolio: portfolioGateway,
+      equity: equityGateway,
       accountDrafts: SqlAccountDraftStore(drafts: drafts, newId: nextId),
       payments: paymentsGateway,
       paymentDrafts: SqlPaymentDraftStore(drafts: drafts, newId: nextId),

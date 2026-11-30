@@ -6,6 +6,7 @@
 // withholding. A second event on the same date is refused; a write bumps the
 // revision.
 
+import 'package:contour/core/dates.dart';
 import 'package:contour/data/db/db.dart';
 import 'package:contour/data/repositories/equity.dart';
 import 'package:contour/data/repositories/write_plan.dart';
@@ -160,6 +161,57 @@ void main() {
     expect(events.single.status, 'upcoming');
     expect(events.single.date, '2026-11-15');
     expect(events.single.sharesReceivedDecimal, isNull);
+  });
+
+  test('generation marks each passed slot once', () async {
+    final grantId = await seedGrant();
+    final grant = (await equity.grants()).single;
+    final schedule = (await equity.schedulesFor(grantId)).single;
+    final today = LocalDate(2024, 1, 1);
+
+    final plans = equity.planPassedEvents(
+      grant: grant,
+      schedule: schedule,
+      events: const <VestEventRow>[],
+      today: today,
+      newId: () => _id(nextId++),
+    );
+    expect(plans, hasLength(3));
+    for (final plan in plans) {
+      await run(plan);
+    }
+
+    final events = await equity.eventsFor(grantId);
+    expect(events, hasLength(3));
+    expect(events.every((event) => event.status == 'toConfirm'), isTrue);
+
+    final again = equity.planPassedEvents(
+      grant: grant,
+      schedule: schedule,
+      events: await equity.eventsFor(grantId),
+      today: today,
+      newId: () => _id(nextId++),
+    );
+    expect(again, isEmpty);
+  });
+
+  test('a passed date is created as toConfirm', () async {
+    final grantId = await seedGrant();
+    await run(
+      equity.planCreateEvent(
+        id: _id(nextId++),
+        grantId: grantId,
+        date: '2026-08-15',
+        sharesExpectedDecimal: '20',
+        currency: 'USD',
+        status: 'toConfirm',
+      ),
+    );
+
+    final event = await equity.eventOn(grantId, '2026-08-15');
+    expect(event, isNotNull);
+    expect(event!.status, 'toConfirm');
+    expect(event.isConfirmed, isFalse);
   });
 
   test('a confirmation records the net shares and the withholding', () async {

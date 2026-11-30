@@ -30,6 +30,7 @@ void main() {
       'Investments',
       'Offline prices',
       'What you owe',
+      'Shares from work',
       'Add',
       'Plan',
       'Cash flow',

@@ -27,6 +27,7 @@ class X40Wealth extends StatefulWidget {
     this.onAdd,
     this.onOpenOwe,
     this.onOpenInvestments,
+    this.onOpenEquity,
     super.key,
   });
 
@@ -49,6 +50,9 @@ class X40Wealth extends StatefulWidget {
 
   /// Opens X43 from the Investments tile.
   final VoidCallback? onOpenInvestments;
+
+  /// Opens X49 from the unvested shares row. Null keeps the row read-only.
+  final VoidCallback? onOpenEquity;
 
   /// Opens X60. Null keeps no Inbox control.
   final VoidCallback? onInbox;
@@ -597,10 +601,15 @@ class _X40WealthState extends State<X40Wealth> {
     WealthView view,
     Currency currency,
   ) {
-    final rows = <(String, int?, String?)>[
-      (l.wealthUnvestedShares, view.unvestedMinor, null),
-      (l.wealthOwedToYou, view.owedToYouMinor, null),
-      (l.wealthDividends, view.dividendsMinor, l.wealthEstimated),
+    final rows = <(String, int?, String?, VoidCallback?)>[
+      (
+        l.wealthUnvestedShares,
+        view.unvestedMinor,
+        null,
+        widget.onOpenEquity,
+      ),
+      (l.wealthOwedToYou, view.owedToYouMinor, null, null),
+      (l.wealthDividends, view.dividendsMinor, l.wealthEstimated, null),
     ];
     final shown = rows.where((row) => row.$2 != null).toList();
     if (shown.isEmpty) {
@@ -616,7 +625,9 @@ class _X40WealthState extends State<X40Wealth> {
             SelectRow(
               name: row.$1,
               line: row.$3,
-              chevron: false,
+              chevron: row.$4 != null,
+              onTap: row.$4,
+              semanticLabel: row.$4 == null ? null : '${row.$1}. ${l.x49Title}',
               trailing: MoneyText(
                 ValueSpec.real(
                   wholeMoney(Money.fromMinor(row.$2!, currency)),
