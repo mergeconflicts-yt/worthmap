@@ -97,7 +97,7 @@ Full detail (all palettes, data colours, every type style, space, size, elevatio
 - Obsidian dark is the default. Obsidian Light is the other theme. SPEC.md owns the theme switch.
 - AppTheme.dark() / AppTheme.light() build ThemeData and ContourTokens (context.tokens). Override Material defaults once in AppTheme.
 - The router sets SectionScope per route. Components read context.section. Sheets and dialogs inherit the opener's section.
-- The section sets only chrome. Data components never read the section colour.
+- The section sets only chrome. Data components never read the section colour, except the one X43 hero line (`ChartMark.section`; DECISIONS `X43-HERO-LINE`).
 - Full detail: docs/design/DESIGN_REFERENCE.md §3.
 
 ## 4. Number and text formatting
@@ -145,7 +145,7 @@ Full detail (all palettes, data colours, every type style, space, size, elevatio
 
 ## 7. Charts (`lib/design/charts/`)
 
-- All charts are CustomPainters in a ChartFrame. They take a ChartTone and data with group keys; never raw colours, fonts or sizes. A chart never reads the section colour.
+- All charts are CustomPainters in a ChartFrame. They take a ChartTone and data with group keys; never raw colours, fonts or sizes. A chart reads the section colour only for `ChartMark.section`, the X43 hero line (DECISIONS `X43-HERO-LINE`).
 - **Label.** One accessible name with the exact values. No chart shows a "Show as table" row (CHART-NO-TABLE, owner decision 2026-11-28).
 - **Scalable text.** chartLabel 12 and chartAxis 11, up to 2.0. Remove middle ticks before end labels. Labels never overlap.
 - **Axis grammar.** Value labels right, 40 pt gutter, short form ("$150K"), 3–5 grid lines.
