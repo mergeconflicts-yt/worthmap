@@ -84,7 +84,9 @@ import '../features/wealth/x40_wealth.dart';
 import '../features/wealth/x46_owe.dart';
 import '../features/wealth/x47_loan.dart';
 import '../features/wealth/x48_card.dart';
+import '../features/wealth/x49_shares_from_work.dart';
 import '../l10n/generated/app_localizations.dart';
+import 'equity_gateway.dart';
 import 'import_intake.dart';
 import 'payments_gateway.dart';
 import 'portfolio_gateway.dart';
@@ -106,6 +108,7 @@ enum AppRoute {
   owe('/x46', 'X46'),
   loanDetail('/x47', 'X47'),
   cardDetail('/x48', 'X48'),
+  sharesFromWork('/x49', 'X49'),
   paymentAdd('/x20', 'X20'),
   transferAdd('/x26', 'X26'),
   voiceCapture('/x24', 'X24'),
@@ -197,6 +200,7 @@ final class ContourRouter {
     CashFlowGateway? cashFlow,
     OweGateway? owe,
     PortfolioGateway? portfolio,
+    EquityGateway? equity,
     ImportGateway? imports,
     ImportFileIntake? importFiles,
     ImportPasswordVault? importPasswords,
@@ -232,6 +236,7 @@ final class ContourRouter {
         _cashFlow = cashFlow ?? const UnavailableCashFlowGateway(),
         _owe = owe ?? const UnavailableOweGateway(),
         _portfolio = portfolio ?? const UnavailablePortfolioGateway(),
+        _equity = equity ?? const UnavailableEquityGateway(),
         _imports = imports ?? const UnavailableImportGateway(),
         _importFiles = importFiles ?? const PlatformImportFileIntake(),
         _importPasswords = importPasswords;
@@ -261,6 +266,9 @@ final class ContourRouter {
   /// The X46 port. The default is the unavailable state.
   final OweGateway _owe;
   final PortfolioGateway _portfolio;
+
+  /// The X49 port. The default is the unavailable state.
+  final EquityGateway _equity;
 
   /// The vehicle port for X42b. The default is the unavailable state.
   final VehicleGateway _vehicles;
@@ -633,6 +641,7 @@ final class ContourRouter {
               onAdd: () => context.push(AppRoute.addAsset.path),
               onOpenOwe: () => context.push(AppRoute.owe.path),
               onOpenInvestments: () => context.push(AppRoute.investments.path),
+              onOpenEquity: () => context.push(AppRoute.sharesFromWork.path),
             ),
           ),
         ),
@@ -746,6 +755,17 @@ final class ContourRouter {
               ),
               onOpenAllPayments: () => context.push(AppRoute.allPayments.path),
               onPayCard: () => context.push(AppRoute.transferAdd.path),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoute.sharesFromWork.path,
+          name: AppRoute.sharesFromWork.screenId,
+          builder: (context, state) => _screenScaffold(
+            AppRoute.sharesFromWork,
+            X49SharesFromWork(
+              gateway: _equity,
+              onBack: () => _closeOrHome(context),
             ),
           ),
         ),

@@ -28,7 +28,8 @@ Section sectionForRoute(AppRoute route) {
     AppRoute.cashBank ||
     AppRoute.owe ||
     AppRoute.loanDetail ||
-    AppRoute.cardDetail =>
+    AppRoute.cardDetail ||
+    AppRoute.sharesFromWork =>
       Section.wealth,
     AppRoute.plan || AppRoute.cashFlow => Section.plan,
     AppRoute.paymentAdd => Section.spending,

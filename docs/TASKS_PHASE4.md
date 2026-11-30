@@ -519,8 +519,21 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
     tax withheld in the year, held shares and share of net worth.
   - X49 shows the hero with Est., the Coming list, the facts and the Confirm
     card. A missing price is Missing. DECISIONS `X49-HERO`, `X49-COLUMNS`.
-  - Remaining: the route and the entry from X40 and X42, the stacked columns,
-    the Inbox item per passed date, the demo grant and the X42b grant form.
+- Status (2026-11-30, tenth step): the route, the entry and the generation
+  are built.
+  - Route `/x49` with the Equity section; the X40 "Unvested shares" row opens
+    it (DECISIONS `X49-ENTRY`). The release path keeps the unavailable state.
+  - `confirmationDates` and `EquityRepository.planPassedEvents` create one
+    `toConfirm` event per passed schedule slot and no row for a date that
+    already has one (F13-B). `planCreateEvent` now stores the `status` it
+    validates, so a generated row is not silently `upcoming`.
+  - `vestScheduleSlots` is one shared slot read for the gateway and the
+    generator.
+  - The demo seeds an RSU grant on the brokerage account and runs the
+    generator (DECISIONS `X49-DEMO-GRANT`); the demo menu lists X49.
+  - Remaining: the X42b grant form and its X42 entry (DECISIONS `X49-ENTRY`);
+    the X60 Inbox row for a passed date (DECISIONS `X49-INBOX-ROW`); the
+    stacked columns (`X49-COLUMNS`).
 
 ### P4-10 — About this number (X40b)
 

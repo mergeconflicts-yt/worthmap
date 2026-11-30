@@ -46,6 +46,23 @@ List<ExpectedEquityEvent> expectedEquityEvents({
   ];
 }
 
+/// The passed schedule slots that need one confirmation item.
+///
+/// A slot with an event row already has its item: an Expected row, a
+/// confirmation or a skip. A repeated generation therefore returns nothing
+/// (F13-B). Today is not passed, so it stays in the Expected list.
+List<LocalDate> confirmationDates({
+  required List<LocalDate> slots,
+  required Set<String> eventDates,
+  required LocalDate today,
+}) {
+  return <LocalDate>[
+    for (final slot in slots)
+      if (slot.compareTo(today) < 0 && !eventDates.contains(slot.toString()))
+        slot,
+  ];
+}
+
 /// The shares that are not yet confirmed, over every schedule slot.
 ///
 /// A passed slot without a confirmation stays unvested: a date alone never

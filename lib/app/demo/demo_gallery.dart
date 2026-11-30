@@ -46,6 +46,7 @@ class DemoGallery extends StatelessWidget {
               _row(context, l.x43Title, '/x43'),
               _row(context, l.demoOfflinePrices, '/x89'),
               _row(context, l.x46Title, '/x46'),
+              _row(context, l.x49Title, '/x49'),
               _row(context, l.x42Title, '/x42'),
             ],
           ),

@@ -124,4 +124,24 @@ void main() {
     expect(find.text('Could not load Wealth.'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
   });
+
+  testWidgets('X40 opens X49 from the unvested shares row', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 4200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    var opened = 0;
+    await tester.pumpWidget(
+      _wrap(
+        X40Wealth(
+          gateway: FakeWealthGateway(),
+          onOpenEquity: () => opened++,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Unvested shares'));
+    await tester.pumpAndSettle();
+
+    expect(opened, 1);
+  });
 }

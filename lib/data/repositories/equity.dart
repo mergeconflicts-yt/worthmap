@@ -16,8 +16,13 @@ import 'dart:convert';
 import 'package:decimal/decimal.dart';
 import 'package:drift/drift.dart';
 
+import '../../core/dates.dart';
+import '../../domain/periods/period_math.dart';
+import '../../domain/periods/period_range.dart';
+import '../../domain/wealth/equity_expected.dart';
 import '../db/app_database.dart';
 import '../db/command_repository.dart';
+import 'occurrences.dart';
 import 'write_plan.dart';
 
 /// One authored equity grant with its security and account names.
@@ -125,6 +130,23 @@ const Set<String> vestStatuses = <String>{
 
 /// The grant types the schema accepts (SPEC 9.5).
 const Set<String> equityGrantTypes = <String>{'rsu', 'espp', 'option', 'other'};
+
+/// The schedule slots, bounded to the last date or four years.
+List<LocalDate> vestScheduleSlots(VestScheduleRow schedule) {
+  final first = LocalDate.parse(schedule.firstDate);
+  final last = schedule.lastDate == null
+      ? addDays(first, 365 * 4)
+      : LocalDate.parse(schedule.lastDate!);
+  if (last.compareTo(first) < 0) {
+    return const <LocalDate>[];
+  }
+  final slots = RecurrenceRule.parse(schedule.rrule).slotsIn(
+    DateRange(first, last),
+    start: first,
+    end: last,
+  );
+  return slots.length > 500 ? slots.sublist(0, 500) : slots;
+}
 
 /// Shares-from-work reads and prepared writes.
 final class EquityRepository {
@@ -382,11 +404,40 @@ final class EquityRepository {
           'revision, grant_id, date, shares_expected_decimal, '
           'shares_received_decimal, shares_sold_for_tax_decimal, '
           'tax_withheld_minor, currency, status) '
-          "VALUES (?, ?, ?, NULL, 1, ?, ?, ?, NULL, NULL, NULL, ?, 'upcoming')",
-          [id, now, now, grantId, date, shares.toString(), currency],
+          'VALUES (?, ?, ?, NULL, 1, ?, ?, ?, NULL, NULL, NULL, ?, ?)',
+          [id, now, now, grantId, date, shares.toString(), currency, status],
         );
       },
     );
+  }
+
+  /// One `toConfirm` event for each passed schedule slot that has no event.
+  ///
+  /// Generation writes no holding, lot or cash row and no Inbox row of its own;
+  /// a repeated call returns no plan for a date that already has one (F13-B).
+  List<WritePlan> planPassedEvents({
+    required EquityGrantRow grant,
+    required VestScheduleRow schedule,
+    required List<VestEventRow> events,
+    required LocalDate today,
+    required String Function() newId,
+  }) {
+    final dates = confirmationDates(
+      slots: vestScheduleSlots(schedule),
+      eventDates: <String>{for (final event in events) event.date},
+      today: today,
+    );
+    return <WritePlan>[
+      for (final date in dates)
+        planCreateEvent(
+          id: newId(),
+          grantId: grant.id,
+          date: date.toString(),
+          sharesExpectedDecimal: schedule.sharesPerEventDecimal,
+          currency: grant.currency,
+          status: 'toConfirm',
+        ),
+    ];
   }
 
   /// Confirms one event: the shares received, the shares sold for tax and the
