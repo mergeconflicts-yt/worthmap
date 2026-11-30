@@ -227,7 +227,7 @@ class _X43InvestmentsState extends State<X43Investments> {
         title: l.x43Kicker,
         tone: ChartTone.heroBackground,
         variant: LineChartVariant.hero,
-        mark: ChartMark.invested,
+        mark: ChartMark.section,
         height: 148,
         hidden: hidden,
         points: <LinePoint>[
@@ -271,11 +271,6 @@ class _X43InvestmentsState extends State<X43Investments> {
       ).text;
     }
 
-    FactStripTone tone(Money? amount) => amount == null
-        ? FactStripTone.neutral
-        : amount.isNegative
-            ? FactStripTone.loss
-            : FactStripTone.gain;
     final onCost = view.unrealisedPercent == null
         ? null
         : l.x43OnCost(formatPercent(view.unrealisedPercent!));
@@ -285,13 +280,11 @@ class _X43InvestmentsState extends State<X43Investments> {
           label: l.x43Unrealised,
           value: amountText(view.unrealised),
           meta: onCost,
-          tone: tone(view.unrealised),
         ),
         FactStripItem(
           label: l.x43Realised,
           value: amountText(view.realisedThisYear),
           meta: view.year == null ? null : l.x43InYear('${view.year}'),
-          tone: tone(view.realisedThisYear),
         ),
         FactStripItem(
           label: l.x43Largest,

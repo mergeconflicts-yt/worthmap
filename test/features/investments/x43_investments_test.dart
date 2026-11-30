@@ -183,6 +183,7 @@ void main() {
     expect(chart.points.last.label, '4:00 PM');
     expect(chart.points.last.amount, Money.fromMinor(12980000, Currency.usd));
     expect(chart.tone, ChartTone.heroBackground);
+    expect(chart.mark, ChartMark.section);
     expect(find.text('SHOW AS TABLE'), findsNothing);
   });
 

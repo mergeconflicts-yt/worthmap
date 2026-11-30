@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../theme/app_theme.dart';
+import '../theme/section.dart';
 import '../tokens/tokens.g.dart';
 
 /// DESIGN 7.2: where a chart sits. It changes the neutral chrome only; a data
@@ -42,6 +43,10 @@ enum ChartMark {
 
   /// DESIGN 2.4: the debt hue, for owe bars, loan lines and the loan gauge.
   debt,
+
+  /// The one exception to the data-mark rule: the section accent, for the X43
+  /// hero line only (DECISIONS `X43-HERO-LINE`). No other chart uses it.
+  section,
 }
 
 /// DESIGN 7.1: the neutral chart chrome for one [ChartTone].
@@ -86,15 +91,22 @@ final class ChartChrome {
 /// DESIGN 7.1, 2.4: resolves the chart chrome and the data marks for the
 /// current theme. A chart never reads the section colour.
 final class ChartColours {
-  const ChartColours._(this.chrome, this._isDark);
+  const ChartColours._(this.chrome, this._isDark, this._section);
 
   factory ChartColours.of(BuildContext context, ChartTone tone) {
     final isDark = context.tokens.isDark;
-    return ChartColours._(_chrome(isDark, tone), isDark);
+    return ChartColours._(
+      _chrome(isDark, tone),
+      isDark,
+      context.tokens.role(context.section).text,
+    );
   }
 
   final ChartChrome chrome;
   final bool _isDark;
+
+  /// The section accent, for [ChartMark.section] only (DESIGN 7).
+  final Color _section;
 
   static ChartChrome _chrome(bool isDark, ChartTone tone) {
     if (isDark) {
@@ -144,6 +156,7 @@ final class ChartColours {
         ChartMark.invested => ColorTokensDark.dataCategoryInvested,
         ChartMark.inCash => ColorTokensDark.dataCategoryInCash,
         ChartMark.debt => ColorTokensDark.dataDebt,
+        ChartMark.section => _section,
       };
     }
     return switch (mark) {
@@ -167,6 +180,7 @@ final class ChartColours {
       ChartMark.invested => ColorTokensLight.dataCategoryInvestedMark,
       ChartMark.inCash => ColorTokensLight.dataCategoryInCashMark,
       ChartMark.debt => ColorTokensLight.dataDebtMark,
+      ChartMark.section => _section,
     };
   }
 }

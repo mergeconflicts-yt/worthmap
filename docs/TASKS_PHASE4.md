@@ -725,8 +725,8 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   - `AreaLineChart` gains variant `hero` and `ChartTone.heroBackground`; the
     demo seeds the session (9:30 AM to 4:00 PM, $129,800.26 at the close). The
     release path passes no series and shows no line. DECISIONS `X43-HERO`.
-  - The reference line is gold; the build uses `ChartMark.invested` (DESIGN
-    7.2). The look gap stays in `X43-HERO`.
+  - The line and its end dot use the Wealth accent (`ChartMark.section`), the
+    same gold as the chips. DECISIONS `X43-HERO`, `X43-HERO-LINE`.
   - Tests: the screen (14), the demo (1), the chart variant (1), and four
     X43 goldens plus four hidden goldens, all checked.
 
