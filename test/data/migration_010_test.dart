@@ -59,7 +59,7 @@ void main() {
     try {
       createFreshVault(raw, dbEpoch: _epoch);
       final state = raw.select('SELECT schema_version FROM db_state').first;
-      expect(state['schema_version'], 10);
+      expect(state['schema_version'], 11);
       expect(
         _tables(raw),
         containsAll(<String>[
@@ -92,7 +92,7 @@ void main() {
 
       final version = verifyExistingVault(raw);
 
-      expect(version, 10);
+      expect(version, 11);
       expect(_tables(raw), contains('valuation_rules'));
       final kept = raw.select(
         'SELECT name, currency FROM accounts WHERE id = ?',
@@ -104,7 +104,7 @@ void main() {
         raw
             .select('SELECT schema_version FROM db_state')
             .first['schema_version'],
-        10,
+        11,
       );
     } finally {
       raw.close();
