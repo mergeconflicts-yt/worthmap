@@ -65,11 +65,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Get started'), findsOneWidget);
-    expect(_text('Add your main account'), findsOneWidget);
+    expect(_text('Add a bank, card or investment'), findsOneWidget);
 
-    await tester.ensureVisible(_text('Add your main account'));
+    await tester.ensureVisible(_text('Add a bank, card or investment'));
     await tester.pump();
-    await tester.tap(_text('Add your main account'));
+    await tester.tap(_text('Add a bank, card or investment'));
     await tester.pumpAndSettle();
 
     expect(opened, 1);

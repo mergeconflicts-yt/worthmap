@@ -21,11 +21,16 @@ final class _Group {
 
 /// SPEC 6.6: the groups the forms cover today.
 ///
-/// Investments and retirement wait for their forms (P4-03).
+/// Investments ships the Broker account form only. Bonds, recurring deposits,
+/// gold and silver, and shares from work have no form yet, so they add no row
+/// (P4-03 remaining; SPEC-SYNC-001).
 const List<_Group> _groups = <_Group>[
   _Group(AccountGroup.cash, <AccountKind>[
     AccountKind.bank,
     AccountKind.cash,
+  ]),
+  _Group(AccountGroup.investments, <AccountKind>[
+    AccountKind.brokerage,
   ]),
   _Group(AccountGroup.retirement, <AccountKind>[
     AccountKind.pension,
@@ -113,7 +118,7 @@ class X42AddChooser extends StatelessWidget {
   static String _groupName(AppLocalizations l, AccountGroup group) =>
       switch (group) {
         AccountGroup.cash => l.x42GroupCash,
-        AccountGroup.investments => l.accountTypeOther,
+        AccountGroup.investments => l.x42GroupInvestments,
         AccountGroup.retirement => l.x42GroupRetirement,
         AccountGroup.deposits => l.x42GroupDeposits,
         AccountGroup.things => l.x42GroupThings,
@@ -126,6 +131,7 @@ class X42AddChooser extends StatelessWidget {
         AccountKind.bank => l.accountTypeBank,
         AccountKind.cash => l.accountTypeCash,
         AccountKind.card => l.accountTypeCard,
+        AccountKind.brokerage => l.x42TypeBrokerage,
         AccountKind.deposit => l.accountTypeDeposit,
         AccountKind.pension => l.accountTypePension,
         AccountKind.property => l.accountTypeProperty,
@@ -142,6 +148,7 @@ class X42AddChooser extends StatelessWidget {
         AccountKind.bank => l.x42HintBank,
         AccountKind.cash => l.x42HintCash,
         AccountKind.card => l.x42HintCard,
+        AccountKind.brokerage => l.x42HintBrokerage,
         AccountKind.deposit => l.x42HintDeposit,
         AccountKind.pension => l.x42HintPension,
         AccountKind.property => l.x42HintProperty,

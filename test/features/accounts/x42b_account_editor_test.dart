@@ -133,6 +133,37 @@ void main() {
     expect(harness.saved, isNotNull);
   });
 
+  testWidgets('a broker account asks for its value, not cash you can use',
+      (tester) async {
+    final harness = _Harness(kind: AccountKind.brokerage);
+    await _pump(tester, harness);
+
+    expect(find.text('Value today'), findsOneWidget);
+    expect(
+      find.text('Funds, shares and cash in this account.'),
+      findsOneWidget,
+    );
+    expect(find.text('Off: not counted as cash'), findsOneWidget);
+    expect(find.text('On: counted in net worth'), findsOneWidget);
+
+    await _enterAmount(tester, '129800');
+    await tester.enterText(find.byType(TextField).at(0), 'Brokerage');
+    await tester.pumpAndSettle();
+    final save = tester.widget<AppButton>(
+      find.widgetWithText(AppButton, 'Save account'),
+    );
+    expect(save.onPressed, isNotNull, reason: 'Save stays disabled');
+    await tester.tap(find.widgetWithText(AppButton, 'Save account'));
+    await tester.pumpAndSettle();
+
+    expect(harness.gateway.calls, 1);
+    expect(harness.gateway.last!.name, 'Brokerage');
+    expect(harness.gateway.last!.kind, AccountKind.brokerage);
+    expect(harness.gateway.last!.openingBalanceMinor, 12980000);
+    expect(harness.gateway.last!.countsAsCash, isFalse);
+    expect(harness.gateway.last!.includeInNetWorth, isTrue);
+  });
+
   testWidgets('a card shows the owed amount as Owes', (tester) async {
     final harness = _Harness();
     await _pump(tester, harness);

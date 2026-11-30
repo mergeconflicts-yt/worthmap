@@ -423,6 +423,9 @@ final class ContourRouter {
                         ? () => context.push(AppRoute.paymentAdd.path)
                         : null,
                     currencyCode: _mainCurrency,
+                    // SCREENS X03 step 1 opens X42, so the person can pick a
+                    // bank account, a card or an investment.
+                    onAddAccount: () => context.push(AppRoute.addAsset.path),
                   )
                 : HomeHost(
                     gateway: _home,
@@ -445,8 +448,10 @@ final class ContourRouter {
                       context.push(AppRoute.repeating.path),
                     ),
                     onAddAccount: () async {
+                      // X42 returns the saved account, so this route reloads
+                      // into X10 after the first save.
                       final saved = await context.push<AccountSummary>(
-                        AppRoute.accountEditor.path,
+                        AppRoute.addAsset.path,
                       );
                       return saved != null;
                     },
@@ -461,9 +466,16 @@ final class ContourRouter {
             X42AddChooser(
               gateway: _accounts,
               onClose: () => _closeOrHome(context),
-              onPick: (AccountKind kind) => context.push(
-                '${AppRoute.accountEditor.path}?kind=${kind.name}',
-              ),
+              // The chosen form returns its account to the caller, so the
+              // chooser closes with it (SCREENS X42).
+              onPick: (AccountKind kind) async {
+                final saved = await context.push<AccountSummary>(
+                  '${AppRoute.accountEditor.path}?kind=${kind.name}',
+                );
+                if (saved != null && context.mounted) {
+                  context.pop(saved);
+                }
+              },
             ),
           ),
         ),

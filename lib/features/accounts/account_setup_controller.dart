@@ -29,7 +29,8 @@ final class AccountSetupController extends ChangeNotifier {
         _date = today,
         _currencyCode = currencyCode {
     if (kind != null) {
-      _countsAsCash = !kind.isLiability;
+      // A broker account holds a value, not spending money (SPEC 4.2).
+      _countsAsCash = kind == AccountKind.bank || kind == AccountKind.cash;
     }
   }
 
@@ -167,7 +168,8 @@ final class AccountSetupController extends ChangeNotifier {
   /// C01: the type is one required choice. A card does not count as cash.
   void setKind(AccountKind value) => _update(() {
         _kind = value;
-        _countsAsCash = !value.isLiability;
+        // A broker account holds a value, not spending money (SPEC 4.2).
+        _countsAsCash = value == AccountKind.bank || value == AccountKind.cash;
       });
 
   void setCurrency(String code) => _update(() {

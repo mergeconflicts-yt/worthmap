@@ -131,6 +131,28 @@ void main() {
     expect(listed.owes, isTrue);
   });
 
+  test('a broker account stores its value and not cash you can use', () async {
+    final controller = AccountSetupController(
+      gateway: gateway,
+      today: LocalDate(2026, 10, 13),
+      kind: AccountKind.brokerage,
+    )..setName('Brokerage');
+    for (final key in <String>['1', '2', '9', '8', '0', '0']) {
+      controller.pressKey(key);
+    }
+    final saved = await save(controller);
+    expect(saved.kind, AccountKind.brokerage);
+    expect(saved.balanceMinor, 12980000);
+
+    final row = await vault.database.customSelect(
+      'SELECT type, is_liquid, include_in_net_worth FROM accounts WHERE id = ?',
+      variables: <Variable<Object>>[Variable<String>(saved.id)],
+    ).getSingle();
+    expect(row.data['type'], 'brokerage');
+    expect(row.data['is_liquid'], 0);
+    expect(row.data['include_in_net_worth'], 1);
+  });
+
   test('a posting on the anchor date is not added twice', () async {
     final controller = AccountSetupController(
       gateway: gateway,

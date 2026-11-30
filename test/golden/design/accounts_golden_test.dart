@@ -669,6 +669,45 @@ void main() {
         );
       });
 
+      testWidgets('account broker editor ${theme.$1} ${scale}x',
+          (tester) async {
+        await loadContourFonts();
+        await tester.binding.setSurfaceSize(
+          Size(420, scale == 1.0 ? 1800 : 2400),
+        );
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        final controller = _draft(
+          kind: AccountKind.brokerage,
+          name: 'Brokerage',
+          amount: '129800',
+        );
+        addTearDown(controller.dispose);
+
+        await tester.pumpWidget(
+          goldenApp(
+            theme: theme.$2,
+            section: Section.wealth,
+            textScale: scale,
+            child: X42bAccountEditor(
+              gateway: FakeAccountsGateway(),
+              today: LocalDate(2026, 11, 22),
+              controller: controller,
+              kind: AccountKind.brokerage,
+              onClose: () {},
+              onSaved: (_) {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile(
+            'screens_x42b_account_broker_${theme.$1}_${scale}x.png',
+          ),
+        );
+      });
+
       testWidgets('deposit editor ${theme.$1} ${scale}x', (tester) async {
         await loadContourFonts();
         await tester.binding.setSurfaceSize(
