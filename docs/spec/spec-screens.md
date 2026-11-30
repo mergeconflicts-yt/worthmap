@@ -22,8 +22,8 @@
 
 **Home, first run (`X03HomeFirstRun`)**
 
-- Hero net worth "—": "Add your main account to see this number." (4.3).
-- **Get started** ("0 of 5"): Add your main account, Share a bank statement, Add your first expense, Turn on the app lock, Set up local recovery. Each step is optional, skippable, and opens its screen.
+- Hero net worth "—": "Add your first account to see this number." (4.3).
+- **Get started** ("0 of 5"): Add a bank, card or investment, Share a bank statement, Record money in or out, Turn on the app lock, Set up local recovery. Each step is optional, skippable, and opens its screen.
 - **Next 30 days**: "none recorded" until an account, card or repeating payment exists.
 
 ### 6.2 Home
@@ -246,7 +246,7 @@
 
 **Update a value (`X41bUpdateValue`)**, sheet ("Save value", Cancel): Estimated today $23,934 ("Est. · from your rule"); last real value $22,700 (31 Jul). New value and statement date restart the estimate with the rule ($500 a month plus 5% a year).
 
-**Add, choose type (`X42AddAssetType`)**: Cash (Bank account, Cash); Investments (Broker account, Bonds, Gold and silver, Shares from work); Retirement (X41c types); Deposits (Term, Recurring); Things (Property, Vehicle); You owe (Credit card, Loan, Money borrowed); Other (Money lent, Other). Only the deposit form is designed. Data model for direct bonds, recurring deposits and pension subtypes is open (SPEC-SYNC-001).
+**Add, choose type (`X42AddAssetType`)**: Cash (Bank account, Cash); Investments (Broker account, Bonds, Gold and silver, Shares from work); Retirement (X41c types); Deposits (Term, Recurring); Things (Property, Vehicle); You owe (Credit card, Loan, Money borrowed); Other (Money lent, Other). v1 ships the forms for bank account, cash, credit card, loan, money borrowed, pension, deposit, property, vehicle, money lent, other and broker account. Bonds, recurring deposits, gold and silver, and shares from work wait for their forms; the empty type rows never appear. Data model for direct bonds, recurring deposits and pension subtypes is open (SPEC-SYNC-001).
 
 **Forms for each type. Add deposit (`X42bAddDeposit`)**: Name, Amount, Rate per year, Interest added, Start date, Matures, Renews automatically; "Counts as cash you can use" off (locked until maturity). Value today $10,278 Est., interest so far +$278 Est., $10,312 at maturity 12 Nov ("The app updates the value every day from the rate."); "Save deposit". Other types use the same layout:
 
@@ -254,7 +254,7 @@
 |---|---|---|
 | Bank account | Name, balance today | Bank, currency, counts as cash (on), include in net worth (on) |
 | Credit card | Name, limit, current balance | Statement day, due day, minimum rule, paying account, annual fee and date |
-| Investments (broker account) | Account name | Holdings: ticker search, quantity, cost and date. Or import a CSV or screenshot |
+| Investments (broker account) | Account name, value today | Currency, counts as cash (off), include in net worth (on), holdings: ticker search, quantity, cost and date; or import a CSV or screenshot |
 | Shares from work | Employer, ticker, plan type | Vest schedule, shares per vest, purchase plan dates, tax method |
 | Pension | Name, value today | Monthly contribution, employer part, rate, statement date |
 | Deposit | Amount, rate, start, maturity | Interest frequency, renews automatically |

@@ -163,8 +163,8 @@
 **X03 Home, first run** — TabRootScreen · Home (v_home_first)
 
 1. ScreenHeader: "Today", "13 October 2026 · USD"; Hide amounts, Inbox (spoken "Inbox, 0 items"), Settings.
-2. 0Hero (number): kicker "NET WORTH"; "—"; line "Add your main account to see this number."
-3. GlassCard (wide) "Get started" (meta "0 of 5"): CapsuleMeter at 0 (spoken "Get started: 0 of 5 steps done."); five numbered rows with chevron: 1 Add your main account "Balance only, 20 seconds" (X42); 2 Share a bank statement "PDF or CSV from your bank app" (X63); 3 Add your first expense "Type, speak, or scan" (X20); 4 Turn on the app lock "Face ID or passcode" (X86); 5 Set up local recovery "Encrypted, on this phone" (X83). Caption "Each step is optional. Skip any step and come back later."
+2. 0Hero (number): kicker "NET WORTH"; "—"; line "Add your first account to see this number."
+3. GlassCard (wide) "Get started" (meta "0 of 5"): CapsuleMeter at 0 (spoken "Get started: 0 of 5 steps done."); five numbered rows with chevron: 1 Add a bank, card or investment "Balance or value, 20 seconds" (X42); 2 Share a bank statement "PDF or CSV from your bank app" (X63); 3 Record money in or out "Expense, income, or speak" (X20); 4 Turn on the app lock "Face ID or passcode" (X86); 5 Set up local recovery "Encrypted, on this phone" (X83). Caption "Each step is optional. Skip any step and come back later."
 4. GlassCard (wide) "Next 30 days" (meta "none recorded"): caption "Payments show here when you add an account, a card or a repeating payment." No chart, tile or amount until a record exists.
 
 **X11 Home, first days of a month** — TabRootScreen · Home (v_home_month). Day 2 Oct (SPEC Appendix A).
@@ -544,7 +544,7 @@
 **X42 Add, choose type** — DetailScreen (flow step, no tab bar) "Add", sub-line "Something you own or owe" · Wealth
 
 1. Kicker "ADD · CHOOSE A TYPE".
-2. Seven GlassCards, count as meta: Cash 2, Investments 4, Retirement 8, Deposits 2, Things 2, You owe 3, Other 2. Tiles: name and hint (e.g. "Broker account · stocks, ETFs, funds").
+2. Seven GlassCards, count as meta: Cash, Investments, Retirement, Deposits, Things, You owe, Other. Tiles: name and hint (e.g. "Credit card · Card bill"; "Broker account · Shares, funds and cash"). Investments ships the Broker account type; Bonds, Gold and silver and Shares from work wait for their forms.
 3. Note "Each type has a value method: market price, interest, contributions, weight and price, or a value you enter."
 
 **X42b Add deposit** — FormScreen (as DetailScreen) "New deposit", sub-line "Term deposit · USD" · Wealth (v_add_deposit)
@@ -553,6 +553,12 @@
 2. GlassCard "Deposit": Name "Harbor Bank term deposit"; Amount $10,000; 2 × 2: Rate per year 4.1%; Interest added "Monthly"; Start date "12 Feb 2026"; Matures "12 Nov 2026".
 3. GlassCard, ToggleRows (off): Renews automatically; Counts as cash you can use "Off: locked until it matures".
 4. GlassCard (stage) "Value today" (meta "Est."): FactRow Value today $10,278 "Est."; Interest so far +$278 "Est. · 4.1%"; At maturity $10,312 "12 Nov". Caption "The app updates the value every day from the rate." AppButton primary "Save deposit".
+
+**X42b Add broker account** — FormScreen "New account", sub-line "Broker account · USD" · Wealth
+
+1. GlassCard "Value today": Value $129,800; Keypad. Caption "Funds, shares and cash in this account."
+2. GlassCard "Account": Name "Brokerage"; Currency USD; ToggleRow Counts as cash you can use "Off"; ToggleRow Include in net worth "On"; date row "13 Oct 2026".
+3. AppButton primary "Save account". Holdings are added later from the account.
 
 **X49 Shares from work** — DetailScreen "Shares from work", sub-line "NVDA · employer plan · USD" · Wealth (v_vest)
 
