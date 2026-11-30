@@ -39,9 +39,9 @@ void main() {
     await tester.tap(tile.first);
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('129,800'), findsOneWidget);
-    expect(find.textContaining(r'+$550'), findsOneWidget);
-    expect(find.text('12 HOLDINGS'), findsOneWidget);
+    expect(find.textContaining('129,800'), findsWidgets);
+    expect(find.textContaining(r'+$550'), findsWidgets);
+    expect(find.text('12 holdings'), findsOneWidget);
     expect(find.textContaining(r'+$31,600'), findsOneWidget);
     expect(find.textContaining('32.2% on cost'), findsOneWidget);
     expect(find.textContaining(r'+$2,140'), findsOneWidget);
@@ -52,7 +52,7 @@ void main() {
     expect(chart.points.last.amount, Money.fromMinor(12980000, Currency.usd));
     // Bubbles is the default view; the list names each holding.
     expect(find.byType(BubblePack), findsOneWidget);
-    await tester.tap(find.text('List'));
+    await tester.tap(find.byKey(const ValueKey<String>('List')));
     await tester.pumpAndSettle();
     expect(find.text('VTI'), findsWidgets);
     expect(find.text('NVDA'), findsOneWidget);

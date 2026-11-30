@@ -87,6 +87,9 @@ PortfolioView preparePortfolio({
 }) {
   final holdings = <PortfolioHoldingView>[];
   final values = <HoldingValue>[];
+  final accountNames = <String, String>{
+    for (final account in accounts) account.id: account.name,
+  };
   var todayMissing = false;
   var previousMissing = false;
   var todayChange = Money.zero(mainCurrency);
@@ -192,6 +195,10 @@ PortfolioView preparePortfolio({
                   (change.toDecimal() / previous.toDecimal())
                       .toDecimal(scaleOnInfinitePrecision: 12),
                 ),
+          sector: row.security.sector,
+          exchange: row.security.exchange,
+          accountId: row.accountId,
+          accountName: accountNames[row.accountId],
         ),
       );
     }
@@ -219,6 +226,8 @@ PortfolioView preparePortfolio({
           assetClass: 'cash',
           currencyCode: mainCurrency.code,
           value: accountCash,
+          accountId: account.id,
+          accountName: account.name,
         ),
       );
     }

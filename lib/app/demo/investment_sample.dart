@@ -79,6 +79,7 @@ final class InvestmentSample {
       required String currency,
       required String type,
       required String assetClass,
+      String? sector,
     }) async {
       await run(
         investments.planCreateSecurity(
@@ -89,6 +90,7 @@ final class InvestmentSample {
           currency: currency,
           type: type,
           assetClass: assetClass,
+          sector: sector,
         ),
         'investment.seed',
         'investment',
@@ -198,6 +200,7 @@ final class InvestmentSample {
       int? sellFeeMinor,
       String? todayPrice,
       String? previousPrice,
+      String? sector,
     }) async {
       final securityId = await security(
         id: newId(),
@@ -207,6 +210,7 @@ final class InvestmentSample {
         currency: currency,
         type: type,
         assetClass: assetClass,
+        sector: sector,
       );
       final holdingId = await holding(securityId, newId());
       await trade(
@@ -266,6 +270,7 @@ final class InvestmentSample {
       currency: 'USD',
       type: 'stock',
       assetClass: 'stocks',
+      sector: 'Technology',
       quantity: '158',
       buyDate: '2024-02-15',
       buyPrice: '138.60',
@@ -293,6 +298,7 @@ final class InvestmentSample {
       currency: 'USD',
       type: 'stock',
       assetClass: 'stocks',
+      sector: 'Technology',
       quantity: '40',
       buyDate: '2023-11-20',
       buyPrice: '140.62',
@@ -325,6 +331,7 @@ final class InvestmentSample {
       currency: 'USD',
       type: 'stock',
       assetClass: 'stocks',
+      sector: 'Financials',
       quantity: '10',
       buyDate: '2024-04-02',
       buyPrice: '180.00',
@@ -338,6 +345,7 @@ final class InvestmentSample {
       currency: 'USD',
       type: 'stock',
       assetClass: 'stocks',
+      sector: 'Health care',
       quantity: '15',
       buyDate: '2024-02-01',
       buyPrice: '146.60',
@@ -412,6 +420,7 @@ final class InvestmentSample {
       currency: 'TWD',
       type: 'stock',
       assetClass: 'stocks',
+      sector: 'Technology',
       quantity: '100',
       buyDate: '2023-12-11',
       buyPrice: '780.00',

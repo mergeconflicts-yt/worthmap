@@ -120,7 +120,7 @@ void main() {
           .getSingle();
       expect(state.data['db_epoch'], epoch);
       expect(state.data['commit_sequence'], 0);
-      expect(state.data['schema_version'], 11);
+      expect(state.data['schema_version'], 12);
       expect(state.data['network_enabled'], 0);
       expect(state.data['read_revision'], 0);
       expect(vault.dbEpoch, epoch);
@@ -265,7 +265,7 @@ void main() {
         dbEpochFactory: () => epoch,
       );
       await vault.database.customStatement(
-        'UPDATE db_state SET schema_version = 12 WHERE singleton = 1',
+        'UPDATE db_state SET schema_version = 13 WHERE singleton = 1',
       );
       await vault.close();
 
@@ -279,7 +279,7 @@ void main() {
         throwsA(
           isA<VaultOpenError>()
               .having((e) => e.code, 'code', VaultOpenErrorCode.schemaState)
-              .having((e) => e.detail, 'detail', 'newerSchema 12'),
+              .having((e) => e.detail, 'detail', 'newerSchema 13'),
         ),
       );
       // The data is untouched; nothing was recreated as empty.
@@ -287,7 +287,7 @@ void main() {
       final version =
           raw.select('SELECT schema_version FROM db_state').first.values.first;
       raw.close();
-      expect(version, 12);
+      expect(version, 13);
     } finally {
       await directory.delete(recursive: true);
     }

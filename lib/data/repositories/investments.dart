@@ -29,6 +29,7 @@ final class SecurityRow {
     required this.currency,
     required this.type,
     required this.assetClass,
+    this.sector,
   });
 
   final String id;
@@ -40,6 +41,10 @@ final class SecurityRow {
   final String currency;
   final String type;
   final String assetClass;
+
+  /// SPEC 6.7: the recorded sector, or null when it is not recorded. A fund
+  /// is not split into the sectors inside it.
+  final String? sector;
 }
 
 /// One holding: the link between an account and a security.
@@ -140,7 +145,8 @@ final class InvestmentRepository {
   Future<List<SecurityRow>> listSecurities() async {
     final rows = await _db
         .customSelect(
-          'SELECT id, symbol, exchange, name, currency, type, asset_class '
+          'SELECT id, symbol, exchange, name, currency, type, asset_class, '
+          'sector '
           'FROM securities WHERE deleted_at IS NULL ORDER BY symbol',
         )
         .get();
@@ -154,6 +160,7 @@ final class InvestmentRepository {
           currency: row.data['currency'] as String,
           type: row.data['type'] as String,
           assetClass: row.data['asset_class'] as String,
+          sector: row.data['sector'] as String?,
         ),
     ];
   }
@@ -161,7 +168,8 @@ final class InvestmentRepository {
   /// One security, or null when it is absent or deleted.
   Future<SecurityRow?> securityById(String id) async {
     final row = await _db.customSelect(
-      'SELECT id, symbol, exchange, name, currency, type, asset_class '
+      'SELECT id, symbol, exchange, name, currency, type, asset_class, '
+      'sector '
       'FROM securities WHERE id = ? AND deleted_at IS NULL',
       variables: <Variable<Object>>[Variable(id)],
     ).getSingleOrNull();
@@ -176,6 +184,7 @@ final class InvestmentRepository {
       currency: row.data['currency'] as String,
       type: row.data['type'] as String,
       assetClass: row.data['asset_class'] as String,
+      sector: row.data['sector'] as String?,
     );
   }
 
@@ -303,6 +312,7 @@ final class InvestmentRepository {
     required String currency,
     required String type,
     required String assetClass,
+    String? sector,
   }) {
     final now = _nowMs();
     return WritePlan(
@@ -319,9 +329,20 @@ final class InvestmentRepository {
         await _db.customStatement(
           'INSERT INTO securities (id, created_at, updated_at, deleted_at, '
           'revision, symbol, exchange, name, currency, type, asset_class, '
-          'public_instrument_id) VALUES (?, ?, ?, NULL, 1, ?, ?, ?, ?, ?, ?, '
-          'NULL)',
-          [id, now, now, symbol, exchange, name, currency, type, assetClass],
+          'public_instrument_id, sector) VALUES (?, ?, ?, NULL, 1, ?, ?, ?, '
+          '?, ?, ?, NULL, ?)',
+          [
+            id,
+            now,
+            now,
+            symbol,
+            exchange,
+            name,
+            currency,
+            type,
+            assetClass,
+            sector,
+          ],
         );
       },
     );

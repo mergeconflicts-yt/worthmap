@@ -1,6 +1,6 @@
-// P4-09: schema version 11 adds the shares-from-work records (SPEC 9.5).
+// P4-09: schema version 11 adds the shares-from-work records (version 12 adds the sector) (SPEC 9.5).
 //
-// A fresh vault creates the reference body and migrations 6-11 in one
+// A fresh vault creates the reference body and migrations 6-12 in one
 // transaction. A version 10 vault upgrades in place and keeps its accounts.
 // A grant, its schedule and its events are authored rows: a confirmed event
 // needs the shares received, a duplicate grant date is refused and a hard
@@ -104,12 +104,12 @@ void _seedGrant(Database raw) {
 }
 
 void main() {
-  test('a fresh vault creates version 11 with the three tables', () {
+  test('a fresh vault creates the current version with the three tables', () {
     final raw = sqlite3.openInMemory();
     try {
       createFreshVault(raw, dbEpoch: _epoch);
       final state = raw.select('SELECT schema_version FROM db_state').first;
-      expect(state['schema_version'], 11);
+      expect(state['schema_version'], 12);
       expect(
         _tables(raw),
         containsAll(<String>[
@@ -131,7 +131,7 @@ void main() {
 
       final version = verifyExistingVault(raw);
 
-      expect(version, 11);
+      expect(version, 12);
       expect(_tables(raw), contains('equity_grants'));
       final kept = raw.select(
         'SELECT name, currency FROM accounts WHERE id = ?',
@@ -143,7 +143,7 @@ void main() {
         raw
             .select('SELECT schema_version FROM db_state')
             .first['schema_version'],
-        11,
+        12,
       );
     } finally {
       raw.close();

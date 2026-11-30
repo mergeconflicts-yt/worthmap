@@ -25,6 +25,7 @@ abstract final class AppIcons {
   static const AppIconData file = AppIconData('$_base/file.svg');
   static const AppIconData chevronRight =
       AppIconData('$_base/chevron-right.svg');
+  static const AppIconData chevronDown = AppIconData('$_base/chevron-down.svg');
   static const AppIconData info = AppIconData('$_base/info.svg');
   static const AppIconData wifiOff = AppIconData('$_base/wifi-off.svg');
   static const AppIconData hide = AppIconData('$_base/eye-off.svg');
@@ -74,6 +75,7 @@ abstract final class AppIcons {
     'receipt': receipt,
     'file': file,
     'chevronRight': chevronRight,
+    'chevronDown': chevronDown,
     'info': info,
     'wifiOff': wifiOff,
     'hide': hide,

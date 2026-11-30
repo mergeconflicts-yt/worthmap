@@ -378,18 +378,72 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 
 ### X43-VIEWS
 
-- Decision (2026-11-29, updated). The holdings card has Bubbles, List and
-  Tree. Bubbles is the default; List and Tree are one tap away. The `BubblePack` chart uses
-  area = value and the `data.heat` fill for the gain today, with the 1 pt
-  inner edge and labels only where they fit. The card carries the view chips
-  as a card control (CONTROL-ROW-SCOPE), the key "Size = value · Colour =
-  gain today" and one spoken label with every value.
+- Decision (2026-11-30, updated). The holdings card has Bubbles, List and
+  Tree. Bubbles is the default; List and Tree are one tap away through three
+  44 × 44 icon-only view controls in the card header (DESIGN 6.7
+  `IconSegmentedControl`). The group title opens the Holdings · Sectors ·
+  Markets menu, and a 44 × 44 filter control opens `FilterSheet`.
+- The card carries its controls inside the card (CONTROL-ROW-SCOPE), the key
+  "Size = value · Colour = gain today" and one spoken label with every value.
 - Tree is a picture only (`TREE-TARGETS`); List is the full accessible path.
-  In hidden mode the card shows the List only, because a chart of amounts is
-  not shown where a list exists (DESIGN 6.1).
+  In hidden mode the card shows the List only and hides the view control,
+  because a chart of amounts is not shown where a list exists (DESIGN 6.1).
 - The class-colour monogram badge needs its own design component. The row
   shows the symbol and the name until the badge lands; colour is never the
   only signal.
+
+### X43-HOLDINGS-CARD
+
+- Decision (2026-11-30, owner's request and reference image; SCREENS X43,
+  DESIGN 6.7 HoldingsCard and FilterSheet). The holdings card groups by
+  Holdings, Sectors or Markets in one menu on the title, and filters through
+  one sheet:
+  - **Markets** groups by the recorded security `exchange`, with cash in its
+    own group. The label is the recorded venue code (US, NSE, TWSE); a country
+    name needs the instrument details and is not invented.
+  - **Sectors** groups single stocks by the recorded security `sector`. A
+    fund, ETF, bond, gold or cash row has no single sector; it joins the
+    "Not recorded" group. Funds are not split into the sectors inside them
+    (SPEC 6.7, X43d). The group order and labels come from the record.
+  - **Filters and sort** groups: Account, Asset type, Status, List: sort by,
+    List: order, List: count. The count applies before the shares, so the
+    shares are of the value shown. A Missing value is last in either order and
+    its share is Missing, never zero.
+  - **Not recorded choices.** The read has no per-sale realised rows and does
+    not expose cost per holding. "Sold in [year]" and the Gain and Invested
+    sort choices are shown disabled with the caption "Sold holdings and the
+    cost-based sorts are not recorded." They are not guessed or hidden.
+  - The filter control shows a dot when any choice is not its default. The
+    card names the non-default choices in one caption line.
+- The title, view controls and filter live inside the card, as DESIGN 6.7
+  allows for Holdings. Every control keeps a 44 pt target.
+- Files: `lib/features/investments/x43_investments.dart`,
+  `lib/features/investments/portfolio_models.dart`,
+  `lib/design/components/controls/icon_segmented_control.dart`,
+  `lib/design/components/controls/menu_title_button.dart`,
+  `lib/design/components/overlays/filter_sheet.dart`,
+  `lib/design/components/buttons/icon_button.dart` (dot).
+- Tests: `test/features/investments/holdings_grouping_test.dart` (11) and the
+  X43 widget tests; X43 goldens at 1.0 and 2.0, dark and Light, plus hidden.
+
+### SECURITY-SECTOR
+
+- Decision (2026-11-30, owner's choice). Schema version 12 adds
+  `securities.sector TEXT NULL`, 1 to 64 characters. The value is authored or
+  comes from the instrument details the person enabled (SPEC 10.5). It is
+  optional: a security without one keeps NULL and the card shows "Not
+  recorded", never a guessed class.
+- Migration 12 upgrades a version 11 vault in one transaction and keeps every
+  security row. A version 10 or older vault still follows the existing chain.
+- The demo seeds Technology (NVDA, AAPL, TSMC), Financials (JPM) and Health
+  care (JNJ); funds, ETFs, gold and cash keep NULL.
+- Files: `lib/data/db/migrations/v012_security_sector.dart`,
+  `lib/data/db/migration.dart`, `lib/data/repositories/investments.dart`,
+  `lib/data/repositories/portfolio.dart`, the demo sample.
+- Test: `test/data/migration_012_test.dart` (3).
+- This is a shared-schema change. AGENTS 10 asks for such a change in its own
+  small pull request; it is on the same branch here because the card cannot
+  group by sector without it. Split it before merge if the reviewer requires.
 
 ### TREE-TARGETS
 
@@ -438,14 +492,18 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 
 ### X43-BUBBLE-CENTRE
 
-- Look gap (2026-11-29). DESIGN 7.2 says the largest bubble sits near the
-  centre. The first `BubblePack` lays bubbles in rows, largest first, so the
-  largest sits at the left of the top row.
-- Options. (a) Keep the row pack. (b) Place the largest in the centre and
-  arrange the rest around it by decreasing area. (c) One centred row.
-- Preferred. (b) when the pack is next tuned. The current layout still shows
-  the relative areas and the gain colours; the spoken label has every value.
-  DECISION-PENDING: X43-BUBBLE-CENTRE.
+- Decision (2026-11-30, closing the 2026-11-29 look gap). The `BubblePack`
+  places the largest bubble at the centre of the frame. The rest pack around
+  it by decreasing area on a spiral, and the whole pack shrinks until every
+  bubble fits inside the frame. The largest is never moved to a top row.
+- Geometry stays in `lib/design/charts/bubble_pack.dart` and may use `double`;
+  the values stay integer minor units.
+- A bubble shows its label where it fits (50 pt and above), and its change
+  percent and share percent from 64 pt. Labels use white on a dark heat fill
+  and ink on a pale one, so 3:1 or more holds in both themes.
+- Files: `lib/design/charts/bubble_pack.dart`, `test/golden/design/
+  charts_golden_test.dart`, the X43 goldens.
+- This closes `X43-BUBBLE-CENTRE`.
 
 ### P4-PORTFOLIO-VALUE
 
