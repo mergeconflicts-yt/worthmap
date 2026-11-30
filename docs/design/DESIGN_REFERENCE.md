@@ -382,7 +382,7 @@ Motion explains a change, plays once and never delays a number. It never loops, 
 - Override non-matching Material defaults (ripple, text theme, buttons) once in AppTheme, never per widget.
 - The router sets `SectionScope(scope: ...)` per route (AppRoutes declares each route's section). Components read `context.section`. Sheets and dialogs inherit the opener's section.
 - The page is `surface.page` in every section.
-- The section sets only chrome: `action.primary.fill`, `action.selected.fill`, `section.text`, `text.onSection`, the active tab bar item. Data components never read the section colour.
+- The section sets only chrome: `action.primary.fill`, `action.selected.fill`, `section.text`, `text.onSection`, the active tab bar item. Data components never read the section colour, except the one X43 hero line (`ChartMark.section`; DECISIONS `X43-HERO-LINE`).
 
 ---
 
@@ -542,7 +542,7 @@ Each has a semantic label, l10n strings, a gallery entry, goldens (dark and Ligh
 
 ## 7. Chart library (`lib/design/charts/`)
 
-All charts are CustomPainters in a `ChartFrame`. **Charts never take raw colours, fonts or sizes.** They take a `ChartTone` (onStage, onCard, heroBackground) and data with group keys, and get colours from 2.4 through the keys. A chart never reads the section colour, except the neutral chrome (axis, grid) of `heroBackground`.
+All charts are CustomPainters in a `ChartFrame`. **Charts never take raw colours, fonts or sizes.** They take a `ChartTone` (onStage, onCard, heroBackground) and data with group keys, and get colours from 2.4 through the keys. A chart reads the section colour only for the neutral chrome (axis, grid) of `heroBackground` and for `ChartMark.section`, the one hero line on X43 (DECISIONS `X43-HERO-LINE`).
 
 ### 7.1 ChartFrame rules (every chart)
 

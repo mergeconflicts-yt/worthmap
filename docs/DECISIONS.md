@@ -421,6 +421,21 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   `lib/features/investments/x43_investments.dart`, the demo rule.
 - This closes the planning gap `REGULAR-INVEST`.
 
+### X43-HERO-LINE
+
+- Decision (2026-11-30, owner's request on the X43 hero reference). The X43
+  hero line uses the section accent, not a data mark. On X43 the section is
+  Wealth, so the line and its end dot are the Wealth gold in dark and its
+  light value in Obsidian Light. The chips already use the same section
+  accent, so the hero reads as one block.
+- This is the one exception to "a chart never reads the section colour".
+  `ChartColours.of` resolves `ChartMark.section` from `context.section`. No
+  other chart and no other screen uses it.
+- Sources changed: DESIGN 3 and 7; `DESIGN_REFERENCE` 3 and 7; DECISIONS
+  `X43-HERO`. The chart still takes a mark role, never a raw colour.
+- Consequence. `AreaLineChart` keeps `ChartMark.section` for the X43 hero; a
+  different screen that wants the same look takes its own decision first.
+
 ### X43-BUBBLE-CENTRE
 
 - Look gap (2026-11-29). DESIGN 7.2 says the largest bubble sits near the
