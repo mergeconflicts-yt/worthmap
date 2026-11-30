@@ -213,6 +213,10 @@ void main() {
       isFalse,
     );
     expect(filter.copyWith(firstFive: true).isDefault, isFalse);
+    expect(
+      filter.copyWith(grouping: PortfolioGrouping.sectors).isFiltered,
+      isFalse,
+    );
   });
 
   test('Percent is the only share type the grouping returns', () {

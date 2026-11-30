@@ -96,15 +96,17 @@ final class PortfolioHoldingFilter {
   final PortfolioHoldingOrder order;
   final bool firstFive;
 
-  /// True when every choice is the default: the card shows no filter dot and
-  /// no summary.
-  bool get isDefault =>
-      grouping == PortfolioGrouping.holdings &&
-      accountId == null &&
-      assetClass == null &&
-      sort == PortfolioHoldingSort.value &&
-      order == PortfolioHoldingOrder.highest &&
-      !firstFive;
+  /// True when a filter choice is not its default. The group menu is a view,
+  /// not a filter, so it does not set the filter dot or the share wording.
+  bool get isFiltered =>
+      accountId != null ||
+      assetClass != null ||
+      sort != PortfolioHoldingSort.value ||
+      order != PortfolioHoldingOrder.highest ||
+      firstFive;
+
+  /// True when every choice is the default, including the grouping.
+  bool get isDefault => grouping == PortfolioGrouping.holdings && !isFiltered;
 
   PortfolioHoldingFilter copyWith({
     PortfolioGrouping? grouping,
