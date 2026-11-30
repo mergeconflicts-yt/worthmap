@@ -2,9 +2,11 @@
 //
 // Area = the value now. Fill = the gain for the period from the `data.heat`
 // scale (green up, red down, grey when none), stronger for a larger change.
-// A 1 pt inner edge and no shine. Labels sit inside a bubble only where they
-// fit; the caller supplies one spoken label with every exact value, so the
-// chart is never the only way to read the numbers.
+// A 1 pt inner edge and no shine. The largest bubble sits at the centre and
+// the rest pack around it by decreasing area (DECISIONS `X43-BUBBLE-CENTRE`).
+// Labels sit inside a bubble only where they fit; the caller supplies one
+// spoken label with every exact value, so the chart is never the only way to
+// read the numbers.
 //
 // Geometry may use `double` (AGENTS 12 allows it in `lib/design/charts/`);
 // the values themselves stay integer minor units.
@@ -25,6 +27,8 @@ final class BubbleItem {
     required this.label,
     required this.valueMinor,
     this.changeMinor,
+    this.changeLabel,
+    this.shareLabel,
   });
 
   /// A stable identity (the holding symbol).
@@ -38,6 +42,12 @@ final class BubbleItem {
 
   /// The signed change for the period, or null when it is Missing.
   final int? changeMinor;
+
+  /// The formatted change for the period, for example "+0.3%".
+  final String? changeLabel;
+
+  /// The formatted share of the value, for example "29.3%".
+  final String? shareLabel;
 }
 
 class BubblePack extends StatelessWidget {
@@ -89,7 +99,6 @@ class BubblePack extends StatelessWidget {
             loss: ColorTokensDark.dataHeatLoss,
             none: ColorTokensDark.dataHeatNone,
             edge: tokens.borderChip,
-            label: ColorTokensDark.paletteWhite,
           ),
         ),
       ),
@@ -104,7 +113,6 @@ class _BubblePainter extends CustomPainter {
     required this.loss,
     required this.none,
     required this.edge,
-    required this.label,
   });
 
   final List<BubbleItem> items;
@@ -112,10 +120,18 @@ class _BubblePainter extends CustomPainter {
   final Color loss;
   final Color none;
   final Color edge;
-  final Color label;
 
   static const double _gap = 6;
-  static const double _labelMin = 54;
+  static const double _labelMin = 50;
+  static const double _threeLinesMin = 64;
+
+  @override
+  bool shouldRepaint(_BubblePainter oldDelegate) =>
+      oldDelegate.items != items ||
+      oldDelegate.gain != gain ||
+      oldDelegate.loss != loss ||
+      oldDelegate.none != none ||
+      oldDelegate.edge != edge;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -126,63 +142,107 @@ class _BubblePainter extends CustomPainter {
       ..sort((a, b) => b.valueMinor.compareTo(a.valueMinor));
     final largest = sorted.first.valueMinor.toDouble();
     final maxDiameter = math.min(size.width, size.height) * 0.62;
-    final raw = <double>[
+
+    // The largest sits at the centre. The rest pack around it; the whole pack
+    // shrinks until every bubble fits in the frame.
+    List<_Placed>? placed;
+    for (var factor = 1.0; factor >= 0.24; factor -= 0.06) {
+      placed = _pack(sorted, size, maxDiameter * factor, largest);
+      if (placed != null) {
+        break;
+      }
+    }
+    if (placed == null) {
+      return;
+    }
+
+    for (final bubble in placed) {
+      final fill = _fill(bubble.item);
+      canvas.drawCircle(
+        bubble.centre,
+        bubble.radius,
+        Paint()..color = fill,
+      );
+      canvas.drawCircle(
+        bubble.centre,
+        math.max(0, bubble.radius - 0.5),
+        Paint()
+          ..color = edge
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1,
+      );
+      final diameter = bubble.radius * 2;
+      if (diameter >= _labelMin) {
+        _drawLabel(canvas, bubble.item, bubble.centre, diameter, fill);
+      }
+    }
+  }
+
+  List<_Placed>? _pack(
+    List<BubbleItem> sorted,
+    Size size,
+    double maxDiameter,
+    double largest,
+  ) {
+    final radii = <double>[
       for (final item in sorted)
-        maxDiameter * math.sqrt(item.valueMinor / largest),
+        maxDiameter / 2 * math.sqrt(item.valueMinor / largest),
     ];
-
-    // Rows: put as many bubbles on a line as the width allows.
-    final rows = <_Row>[];
-    var row = _Row();
-    for (var i = 0; i < sorted.length; i++) {
-      final diameter = math.min(raw[i], size.width);
-      final needed = row.items.isEmpty ? diameter : row.width + _gap + diameter;
-      if (row.items.isNotEmpty && needed > size.width) {
-        rows.add(row);
-        row = _Row();
-      }
-      row.add(sorted[i], diameter);
-    }
-    if (row.items.isNotEmpty) {
-      rows.add(row);
+    final placed = <_Placed>[
+      _Placed(
+        item: sorted.first,
+        centre: Offset(size.width / 2, size.height / 2),
+        radius: radii.first,
+      ),
+    ];
+    if (!_inside(placed.first, size)) {
+      return null;
     }
 
-    final totalHeight = rows.fold<double>(
-          0,
-          (sum, r) => sum + r.height,
-        ) +
-        _gap * math.max(0, rows.length - 1);
-    final scale = totalHeight > size.height ? size.height / totalHeight : 1.0;
-
-    var y = (size.height - totalHeight * scale) / 2;
-    for (final current in rows) {
-      final rowWidth = current.width * scale;
-      var x = (size.width - rowWidth) / 2;
-      final rowHeight = current.height * scale;
-      for (var i = 0; i < current.items.length; i++) {
-        final diameter = current.diameters[i] * scale;
-        final radius = diameter / 2;
-        final centre =
-            Offset(x + radius, y + (rowHeight - diameter) / 2 + radius);
-        final item = current.items[i];
-        final fill = _fill(item);
-        final circle = Paint()..color = fill;
-        canvas.drawCircle(centre, radius, circle);
-        canvas.drawCircle(
-          centre,
-          math.max(0, radius - 0.5),
-          Paint()
-            ..color = edge
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1,
+    for (var index = 1; index < sorted.length; index++) {
+      final radius = radii[index];
+      final anchor = placed.first.radius;
+      var found = false;
+      // A spiral around the centre: the angle turns faster than the radius
+      // grows, so the next bubble sits near the largest one.
+      for (var step = 0; step < 600; step++) {
+        final turn = step / 24;
+        final distance = anchor + radius + _gap + turn * (radius * 0.45 + _gap);
+        final angle = step * 1.15;
+        final centre = Offset(
+          size.width / 2 + distance * math.cos(angle),
+          size.height / 2 + distance * math.sin(angle),
         );
-        if (diameter >= _labelMin) {
-          _drawLabel(canvas, item.label, centre, diameter);
+        final candidate = _Placed(
+          item: sorted[index],
+          centre: centre,
+          radius: radius,
+        );
+        if (!_inside(candidate, size)) {
+          continue;
         }
-        x += diameter + _gap * scale;
+        final clear = placed.every(
+          (other) =>
+              (other.centre - centre).distance >= other.radius + radius + _gap,
+        );
+        if (clear) {
+          placed.add(candidate);
+          found = true;
+          break;
+        }
       }
-      y += rowHeight + _gap * scale;
+      if (!found) {
+        return null;
+      }
     }
+    return placed;
+  }
+
+  bool _inside(_Placed bubble, Size size) {
+    return bubble.centre.dx - bubble.radius >= 0 &&
+        bubble.centre.dx + bubble.radius <= size.width &&
+        bubble.centre.dy - bubble.radius >= 0 &&
+        bubble.centre.dy + bubble.radius <= size.height;
   }
 
   Color _fill(BubbleItem item) {
@@ -200,47 +260,64 @@ class _BubblePainter extends CustomPainter {
     return base.withValues(alpha: 0.35 + 0.65 * intensity);
   }
 
-  void _drawLabel(Canvas canvas, String text, Offset centre, double diameter) {
-    final painter = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: AppText.caption.copyWith(
+  void _drawLabel(
+    Canvas canvas,
+    BubbleItem item,
+    Offset centre,
+    double diameter,
+    Color fill,
+  ) {
+    // The label keeps 3:1 or more: white on a dark heat fill, ink on a pale one
+    // (DESIGN 7.1, Light marks).
+    final label = fill.computeLuminance() > 0.35
+        ? ColorTokensLight.roleTextPrimary
+        : ColorTokensDark.paletteWhite;
+    final lines = <(String, TextStyle)>[
+      (
+        item.label,
+        AppText.chartLabel.copyWith(
           color: label,
           fontWeight: FontWeight.w600,
         ),
       ),
-      textAlign: TextAlign.center,
-      maxLines: 1,
-      ellipsis: '…',
-      textDirection: TextDirection.ltr,
-    )..layout(maxWidth: diameter * 0.8);
-    painter.paint(
-      canvas,
-      Offset(centre.dx - painter.width / 2, centre.dy - painter.height / 2),
+      if (item.changeLabel != null && diameter >= _threeLinesMin)
+        (item.changeLabel!, AppText.chartAxis.copyWith(color: label)),
+      if (item.shareLabel != null && diameter >= _threeLinesMin)
+        (item.shareLabel!, AppText.chartAxis.copyWith(color: label)),
+    ];
+    final painters = <TextPainter>[
+      for (final line in lines)
+        TextPainter(
+          text: TextSpan(text: line.$1, style: line.$2),
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          ellipsis: '…',
+          textDirection: TextDirection.ltr,
+        )..layout(maxWidth: diameter * 0.82),
+    ];
+    final height = painters.fold<double>(
+      0,
+      (sum, painter) => sum + painter.height,
     );
+    var y = centre.dy - height / 2;
+    for (final painter in painters) {
+      painter.paint(
+        canvas,
+        Offset(centre.dx - painter.width / 2, y),
+      );
+      y += painter.height;
+    }
   }
-
-  @override
-  bool shouldRepaint(_BubblePainter oldDelegate) =>
-      oldDelegate.items != items ||
-      oldDelegate.gain != gain ||
-      oldDelegate.loss != loss ||
-      oldDelegate.none != none ||
-      oldDelegate.edge != edge ||
-      oldDelegate.label != label;
 }
 
-final class _Row {
-  final List<BubbleItem> items = <BubbleItem>[];
-  final List<double> diameters = <double>[];
-  double width = 0;
-  double height = 0;
+final class _Placed {
+  const _Placed({
+    required this.item,
+    required this.centre,
+    required this.radius,
+  });
 
-  void add(BubbleItem item, double diameter) {
-    items.add(item);
-    diameters.add(diameter);
-    width =
-        items.length == 1 ? diameter : width + _BubblePainter._gap + diameter;
-    height = math.max(height, diameter);
-  }
+  final BubbleItem item;
+  final Offset centre;
+  final double radius;
 }

@@ -46,6 +46,9 @@ PortfolioView _view({
       value: _usd(38000),
       todayChange: _usd(96),
       todayPercent: _points(0, 3),
+      exchange: 'US',
+      accountId: 'brokerage',
+      accountName: 'Brokerage',
     ),
     PortfolioHoldingView(
       symbol: 'NVDA',
@@ -54,6 +57,10 @@ PortfolioView _view({
       value: _usd(31200),
       todayChange: _usd(343),
       todayPercent: _points(1, 1),
+      sector: 'Technology',
+      exchange: 'US',
+      accountId: 'brokerage',
+      accountName: 'Brokerage',
     ),
     PortfolioHoldingView(
       symbol: 'Flexi Cap Fund',
@@ -63,12 +70,17 @@ PortfolioView _view({
       value: _usd(8400),
       todayChange: _usd(17),
       todayPercent: _points(0, 2),
+      exchange: 'NSE',
+      accountId: 'brokerage',
+      accountName: 'Brokerage',
     ),
     PortfolioHoldingView(
       symbol: 'Cash',
       name: 'Brokerage',
       assetClass: 'cash',
       value: _usd(6000),
+      accountId: 'brokerage',
+      accountName: 'Brokerage',
     ),
   ];
   if (empty) {
@@ -199,11 +211,11 @@ void main() {
     await _pump(tester, _view());
 
     expect(find.byType(BubblePack), findsOneWidget);
-    await tester.tap(find.text('List'));
+    await tester.tap(find.byKey(const ValueKey<String>('List')));
     await tester.pumpAndSettle();
 
     expect(find.text('Holdings'), findsOneWidget);
-    expect(find.text('4 HOLDINGS'), findsOneWidget);
+    expect(find.text('4 holdings'), findsOneWidget);
     expect(find.text('VTI'), findsWidgets);
     expect(find.text('Flexi Cap Fund'), findsOneWidget);
     expect(find.text('Cash'), findsOneWidget);
@@ -231,7 +243,7 @@ void main() {
     expect(find.text('Vanguard Total Stock Market ETF'), findsNothing);
     expect(find.text('Size = value · Colour = gain today'), findsOneWidget);
 
-    await tester.tap(find.text('List'));
+    await tester.tap(find.byKey(const ValueKey<String>('List')));
     await tester.pumpAndSettle();
 
     expect(find.byType(BubblePack), findsNothing);
@@ -242,7 +254,7 @@ void main() {
       (tester) async {
     await _pump(tester, _view());
 
-    await tester.tap(find.text('Tree'));
+    await tester.tap(find.byKey(const ValueKey<String>('Tree')));
     await tester.pumpAndSettle();
 
     expect(find.byType(Treemap), findsOneWidget);
@@ -319,6 +331,65 @@ void main() {
 
     expect(find.text('Missing'), findsWidgets);
     expect(find.textContaining('this month'), findsNothing);
+  });
+
+  testWidgets('the group menu shows Sectors and Markets, with the group title',
+      (tester) async {
+    await _pump(tester, _view());
+
+    expect(find.byType(MenuTitleButton), findsOneWidget);
+    await tester.tap(find.byType(MenuTitleButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Sectors'), findsOneWidget);
+    expect(find.text('Markets'), findsOneWidget);
+
+    await tester.tap(find.text('Sectors'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey<String>('List')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Technology'), findsOneWidget);
+    expect(find.text('Not recorded'), findsWidgets);
+  });
+
+  testWidgets('the filter sheet keeps one asset type and marks the card',
+      (tester) async {
+    await _pump(tester, _view());
+
+    await tester.tap(find.byKey(const ValueKey<String>('x43-filter')));
+    await tester.pumpAndSettle();
+    expect(find.text('Filters and sort'), findsOneWidget);
+    expect(find.text('Held now'), findsOneWidget);
+    expect(find.text('First 5'), findsOneWidget);
+
+    await tester.tap(find.text('Stocks'));
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey<String>('List')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('NVIDIA Corporation'), findsOneWidget);
+    expect(find.text('Vanguard Total Stock Market ETF'), findsNothing);
+    expect(find.text('Stocks'), findsOneWidget);
+    final button = tester.widget<AppIconButton>(
+      find.byKey(const ValueKey<String>('x43-filter')),
+    );
+    expect(button.dot, isTrue);
+  });
+
+  testWidgets('a sector without a recorded value is Not recorded, not a guess',
+      (tester) async {
+    await _pump(tester, _view());
+    await tester.tap(find.byType(MenuTitleButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sectors'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey<String>('List')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Technology'), findsOneWidget);
+    expect(find.text('Not recorded'), findsOneWidget);
   });
 
   testWidgets('the screen builds at 2.0 text scale', (tester) async {

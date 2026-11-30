@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import '../components/buttons/app_button.dart';
 import '../components/buttons/icon_button.dart';
 import '../components/buttons/info_button.dart';
+import '../components/controls/icon_segmented_control.dart';
+import '../components/controls/menu_title_button.dart';
 import '../components/feedback/status_banner.dart';
 import '../components/hero/ob_hero.dart';
 import '../components/rows/icon_tile.dart';
@@ -244,6 +246,43 @@ class ComponentsGallery extends StatelessWidget {
               title: 'Prices from 2 days ago.',
               body: 'You are offline. Values use the last prices.',
               tone: StatusBannerTone.estimate,
+            ),
+            const VSpace(Space.xxl),
+            _heading(context, 'HoldingsCard controls'),
+            MenuTitleButton(
+              label: 'Holdings',
+              semanticLabel: 'Holdings. Opens the group menu.',
+              onPressed: () {},
+            ),
+            const VSpace(Space.s),
+            Row(
+              children: <Widget>[
+                IconSegmentedControl(
+                  segments: const <IconSegment>[
+                    IconSegment(
+                      icon: AppIcons.viewBubbles,
+                      semanticLabel: 'Bubbles',
+                    ),
+                    IconSegment(
+                      icon: AppIcons.viewList,
+                      semanticLabel: 'List',
+                    ),
+                    IconSegment(
+                      icon: AppIcons.viewTree,
+                      semanticLabel: 'Tree',
+                    ),
+                  ],
+                  selectedIndex: 0,
+                  onChanged: (_) {},
+                  groupLabel: 'Holdings view',
+                ),
+                const HSpace(Space.xs),
+                const AppIconButton(
+                  icon: AppIcons.filter,
+                  semanticLabel: 'Filter holdings, choices changed',
+                  dot: true,
+                ),
+              ],
             ),
             const VSpace(Space.xxl),
             _heading(context, 'WidgetSlot (editing)'),

@@ -737,6 +737,28 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
     same gold as the chips. DECISIONS `X43-HERO`, `X43-HERO-LINE`.
   - Tests: the screen (14), the demo (1), the chart variant (1), and four
     X43 goldens plus four hidden goldens, all checked.
+- Status (2026-11-30, ninth step): the HoldingsCard controls and groups.
+  - The card header has the group menu (Holdings · Sectors · Markets), three
+    icon-only view controls (Bubbles · List · Tree) and a filter control with
+    a dot when a choice is not default. `IconSegmentedControl`,
+    `MenuTitleButton`, `FilterSheet` and the `AppIconButton` dot are new
+    design components.
+  - `portfolioHoldingGroups` groups by holding, sector or market, filters by
+    account and asset type, sorts by value or gain percent, orders, counts and
+    gives shares by largest remainder. The count applies before the shares.
+  - Schema version 12 adds `securities.sector`; the demo seeds five stocks.
+    A fund, ETF, bond, gold or cash row shows "Not recorded" in the sector
+    view. DECISIONS `SECURITY-SECTOR`.
+  - `BubblePack` now places the largest bubble at the centre and packs the
+    rest around it; labels show the symbol, change percent and share where
+    they fit. DECISIONS `X43-BUBBLE-CENTRE` closes.
+  - Sold in [year] and the Gain and Invested sorts stay disabled until the
+    read carries per-sale and per-holding cost data. DECISIONS
+    `X43-HOLDINGS-CARD`, `X43-VIEWS`.
+  - Tests: grouping (11), migration 12 (3), the screen (17), the demo (1);
+    X43 and chart goldens at 1.0 and 2.0, dark and Light, plus hidden.
+  - Remaining: the period history, the Sold read, per-holding invested,
+    the total gain parts and the rows to X43e/f/g/h/j.
 
 ### P4-14 — Holding detail (X44)
 
