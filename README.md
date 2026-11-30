@@ -60,3 +60,17 @@ the first-run Home with the demo entries.
 
 A release build starts the normal app with the factual unavailable gateways;
 the release composition still waits for DB-A, PF-01 and the tab shell.
+
+## Run the real app in a simulator (debug only)
+
+The real entry starts empty on the persistent dev vault. It is not the demo.
+
+```
+flutter run -t lib/main_real.dart
+```
+
+It opens Welcome on first run, then Home with the factual missing state. The
+vault uses `UnverifiedOpenCipher` until DB-A closes, so it is not encrypted and
+holds simulator data only (`DEV-REAL-SIMULATOR-APP`). Delete the app to start
+again from scratch.
+

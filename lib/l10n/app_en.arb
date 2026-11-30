@@ -3226,6 +3226,14 @@
   "@demoFailed": {
     "description": "P29 debug demo entry (never in a release build)."
   },
+  "devAppStarting": "Starting the app…",
+  "@devAppStarting": {
+    "description": "DEV-REAL-SIMULATOR-APP start state (debug build only)."
+  },
+  "devAppFailed": "The app did not start.",
+  "@devAppFailed": {
+    "description": "DEV-REAL-SIMULATOR-APP failure state (debug build only)."
+  },
   "demoGoTo": "Go to",
   "@demoGoTo": {
     "description": "P29 demo-only Home card (debug build)."

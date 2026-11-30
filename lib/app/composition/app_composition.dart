@@ -1,10 +1,11 @@
-// P29 demo composition (PF-01: synthetic data only; never a release path).
+// P29 app composition (PF-01: synthetic or simulator-only data; never a
+// release path).
 //
-// This is the development wiring: it opens an in-memory vault, seeds synthetic
-// data, builds every Phase 2 gateway and hands them to one router. Nothing is
-// written to disk, no key is used and no personal data can exist. The release
-// path stays in `main.dart` behind `kDebugMode` and still waits for DB-A,
-// PF-01 and the tab shell.
+// One debug-only wiring for every gateway. The demo bootstrap seeds synthetic
+// rows; `main_real.dart` opens an empty persistent vault for simulator use.
+// Both run behind kDebugMode and use `UnverifiedOpenCipher` until DB-A and
+// PF-01 close. The release path stays in `main.dart` and still waits for
+// DB-A, PF-01 and the tab shell.
 //
 // DECISION-PENDING: PF-01, T07-CIPHER-BUILD.
 library;
@@ -13,6 +14,7 @@ import 'dart:convert';
 
 import 'package:decimal/decimal.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 import '../../core/dates.dart';
 import '../../data/db/db.dart';
@@ -45,10 +47,15 @@ import '../account_detail_gateway.dart';
 import '../account_draft_store.dart';
 import '../accounts_gateway.dart';
 import '../cash_flow_gateway.dart';
+import '../demo/demo_gallery.dart';
+import '../demo/equity_sample.dart';
+import '../demo/investment_sample.dart';
+import '../demo/sample_statement.dart';
 import '../equity_gateway.dart';
 import '../history_gateway.dart';
 import '../home_gateway.dart';
 import '../import_gateway.dart';
+import '../import_intake.dart';
 import '../inbox_gateway.dart';
 import '../owe_gateway.dart';
 import '../payment_draft_store.dart';
@@ -62,38 +69,49 @@ import '../spending_gateway.dart';
 import '../transfer_draft_store.dart';
 import '../transfers_gateway.dart';
 import '../wealth_gateway.dart';
-import 'demo_gallery.dart';
-import 'equity_sample.dart';
-import 'investment_sample.dart';
-import 'sample_statement.dart';
 
-/// Builds the in-memory demo router with synthetic data.
-final class DemoComposition {
-  const DemoComposition._();
+/// Builds the debug app router over one vault.
+///
+/// [seed] writes the synthetic demo rows (the demo entry point). The real
+/// simulator entry passes false, so a fresh install starts empty. [newId]
+/// supplies the authored UUID source: the demo uses stable synthetic ids, the
+/// real entry passes UUID v7. [syntheticSamples] controls the demo-only
+/// targets and "Not in net worth" values; the real entry passes false.
+final class AppComposition {
+  const AppComposition._();
 
   static Future<ContourRouter> build({
     String? dbPath,
+    VaultCipher cipher = const UnverifiedOpenCipher(),
+    String Function() keySource = _syntheticKey,
+    String Function()? newId,
     void Function(Vault vault)? onVault,
+    bool seed = true,
+    bool syntheticSamples = true,
+    bool devEntries = true,
+    Widget? gallery = const DemoGallery(),
+    String? initialLocation,
   }) async {
-    assert(kDebugMode, 'The demo composition is a debug-only path');
+    assert(kDebugMode, 'The app composition is a debug-only path');
     final today = _localToday();
-    final ids = _IdSource();
-    String nextId() => ids.next();
+    final _IdSource? idSource = newId == null ? _IdSource() : null;
+    final String Function() nextId = newId ?? idSource!.next;
 
     final Vault vault;
     if (dbPath == null || dbPath.isEmpty) {
       vault = await Vault.openInMemory(
-        cipher: const UnverifiedOpenCipher(),
-        keySource: () => '00' * 32,
+        cipher: cipher,
+        keySource: keySource,
         dbEpochFactory: nextId,
       );
     } else {
       // A real SQLite file, debug only. The cipher is the synthetic adapter
-      // until DB-A and PF-01 close (DECISIONS P4-LOCAL-DEMO-VAULT).
+      // until DB-A and PF-01 close (DECISIONS P4-LOCAL-DEMO-VAULT and
+      // DEV-REAL-SIMULATOR-APP).
       vault = await Vault.open(
         path: dbPath,
-        cipher: const UnverifiedOpenCipher(),
-        keySource: () => '00' * 32,
+        cipher: cipher,
+        keySource: keySource,
         dbEpochFactory: nextId,
       );
     }
@@ -101,7 +119,18 @@ final class DemoComposition {
     onVault?.call(vault);
     final rows =
         await db.customSelect('SELECT COUNT(*) AS n FROM accounts').getSingle();
-    final needsSeed = (rows.data['n'] as int) == 0;
+    final noAccounts = (rows.data['n'] as int) == 0;
+    final needsSeed = seed && noAccounts;
+    if (!needsSeed) {
+      // The app reads one main currency (SPEC 4.4). A real first run has no
+      // seed, so the currency row lands here before any read. Insert only
+      // when absent: the identity guard rejects a duplicate insert.
+      await db.customStatement(
+        'INSERT INTO currencies (code, minor_digits) '
+        "SELECT 'USD', 2 "
+        "WHERE NOT EXISTS (SELECT 1 FROM currencies WHERE code = 'USD')",
+      );
+    }
 
     DateTime clockUtc() => DateTime.now().toUtc();
     final commands = CommandRepository(
@@ -794,12 +823,14 @@ final class DemoComposition {
       newId: nextId,
     );
     final importGateway = SqlImportGateway(imports: importStaging);
+    final demoTargetMinor = syntheticSamples ? 100000000 : null;
+    final demoTargetDate = syntheticSamples ? LocalDate(2040, 12, 1) : null;
     final portfolioGateway = SqlPortfolioGateway(
       portfolio: PortfolioRepository(db: db, clockUtc: clockUtc),
       accounts: accounts,
       schedules: schedules,
       today: () => today,
-      heroSeries: InvestmentSample.heroSeries(),
+      heroSeries: syntheticSamples ? InvestmentSample.heroSeries() : const [],
     );
     final homeGateway = SqlHomeGateway(
       accounts: accounts,
@@ -810,10 +841,10 @@ final class DemoComposition {
       spending: spendingGateway,
       portfolio: portfolioGateway,
       today: () => today,
-      // Synthetic demo target (SPEC 13.2 sample). The release path passes
-      // none until the goals record ships (G09, v1.1).
-      netWorthTargetMinor: 100000000,
-      netWorthTargetDate: LocalDate(2040, 12, 1),
+      // Synthetic demo target (SPEC 13.2 sample). The real entry and the
+      // release path pass none until the goals record ships (G09, v1.1).
+      netWorthTargetMinor: demoTargetMinor,
+      netWorthTargetDate: demoTargetDate,
     );
     final planGateway = SqlPlanGateway(
       occurrences: occurrences,
@@ -824,13 +855,13 @@ final class DemoComposition {
       inbox: inboxRepository,
       today: () => today,
       // The same synthetic demo target as Home (SPEC 13.2 sample).
-      targetMinor: 100000000,
-      targetDate: LocalDate(2040, 12, 1),
+      targetMinor: demoTargetMinor,
+      targetDate: demoTargetDate,
       // Synthetic "Not in net worth" values from the SCREENS X40 sample.
-      // The release path passes none until the records exist.
-      unvestedMinor: 3159500,
-      owedToYouMinor: 264000,
-      dividendsMinor: 24500,
+      // The real entry passes none until the records exist.
+      unvestedMinor: syntheticSamples ? 3159500 : null,
+      owedToYouMinor: syntheticSamples ? 264000 : null,
+      dividendsMinor: syntheticSamples ? 24500 : null,
     );
     final cashFlowGateway = SqlCashFlowGateway(
       accounts: accounts,
@@ -888,17 +919,27 @@ final class DemoComposition {
       wealth: wealthGateway,
       plan: planGateway,
       imports: importGateway,
-      importFiles: const SyntheticFileIntake(),
-      importPasswords: MemoryImportPasswordVault(),
-      initialLocation: const String.fromEnvironment(
-        'DEMO_ROUTE',
-        defaultValue: '/x03',
-      ),
-      demoEntries: true,
-      gallery: const DemoGallery(),
+      // The demo import is synthetic. The real entry mounts the platform
+      // intake and keeps no password outside the dialog.
+      importFiles:
+          seed ? const SyntheticFileIntake() : const PlatformImportFileIntake(),
+      importPasswords: seed ? MemoryImportPasswordVault() : null,
+      initialLocation: initialLocation ??
+          (seed
+              ? const String.fromEnvironment(
+                  'DEMO_ROUTE',
+                  defaultValue: '/x03',
+                )
+              : (noAccounts ? AppRoute.welcome.path : AppRoute.home.path)),
+      demoEntries: devEntries,
+      gallery: gallery,
     );
   }
 }
+
+/// The synthetic key bytes for the demo vault. The cipher ignores them until
+/// DB-A lands (PF-01); the real entry passes a Keychain-held key.
+String _syntheticKey() => '00' * 32;
 
 LocalDate _localToday() {
   final now = DateTime.now();

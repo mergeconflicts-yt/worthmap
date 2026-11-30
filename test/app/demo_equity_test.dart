@@ -5,7 +5,7 @@
 // at today's price, never as owned shares.
 
 import 'package:contour/app/app.dart';
-import 'package:contour/app/demo/demo_composition.dart';
+import 'package:contour/app/composition/app_composition.dart';
 import 'package:contour/design/design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,7 +15,7 @@ void main() {
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(420, 5000));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    final router = await DemoComposition.build();
+    final router = await AppComposition.build();
     await tester.pumpWidget(ContourApp(router: router));
     await tester.pumpAndSettle();
 

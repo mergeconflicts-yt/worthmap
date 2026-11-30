@@ -7,8 +7,8 @@ import 'package:flutter/material.dart';
 import '../../design/design.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../app.dart';
+import '../composition/app_composition.dart';
 import '../router.dart';
-import 'demo_composition.dart';
 
 /// Starts the demo composition and the normal app.
 class DemoBootstrap extends StatefulWidget {
@@ -24,7 +24,7 @@ class _DemoBootstrapState extends State<DemoBootstrap> {
   static const String _dbPath = String.fromEnvironment('DEMO_DB_PATH');
 
   late final Future<ContourRouter> _router =
-      DemoComposition.build(dbPath: _dbPath);
+      AppComposition.build(dbPath: _dbPath);
 
   @override
   Widget build(BuildContext context) {

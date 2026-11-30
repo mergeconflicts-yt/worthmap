@@ -30,6 +30,9 @@ dependencies:
   # T08 platform key store binding (CR-19). BSD-3-Clause, on-device only, no
   # network. iOS Keychain WhenUnlockedThisDeviceOnly; Android Keystore AES-GCM.
   flutter_secure_storage: ^11.2.0
+  # DEV-REAL-SIMULATOR-APP: the app-support directory for the dev vault.
+  # Flutter Authors, BSD-3-Clause, on-device only, no network.
+  path_provider: ^2.1.6
   # Unused packages are removed until their owning task adds them with a
   # DECISIONS record (AGENTS 6.8, CR-08). Owning tasks:
   #   T06/T09 flutter_riverpod, riverpod_annotation, build_runner,

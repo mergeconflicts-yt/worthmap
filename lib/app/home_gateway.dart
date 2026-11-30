@@ -65,11 +65,11 @@ final class SqlHomeGateway implements HomeGateway {
     final portfolioView = await portfolio.load();
 
     var netWorth = 0;
-    var netWorthMissing = false;
+    var netWorthMissing = accountRows.isEmpty;
     var cash = 0;
-    var cashMissing = false;
+    var cashMissing = accountRows.isEmpty;
     var cardOwed = 0;
-    var cardMissing = false;
+    var cardMissing = accountRows.isEmpty;
     var cardCount = 0;
     String? cardName;
     for (final account in accountRows) {
@@ -116,7 +116,7 @@ final class SqlHomeGateway implements HomeGateway {
     for (final monthStart in months) {
       final cutOff = BudgetMonth.containing(monthStart).end;
       var sum = 0;
-      var missing = false;
+      var missing = accountRows.isEmpty;
       for (final account in accountRows) {
         if (!account.includeInNetWorth) continue;
         final balance = await accounts.balanceAt(

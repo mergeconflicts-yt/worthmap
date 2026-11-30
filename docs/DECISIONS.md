@@ -3813,3 +3813,40 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   first `--update-goldens` run, and no diff can prove that a baseline did not
   silently change. If the review evidence must be auditable in git, revert
   this entry and commit the images again.
+
+### DEV-REAL-SIMULATOR-APP
+
+- Decision (2026-11-30, owner asked for the real app from scratch in the
+  simulator). A new debug entry point `lib/main_real.dart` starts the full
+  app over an empty persistent vault in the app container. The shared
+  `AppComposition` (moved from `DemoComposition`) takes `seed`,
+  `syntheticSamples`, `devEntries`, `gallery` and `initialLocation`. The demo
+  keeps its synthetic seed; the real entry passes empty settings.
+
+- The vault uses `UnverifiedOpenCipher` and a Keychain-held key
+  (`SecureKeyStore`, `WhenUnlockedThisDeviceOnly`). It is not encrypted: no
+  SQLCipher build exists (gate DB-A, `T07-CIPHER-BUILD`) and PF-01 stays
+  open. The entry is debug-only; a release build falls back to the release
+  app in `main.dart` and never opens this vault.
+
+- The vault lives in the app-support directory (`path_provider 2.1.6`,
+  Flutter Authors, BSD-3-Clause, no network). The composition inserts the
+  main currency row (USD) before the first read and no other demo row.
+
+- First start opens X01. Start opens X10 with the factual missing state
+  (em dash) and the debug "Go to" card. The tab bar (P18) is present; its
+  Add opens the payment form. The "Go to" card adds the account entry until
+  the tab shell owns the type chooser (X29). Product builds pass no
+  callbacks and render no card.
+
+- Run: `flutter run -t lib/main_real.dart` on a simulator. Data survives
+  restarts. Delete the app from the simulator to start from scratch.
+
+- Files: `lib/main_real.dart`, `lib/app/real/real_bootstrap.dart`,
+  `lib/app/composition/app_composition.dart`, `lib/app/router.dart`,
+  `lib/features/home/x10_home.dart`, l10n (`devAppStarting`, `devAppFailed`),
+  `test/app/real_composition_test.dart`,
+  `test/features/home/x10_home_test.dart`.
+
+- Still open: PF-01, DB-A, `T07-CIPHER-BUILD`, S06 (Keychain device
+  evidence), P18 (tab shell).

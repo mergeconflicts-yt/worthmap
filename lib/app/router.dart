@@ -409,6 +409,11 @@ final class ContourRouter {
                     onInbox: () => context.push(AppRoute.inbox.path),
                     onSettings: () => context.push(AppRoute.settings.path),
                     onSpending: () => context.push(AppRoute.spending.path),
+                    // Debug composition only until the tab shell mounts its
+                    // Add control (P18-SHELL-MOUNT).
+                    onAddAccount: _demoEntries
+                        ? () => context.push(AppRoute.addAsset.path)
+                        : null,
                   ),
           ),
         ),
