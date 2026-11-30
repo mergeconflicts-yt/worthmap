@@ -383,7 +383,9 @@ void main() {
           await tester.pumpWidget(
             goldenApp(
               theme: theme.$2,
-              section: Section.home,
+              // X43 sits in Wealth; every other screen golden keeps Home.
+              section:
+                  name == 'x43_investments' ? Section.wealth : Section.home,
               textScale: scale,
               child: Builder(builder: build),
             ),
