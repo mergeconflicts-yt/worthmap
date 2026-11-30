@@ -21,11 +21,12 @@ class X01Welcome extends StatelessWidget {
     final role = tokens.role(context.section);
     return PageBackground(
       child: ListView(
-        padding: const EdgeInsets.only(
-          top: Space.xxl,
+        padding: EdgeInsets.only(
+          // The page owns the status-bar inset (DESIGN 5 safe area).
+          top: Space.xxl + MediaQuery.paddingOf(context).top,
           left: Space.page,
           right: Space.page,
-          bottom: Space.xxl,
+          bottom: Space.xxl + MediaQuery.paddingOf(context).bottom,
         ),
         children: [
           // Hero without number (DESIGN 6.7): kicker, title, line.

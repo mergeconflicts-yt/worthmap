@@ -24,11 +24,12 @@ class X02Lock extends StatelessWidget {
           _HomeSilhouette(kicker: l.x03HeroKicker),
           PageBackground(
             child: Padding(
-              padding: const EdgeInsets.only(
-                top: Space.xxl,
+              padding: EdgeInsets.only(
+                // The page owns the status-bar inset (DESIGN 5 safe area).
+                top: Space.xxl + MediaQuery.paddingOf(context).top,
                 left: Space.page,
                 right: Space.page,
-                bottom: Space.xxl,
+                bottom: Space.xxl + MediaQuery.paddingOf(context).bottom,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
