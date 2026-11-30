@@ -25,6 +25,7 @@ import '../../design/design.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../app.dart';
 import '../composition/app_composition.dart';
+import '../main_currency.dart';
 import '../router.dart';
 
 /// Opens the persistent vault and starts the real app.
@@ -39,7 +40,14 @@ class RealAppBootstrap extends StatefulWidget {
 }
 
 class _RealAppBootstrapState extends State<RealAppBootstrap> {
-  late final Future<ContourRouter> _router = _open();
+  late Future<ContourRouter> _router = _open();
+
+  /// The open vault, reused when the main currency changes.
+  Vault? _vault;
+  String _path = '';
+  String _keyHex = '';
+  String _currency = 'USD';
+  late MainCurrencyStore _currencyStore;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +55,10 @@ class _RealAppBootstrapState extends State<RealAppBootstrap> {
       future: _router,
       builder: (BuildContext context, AsyncSnapshot<ContourRouter> snapshot) {
         if (snapshot.hasData) {
-          return ContourApp(router: snapshot.data);
+          return ContourApp(
+            key: ObjectKey(snapshot.data),
+            router: snapshot.data,
+          );
         }
         return MaterialApp(
           debugShowCheckedModeBanner: false,
@@ -77,17 +88,14 @@ class _RealAppBootstrapState extends State<RealAppBootstrap> {
     try {
       final store = await SecureKeyStore.load(SecureStorageApiImpl());
       final key = await _readOrCreateKey(store);
+      _keyHex = _hex(key.bytes);
       final path = widget.vaultPath ?? await _vaultPath();
+      _path = path;
+      _currencyStore = MainCurrencyStore.at(File(path).parent.path);
+      _currency =
+          _currencyStore.read() ?? defaultMainCurrency(Platform.localeName);
       await _excludeFromBackup(path);
-      return await AppComposition.build(
-        dbPath: path,
-        cipher: const UnverifiedOpenCipher(),
-        keySource: () => _hex(key.bytes),
-        newId: _newId,
-        seed: false,
-        syntheticSamples: false,
-        gallery: null,
-      );
+      return await _build();
     } on Object catch (error) {
       // Debug diagnostics only: the type and a safe code. Never a key, an
       // amount or a file content (AGENTS 2.6).
@@ -100,6 +108,35 @@ class _RealAppBootstrapState extends State<RealAppBootstrap> {
       }
       rethrow;
     }
+  }
+
+  /// Builds the router over the open vault (or opens it once).
+  Future<ContourRouter> _build({String? initialLocation}) {
+    return AppComposition.build(
+      vault: _vault,
+      dbPath: _vault == null ? _path : null,
+      mainCurrency: _currency,
+      onStartFromWelcome: _start,
+      cipher: const UnverifiedOpenCipher(),
+      keySource: _keySourceFor(_keyHex),
+      newId: _newId,
+      seed: false,
+      syntheticSamples: false,
+      gallery: null,
+      initialLocation: initialLocation,
+      onVault: (Vault vault) => _vault = vault,
+    );
+  }
+
+  /// Saves the X01 choice and rebuilds the routes with the new currency. The
+  /// vault stays open, so no data is re-read from disk.
+  Future<void> _start(String code) async {
+    await _currencyStore.write(code);
+    if (!mounted) return;
+    setState(() {
+      _currency = code;
+      _router = _build(initialLocation: AppRoute.home.path);
+    });
   }
 
   /// Reads the Keychain key, or creates one on a fresh install. A write
@@ -156,3 +193,7 @@ String _newId() {
     randomBytes: List<int>.generate(10, (_) => random.nextInt(256)),
   ).toString();
 }
+
+/// The vault key closure. Built in a top-level function, so it captures only
+/// the key text and no widget state (the vault setup runs in an isolate).
+String Function() _keySourceFor(String hex) => () => hex;

@@ -18,9 +18,13 @@ class X03HomeFirstRun extends StatelessWidget {
     this.onSpending,
     this.onAddPayment,
     this.onAddAccount,
+    this.currencyCode = 'USD',
     this.today,
     super.key,
   });
+
+  /// The main currency for the date line.
+  final String currencyCode;
 
   /// The date line date. Null reads the local clock at the app boundary; a
   /// golden passes a fixed date.
@@ -48,7 +52,7 @@ class X03HomeFirstRun extends StatelessWidget {
             today ?? _localToday(),
             DateStyle.long,
           ),
-          'USD',
+          currencyCode,
         ),
         actions: [
           AppIconButton(

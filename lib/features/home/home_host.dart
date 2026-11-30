@@ -23,6 +23,7 @@ class HomeHost extends StatefulWidget {
     required this.onSettings,
     required this.onSpending,
     required this.onAddAccount,
+    this.currencyCode = 'USD',
     super.key,
   });
 
@@ -34,6 +35,9 @@ class HomeHost extends StatefulWidget {
   /// Opens account setup. Returns true when an account was saved, so this
   /// route can reload and switch to X10.
   final Future<bool> Function() onAddAccount;
+
+  /// The main currency for the X03 date line.
+  final String currencyCode;
 
   @override
   State<HomeHost> createState() => _HomeHostState();
@@ -77,6 +81,7 @@ class _HomeHostState extends State<HomeHost> {
       if (_failed) {
         return X03HomeFirstRun(
           onAddAccount: () => unawaited(_addAccount()),
+          currencyCode: widget.currencyCode,
         );
       }
       return PageBackground(
@@ -93,6 +98,7 @@ class _HomeHostState extends State<HomeHost> {
     if (summary.accountCount == 0) {
       return X03HomeFirstRun(
         onAddAccount: () => unawaited(_addAccount()),
+        currencyCode: widget.currencyCode,
       );
     }
     return X10Home(

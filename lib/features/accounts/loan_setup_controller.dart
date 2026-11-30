@@ -18,12 +18,15 @@ enum LoanSetupStatus { editing, saving, saved, failed }
 
 /// The loan draft and its save state.
 final class LoanSetupController extends ChangeNotifier {
-  LoanSetupController({required this.gateway});
+  LoanSetupController({
+    required this.gateway,
+    String currencyCode = 'USD',
+  }) : _currencyCode = currencyCode;
 
   final LoanGateway gateway;
 
   String _name = '';
-  String _currencyCode = 'USD';
+  String _currencyCode;
   String _amountLeftText = '';
   String _emiText = '';
   String _rateText = '';

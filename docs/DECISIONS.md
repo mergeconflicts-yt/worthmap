@@ -3860,3 +3860,31 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 - Still open: PF-01, DB-A, `T07-CIPHER-BUILD`, S06 (Keychain device
   evidence). The X29 first-row 2 pt section edge waits for a size token and a
   `SelectRow` variant; the sheet uses the icon tile only.
+
+### MAIN-CURRENCY-CHOICE
+
+- Decision (2026-11-30, owner asked to change the main currency on Start).
+  X01 now opens a chooser sheet with the v1 currencies (USD, EUR, GBP, JPY,
+  INR, TWD; the same set the account forms offer). The starting value comes
+  from the device region (`defaultMainCurrency`), else USD.
+
+- The choice is stored in `main-currency` next to the vault (one code, no
+  personal data). Start writes the choice and rebuilds the routes with the
+  same open vault, so Home, Spending, Wealth, Plan, Settings and the X03 date
+  line use the new currency in the same session. The account forms default to
+  it. The person can still set a different currency on one account.
+
+- Files: `lib/app/main_currency.dart`, `lib/app/real/real_bootstrap.dart`,
+  `lib/app/composition/app_composition.dart`, `lib/app/router.dart`,
+  `lib/features/start/x01_welcome.dart`, `lib/features/home/x03_home_first.dart`,
+  `lib/features/home/home_host.dart`, `lib/features/settings/x80_settings.dart`,
+  the six account editors and their setup controllers, l10n (`x01Currency*`,
+  `currency*`), `test/app/main_currency_test.dart`,
+  `test/features/start/x01_welcome_test.dart`; the device test chooses EUR and
+  adds an account in EUR.
+
+- Still open: FX conversion. Totals assume accounts use the main currency;
+  a cross-currency account total is not converted (no rate source in this
+  build). The account form still offers the other codes. A mixed-currency
+  total must become Missing or convert at the item date rate when the FX
+  read lands (SPEC 4.4).

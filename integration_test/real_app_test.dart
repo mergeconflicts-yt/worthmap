@@ -29,8 +29,16 @@ void main() {
     );
     await _until(tester, find.text('Start'));
 
+    // Change the main currency before Start (SPEC 6.1).
+    await tester.tap(_text('US dollar (USD)'));
+    await tester.pumpAndSettle();
+    await tester.tap(_text('Euro'));
+    await tester.pumpAndSettle();
+    expect(_text('Euro (EUR)'), findsOneWidget);
+
     await tester.tap(find.text('Start'));
     await tester.pump();
+    await _until(tester, _contains('EUR'));
     await _until(tester, _text('Add your main account'));
 
     await tester.ensureVisible(_text('Add your main account'));
@@ -38,6 +46,7 @@ void main() {
     await tester.tap(_text('Add your main account'));
     await tester.pump();
     await _until(tester, _text('New account'));
+    expect(_text('EUR'), findsOneWidget);
 
     // The exact user path: name, type, balance, Save. Home must leave X03.
     await tester.enterText(find.byType(TextField).first, 'Bank');
@@ -78,4 +87,11 @@ Finder _text(String value) => find.byWidgetPredicate(
       (Widget widget) =>
           widget is Text &&
           (widget.data ?? '').replaceAll('\u200B', '').trim() == value,
+    );
+
+/// Finds visible text after dropping the zero-width spaces.
+Finder _contains(String value) => find.byWidgetPredicate(
+      (Widget widget) =>
+          widget is Text &&
+          (widget.data ?? '').replaceAll('\u200B', '').contains(value),
     );

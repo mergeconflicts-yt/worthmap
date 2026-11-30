@@ -23,7 +23,9 @@ final class PensionSetupController extends ChangeNotifier {
   PensionSetupController({
     required this.gateway,
     required this.today,
-  }) : _statementDate = today;
+    String currencyCode = 'USD',
+  })  : _statementDate = today,
+        _currencyCode = currencyCode;
 
   final PensionGateway gateway;
 
@@ -31,7 +33,7 @@ final class PensionSetupController extends ChangeNotifier {
   final LocalDate today;
 
   String _name = '';
-  String _currencyCode = 'USD';
+  String _currencyCode;
   String _valueText = '';
   String _contributionText = '';
   String _employerText = '';

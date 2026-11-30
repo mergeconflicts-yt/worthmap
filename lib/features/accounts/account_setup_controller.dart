@@ -24,8 +24,10 @@ final class AccountSetupController extends ChangeNotifier {
     required this.today,
     AccountKind? kind,
     this.drafts,
+    String currencyCode = 'USD',
   })  : _kind = kind,
-        _date = today {
+        _date = today,
+        _currencyCode = currencyCode {
     if (kind != null) {
       _countsAsCash = !kind.isLiability;
     }
@@ -41,7 +43,7 @@ final class AccountSetupController extends ChangeNotifier {
 
   String _name = '';
   AccountKind? _kind;
-  String _currencyCode = 'USD';
+  String _currencyCode;
   String _amountText = '';
   LocalDate _date;
   bool _countsAsCash = true;

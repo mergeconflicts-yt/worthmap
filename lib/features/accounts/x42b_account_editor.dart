@@ -30,6 +30,7 @@ class X42bAccountEditor extends StatefulWidget {
     this.controller,
     this.drafts,
     this.kind,
+    this.currencyCode = 'USD',
     super.key,
   });
 
@@ -40,6 +41,9 @@ class X42bAccountEditor extends StatefulWidget {
 
   /// Save success: returns the new account to the caller, selected.
   final ValueChanged<AccountSummary> onSaved;
+
+  /// The account currency default (the main currency).
+  final String currencyCode;
 
   /// The local date for the default inclusive anchor.
   final LocalDate? today;
@@ -64,6 +68,7 @@ class _X42bAccountEditorState extends State<X42bAccountEditor> {
         gateway: widget.gateway,
         today: _today,
         drafts: widget.drafts,
+        currencyCode: widget.currencyCode,
       );
   late final TextEditingController _nameField =
       TextEditingController(text: _controller.name);

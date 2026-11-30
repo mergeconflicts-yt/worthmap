@@ -18,12 +18,16 @@ class X42bVehicleEditor extends StatefulWidget {
     required this.onClose,
     required this.onSaved,
     this.controller,
+    this.currencyCode = 'USD',
     super.key,
   });
 
   final VehicleGateway gateway;
   final VoidCallback onClose;
   final ValueChanged<AccountSummary> onSaved;
+
+  /// The account currency default (the main currency).
+  final String currencyCode;
 
   /// Test and golden seam: a prepared draft. The caller owns it.
   final VehicleSetupController? controller;
@@ -33,8 +37,11 @@ class X42bVehicleEditor extends StatefulWidget {
 }
 
 class _X42bVehicleEditorState extends State<X42bVehicleEditor> {
-  late final VehicleSetupController _controller =
-      widget.controller ?? VehicleSetupController(gateway: widget.gateway);
+  late final VehicleSetupController _controller = widget.controller ??
+      VehicleSetupController(
+        gateway: widget.gateway,
+        currencyCode: widget.currencyCode,
+      );
   late final TextEditingController _nameField =
       TextEditingController(text: _controller.name);
   late final TextEditingController _rateField =

@@ -17,6 +17,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../core/dates.dart';
+import '../../core/money.dart';
 import '../../data/db/db.dart';
 import '../../data/projections/category_read.dart';
 import '../../data/projections/money_in.dart';
@@ -82,6 +83,9 @@ final class AppComposition {
 
   static Future<ContourRouter> build({
     String? dbPath,
+    Vault? vault,
+    String mainCurrency = 'USD',
+    Future<void> Function(String code)? onStartFromWelcome,
     VaultCipher cipher = const UnverifiedOpenCipher(),
     String Function() keySource = _syntheticKey,
     String Function()? newId,
@@ -96,9 +100,11 @@ final class AppComposition {
     final _IdSource? idSource = newId == null ? _IdSource() : null;
     final String Function() nextId = newId ?? idSource!.next;
 
-    final Vault vault;
-    if (dbPath == null || dbPath.isEmpty) {
-      vault = await Vault.openInMemory(
+    final Vault opened;
+    if (vault != null) {
+      opened = vault;
+    } else if (dbPath == null || dbPath.isEmpty) {
+      opened = await Vault.openInMemory(
         cipher: cipher,
         keySource: keySource,
         dbEpochFactory: nextId,
@@ -107,15 +113,15 @@ final class AppComposition {
       // A real SQLite file, debug only. The cipher is the synthetic adapter
       // until DB-A and PF-01 close (DECISIONS P4-LOCAL-DEMO-VAULT and
       // DEV-REAL-SIMULATOR-APP).
-      vault = await Vault.open(
+      opened = await Vault.open(
         path: dbPath,
         cipher: cipher,
         keySource: keySource,
         dbEpochFactory: nextId,
       );
     }
-    final db = vault.database;
-    onVault?.call(vault);
+    final db = opened.database;
+    onVault?.call(opened);
     final rows =
         await db.customSelect('SELECT COUNT(*) AS n FROM accounts').getSingle();
     final noAccounts = (rows.data['n'] as int) == 0;
@@ -124,10 +130,11 @@ final class AppComposition {
       // The app reads one main currency (SPEC 4.4). A real first run has no
       // seed, so the currency row lands here before any read. Insert only
       // when absent: the identity guard rejects a duplicate insert.
+      final minor = Currency.of(mainCurrency).minorUnits;
       await db.customStatement(
         'INSERT INTO currencies (code, minor_digits) '
-        "SELECT 'USD', 2 "
-        "WHERE NOT EXISTS (SELECT 1 FROM currencies WHERE code = 'USD')",
+        "SELECT '$mainCurrency', $minor "
+        "WHERE NOT EXISTS (SELECT 1 FROM currencies WHERE code = '$mainCurrency')",
       );
     }
 
@@ -768,7 +775,7 @@ final class AppComposition {
       commands: commands,
       today: () => today,
       newId: nextId,
-      lastCurrency: () => 'USD',
+      lastCurrency: () => mainCurrency,
     );
     final transfersGateway = SqlTransfersGateway(
       accounts: accounts,
@@ -795,6 +802,7 @@ final class AppComposition {
       commands: commands,
       today: () => today,
       newOperationId: nextId,
+      currencyCode: mainCurrency,
     );
     final repeatingGateway = SqlRepeatingGateway(
       schedules: schedules,
@@ -804,6 +812,7 @@ final class AppComposition {
       commands: commands,
       today: () => today,
       newOperationId: nextId,
+      currencyCode: mainCurrency,
     );
     final spendingGateway = SqlSpendingGateway(
       spending: spendingProjection,
@@ -815,6 +824,7 @@ final class AppComposition {
       newOperationId: nextId,
       repeating: repeatingGateway,
       paymentsRead: paymentsReadGateway,
+      currencyCode: mainCurrency,
     );
     final inboxGateway = SqlInboxGateway(
       inbox: inboxRepository,
@@ -840,6 +850,7 @@ final class AppComposition {
       spending: spendingGateway,
       portfolio: portfolioGateway,
       today: () => today,
+      currencyCode: mainCurrency,
       // Synthetic demo target (SPEC 13.2 sample). The real entry and the
       // release path pass none until the goals record ships (G09, v1.1).
       netWorthTargetMinor: demoTargetMinor,
@@ -853,6 +864,7 @@ final class AppComposition {
       accounts: accounts,
       inbox: inboxRepository,
       today: () => today,
+      currencyCode: mainCurrency,
       // The same synthetic demo target as Home (SPEC 13.2 sample).
       targetMinor: demoTargetMinor,
       targetDate: demoTargetDate,
@@ -882,6 +894,7 @@ final class AppComposition {
       today: () => today,
       cashFlow: cashFlowGateway,
       spending: spendingGateway,
+      currencyCode: mainCurrency,
     );
     final historyGateway = SqlHistoryGateway(
       history: historyRepository,
@@ -932,6 +945,8 @@ final class AppComposition {
               : (noAccounts ? AppRoute.welcome.path : AppRoute.home.path)),
       demoEntries: seed,
       gallery: gallery,
+      mainCurrency: mainCurrency,
+      onStartFromWelcome: onStartFromWelcome,
     );
   }
 }

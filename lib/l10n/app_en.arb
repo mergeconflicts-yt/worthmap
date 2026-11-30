@@ -56,9 +56,50 @@
   "@x01CurrencyLine": {
     "description": "X01 currency row grey line."
   },
-  "x01CurrencySpoken": "Your main currency: US dollar (USD). Change",
+  "x01CurrencySpoken": "Your main currency: {name}. Change",
   "@x01CurrencySpoken": {
-    "description": "X01 currency row semantic label."
+    "description": "X01 currency row semantic label.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "x01CurrencySheetTitle": "Main currency",
+  "@x01CurrencySheetTitle": {
+    "description": "X01 currency chooser sheet title."
+  },
+  "x01CurrencySheetSpoken": "Main currency. Choose one.",
+  "@x01CurrencySheetSpoken": {
+    "description": "X01 currency chooser sheet spoken name."
+  },
+  "x01CurrencySelected": "Selected",
+  "@x01CurrencySelected": {
+    "description": "X01 currency chooser row for the current currency."
+  },
+  "currencyUsd": "US dollar",
+  "@currencyUsd": {
+    "description": "Name of USD."
+  },
+  "currencyEur": "Euro",
+  "@currencyEur": {
+    "description": "Name of EUR."
+  },
+  "currencyGbp": "British pound",
+  "@currencyGbp": {
+    "description": "Name of GBP."
+  },
+  "currencyJpy": "Japanese yen",
+  "@currencyJpy": {
+    "description": "Name of JPY."
+  },
+  "currencyInr": "Indian rupee",
+  "@currencyInr": {
+    "description": "Name of INR."
+  },
+  "currencyTwd": "New Taiwan dollar",
+  "@currencyTwd": {
+    "description": "Name of TWD."
   },
   "x01Start": "Start",
   "@x01Start": {

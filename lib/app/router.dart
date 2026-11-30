@@ -210,7 +210,11 @@ final class ContourRouter {
     String? initialLocation,
     Widget? gallery,
     bool demoEntries = false,
+    String mainCurrency = 'USD',
+    Future<void> Function(String code)? onStartFromWelcome,
   })  : _initialLocation = initialLocation ?? AppRoute.welcome.path,
+        _mainCurrency = mainCurrency,
+        _onStartFromWelcome = onStartFromWelcome,
         _demoEntries = demoEntries,
         _gallery = gallery,
         _gate = gate ?? const AlwaysOpenGate(),
@@ -335,6 +339,12 @@ final class ContourRouter {
   /// The X64 password vault. Null keeps the password in the dialog only.
   final ImportPasswordVault? _importPasswords;
 
+  /// The chosen main currency (SPEC 4.4).
+  final String _mainCurrency;
+
+  /// Saves the X01 choice and opens Home. Null keeps the debug jump.
+  final Future<void> Function(String code)? _onStartFromWelcome;
+
   /// The first route. The demo composition starts on the gallery.
   final String _initialLocation;
 
@@ -391,7 +401,13 @@ final class ContourRouter {
         return AppRoute.lock.path;
       },
       routes: [
-        _route(AppRoute.welcome, const X01Welcome()),
+        _route(
+          AppRoute.welcome,
+          X01Welcome(
+            currencyCode: _mainCurrency,
+            onStart: _onStartFromWelcome,
+          ),
+        ),
         _route(AppRoute.lock, const X02Lock()),
         GoRoute(
           path: AppRoute.home.path,
@@ -406,12 +422,14 @@ final class ContourRouter {
                     onAddPayment: _demoEntries
                         ? () => context.push(AppRoute.paymentAdd.path)
                         : null,
+                    currencyCode: _mainCurrency,
                   )
                 : HomeHost(
                     gateway: _home,
                     onInbox: () => context.push(AppRoute.inbox.path),
                     onSettings: () => context.push(AppRoute.settings.path),
                     onSpending: () => context.push(AppRoute.spending.path),
+                    currencyCode: _mainCurrency,
                     onAddAccount: () async {
                       final saved = await context.push<AccountSummary>(
                         AppRoute.accountEditor.path,
@@ -445,6 +463,7 @@ final class ContourRouter {
                 AppRoute.accountEditor,
                 X42bDepositEditor(
                   gateway: _deposits,
+                  currencyCode: _mainCurrency,
                   onClose: () => _closeOrHome(context),
                   onSaved: (AccountSummary account) => context.pop(account),
                 ),
@@ -455,6 +474,7 @@ final class ContourRouter {
                 AppRoute.accountEditor,
                 X42bPensionEditor(
                   gateway: _pensions,
+                  currencyCode: _mainCurrency,
                   onClose: () => _closeOrHome(context),
                   onSaved: (AccountSummary account) => context.pop(account),
                 ),
@@ -466,6 +486,7 @@ final class ContourRouter {
                 X42bCardEditor(
                   gateway: _cards,
                   accounts: _accounts,
+                  currencyCode: _mainCurrency,
                   onClose: () => _closeOrHome(context),
                   onSaved: (AccountSummary account) => context.pop(account),
                 ),
@@ -477,6 +498,7 @@ final class ContourRouter {
                 X42bLoanEditor(
                   gateway: _loans,
                   accounts: _accounts,
+                  currencyCode: _mainCurrency,
                   onClose: () => _closeOrHome(context),
                   onSaved: (AccountSummary account) => context.pop(account),
                 ),
@@ -487,6 +509,7 @@ final class ContourRouter {
                 AppRoute.accountEditor,
                 X42bVehicleEditor(
                   gateway: _vehicles,
+                  currencyCode: _mainCurrency,
                   onClose: () => _closeOrHome(context),
                   onSaved: (AccountSummary account) => context.pop(account),
                 ),
@@ -497,6 +520,7 @@ final class ContourRouter {
               X42bAccountEditor(
                 gateway: _accounts,
                 drafts: _accountDrafts,
+                currencyCode: _mainCurrency,
                 kind: kind,
                 onClose: () => _closeOrHome(context),
                 onSaved: (AccountSummary account) => context.pop(account),
@@ -1005,7 +1029,10 @@ final class ContourRouter {
           name: AppRoute.settings.screenId,
           builder: (context, state) => _screenScaffold(
             AppRoute.settings,
-            X80Settings(onClose: () => _closeOrHome(context)),
+            X80Settings(
+              onClose: () => _closeOrHome(context),
+              currencyCode: _mainCurrency,
+            ),
           ),
         ),
         _route(AppRoute.privacy, const X86Privacy()),

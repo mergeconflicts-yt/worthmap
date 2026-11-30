@@ -61,6 +61,37 @@ void main() {
     },
     timeout: const Timeout(Duration(minutes: 2)),
   );
+
+  test(
+    'a real vault carries the chosen main currency',
+    () async {
+      final directory = await Directory.systemTemp.createTemp('contour-eur');
+      addTearDown(() async {
+        if (directory.existsSync()) {
+          await directory.delete(recursive: true);
+        }
+      });
+      late Vault vault;
+      await AppComposition.build(
+        dbPath: '${directory.path}/vault.sqlite',
+        keySource: _testKeySource,
+        newId: _nextId,
+        seed: false,
+        syntheticSamples: false,
+        gallery: null,
+        mainCurrency: 'EUR',
+        onVault: (Vault opened) => vault = opened,
+      );
+      final rows = await vault.database
+          .customSelect('SELECT code, minor_digits FROM currencies')
+          .get();
+      expect(rows, hasLength(1));
+      expect(rows.first.data['code'], 'EUR');
+      expect(rows.first.data['minor_digits'], 2);
+      await vault.close();
+    },
+    timeout: const Timeout(Duration(minutes: 2)),
+  );
 }
 
 Future<int> _count(Vault vault, String table) async {

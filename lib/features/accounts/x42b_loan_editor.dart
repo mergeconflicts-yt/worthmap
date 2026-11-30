@@ -22,6 +22,7 @@ class X42bLoanEditor extends StatefulWidget {
     required this.onClose,
     required this.onSaved,
     this.controller,
+    this.currencyCode = 'USD',
     super.key,
   });
 
@@ -33,6 +34,9 @@ class X42bLoanEditor extends StatefulWidget {
   final VoidCallback onClose;
   final ValueChanged<AccountSummary> onSaved;
 
+  /// The account currency default (the main currency).
+  final String currencyCode;
+
   /// Test and golden seam: a prepared draft. The caller owns it.
   final LoanSetupController? controller;
 
@@ -41,8 +45,11 @@ class X42bLoanEditor extends StatefulWidget {
 }
 
 class _X42bLoanEditorState extends State<X42bLoanEditor> {
-  late final LoanSetupController _controller =
-      widget.controller ?? LoanSetupController(gateway: widget.gateway);
+  late final LoanSetupController _controller = widget.controller ??
+      LoanSetupController(
+        gateway: widget.gateway,
+        currencyCode: widget.currencyCode,
+      );
   late final TextEditingController _nameField =
       TextEditingController(text: _controller.name);
   late final TextEditingController _emiField =
