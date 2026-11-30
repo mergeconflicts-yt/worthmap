@@ -3230,6 +3230,10 @@
   "@demoGoTo": {
     "description": "P29 demo-only Home card (debug build)."
   },
+  "demoOfflinePrices": "Offline prices",
+  "@demoOfflinePrices": {
+    "description": "P29 debug demo entry for X89 (never in a release build)."
+  },
   "importTitle": "Import",
   "@importTitle": {
     "description": "Phase 3 PDF import (SCREENS X63-X68, X88)."
