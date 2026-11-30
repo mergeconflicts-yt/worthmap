@@ -6,7 +6,8 @@
 import 'dart:io';
 
 import 'package:contour/app/real/real_bootstrap.dart';
-import 'package:flutter/widgets.dart';
+import 'package:contour/design/design.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
@@ -37,6 +38,25 @@ void main() {
     await tester.tap(_text('Add your main account'));
     await tester.pump();
     await _until(tester, _text('New account'));
+
+    // The exact user path: name, type, balance, Save. Home must leave X03.
+    await tester.enterText(find.byType(TextField).first, 'Bank');
+    await tester.pump();
+    await tester.tap(_text('Bank account'));
+    await tester.pump();
+    for (final key in <String>['1', '0', '0', '0']) {
+      final finder = find.descendant(
+        of: find.byType(Keypad),
+        matching: find.text(key),
+      );
+      await tester.ensureVisible(finder);
+      await tester.tap(finder);
+      await tester.pump();
+    }
+    await tester.ensureVisible(find.text('Save account'));
+    await tester.tap(find.text('Save account'));
+    await tester.pump();
+    await _until(tester, find.text('NET WORTH'));
   });
 }
 

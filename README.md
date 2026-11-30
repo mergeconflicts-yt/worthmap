@@ -69,9 +69,9 @@ The real entry starts empty on the persistent dev vault. It is not the demo.
 flutter run -t lib/main_real.dart
 ```
 
-It opens Welcome on first run, then the first-run Home (X03). After the first
-account, Home shows the full summary (X10). The vault uses
-`UnverifiedOpenCipher` until DB-A closes, so it is not encrypted and holds
+It opens Welcome on first run, then the first-run Home (X03). Saving the first
+account switches Home to the full summary (X10) in the same session. The vault
+uses `UnverifiedOpenCipher` until DB-A closes, so it is not encrypted and holds
 simulator data only (`DEV-REAL-SIMULATOR-APP`). Delete the app to start again
 from scratch.
 

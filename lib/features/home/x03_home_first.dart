@@ -17,6 +17,7 @@ class X03HomeFirstRun extends StatelessWidget {
   const X03HomeFirstRun({
     this.onSpending,
     this.onAddPayment,
+    this.onAddAccount,
     this.today,
     super.key,
   });
@@ -31,6 +32,10 @@ class X03HomeFirstRun extends StatelessWidget {
 
   /// Demo composition only: opens the Add form.
   final VoidCallback? onAddPayment;
+
+  /// Opens account setup and refreshes Home when an account is saved. Null
+  /// keeps the prototype jump to the account form.
+  final VoidCallback? onAddAccount;
 
   @override
   Widget build(BuildContext context) {
@@ -110,7 +115,7 @@ class X03HomeFirstRun extends StatelessWidget {
                 name: l.x03Step1,
                 line: l.x03Step1Line,
                 semanticLabel: l.x03Step1,
-                onTap: () => GoRouter.of(context).push('/x42b'),
+                onTap: onAddAccount ?? () => GoRouter.of(context).push('/x42b'),
               ),
               SelectRow(
                 name: l.x03Step2,

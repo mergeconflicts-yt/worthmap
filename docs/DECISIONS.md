@@ -3834,24 +3834,28 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   main currency row (USD) before the first read and no other demo row.
 
 - First start opens X01. Start opens the designed first-run Home X03 until
-  the first account exists; after that Home mounts X10. The tab bar is
-  present. Home and Spending open the expense form; Wealth and Plan open the
-  X29 Add chooser (Account, Expense, Income, Transfer, Import) per SPEC 5.3.
-  After the first account, add more accounts from Wealth: tap a type row that
-  shows "None yet".
+  the first account exists. `HomeHost` reads the account count and switches
+  to X10 in the same session after Save (no restart). The tab bar is present.
+  Home and Spending open the expense form; Wealth and Plan open the X29 Add
+  chooser (Account, Expense, Income, Transfer, Import) per SPEC 5.3. Add more
+  accounts from Wealth: tap a type row that shows "None yet".
 
 - Run: `flutter run -t lib/main_real.dart` on a simulator. Data survives
   restarts. Delete the app from the simulator to start from scratch.
 
 - Files: `lib/main_real.dart`, `lib/app/real/real_bootstrap.dart`,
   `lib/app/composition/app_composition.dart`, `lib/app/router.dart`,
-  `lib/features/add/x29_add_chooser.dart`, `lib/features/home/x10_home.dart`,
+  `lib/features/add/x29_add_chooser.dart`, `lib/features/home/home_host.dart`,
+  `lib/features/home/x03_home_first.dart`,
+  `lib/features/home/x10_home.dart`,
   `lib/features/accounts/account_setup_controller.dart` (a disposed screen no
   longer gets a late draft notification), l10n (`devAppStarting`,
   `devAppFailed`, `x29*`), `test/app/real_composition_test.dart`,
   `test/features/add/x29_add_chooser_test.dart`,
+  `test/features/home/home_host_test.dart`,
   `test/features/home/x10_home_test.dart`, `test/app/router_test.dart`,
-  `integration_test/real_app_test.dart`.
+  `integration_test/real_app_test.dart` (it adds a bank account and asserts
+  the X10 switch).
 
 - Still open: PF-01, DB-A, `T07-CIPHER-BUILD`, S06 (Keychain device
   evidence). The X29 first-row 2 pt section edge waits for a size token and a

@@ -914,9 +914,7 @@ final class AppComposition {
       paymentsRead: paymentsReadGateway,
       repeating: repeatingGateway,
       history: historyGateway,
-      // The designed first-run Home (X03) shows until the first account
-      // exists. The demo always mounts X10.
-      home: seed || !noAccounts ? homeGateway : null,
+      home: homeGateway,
       wealth: wealthGateway,
       plan: planGateway,
       imports: importGateway,

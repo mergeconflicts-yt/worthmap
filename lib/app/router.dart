@@ -47,9 +47,9 @@ import '../features/add/x26_transfer.dart';
 import '../features/add/x29_add_chooser.dart';
 import '../features/history/c06_history.dart';
 import '../features/history/history_models.dart';
+import '../features/home/home_host.dart';
 import '../features/home/home_models.dart';
 import '../features/home/x03_home_first.dart';
-import '../features/home/x10_home.dart';
 import '../features/import/import_models.dart';
 import '../features/import/x63_import.dart';
 import '../features/inbox/inbox_models.dart';
@@ -407,11 +407,17 @@ final class ContourRouter {
                         ? () => context.push(AppRoute.paymentAdd.path)
                         : null,
                   )
-                : X10Home(
+                : HomeHost(
                     gateway: _home,
                     onInbox: () => context.push(AppRoute.inbox.path),
                     onSettings: () => context.push(AppRoute.settings.path),
                     onSpending: () => context.push(AppRoute.spending.path),
+                    onAddAccount: () async {
+                      final saved = await context.push<AccountSummary>(
+                        AppRoute.accountEditor.path,
+                      );
+                      return saved != null;
+                    },
                   ),
           ),
         ),
