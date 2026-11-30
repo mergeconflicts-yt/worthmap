@@ -23,6 +23,10 @@ class HomeHost extends StatefulWidget {
     required this.onSettings,
     required this.onSpending,
     required this.onAddAccount,
+    this.onCash,
+    this.onCard,
+    this.onInvestments,
+    this.onSubscriptions,
     this.currencyCode = 'USD',
     super.key,
   });
@@ -35,6 +39,12 @@ class HomeHost extends StatefulWidget {
   /// Opens account setup. Returns true when an account was saved, so this
   /// route can reload and switch to X10.
   final Future<bool> Function() onAddAccount;
+
+  /// Quick look tile targets.
+  final VoidCallback? onCash;
+  final ValueChanged<String?>? onCard;
+  final VoidCallback? onInvestments;
+  final VoidCallback? onSubscriptions;
 
   /// The main currency for the X03 date line.
   final String currencyCode;
@@ -106,6 +116,10 @@ class _HomeHostState extends State<HomeHost> {
       onInbox: widget.onInbox,
       onSettings: widget.onSettings,
       onSpending: widget.onSpending,
+      onCash: widget.onCash,
+      onCard: widget.onCard,
+      onInvestments: widget.onInvestments,
+      onSubscriptions: widget.onSubscriptions,
     );
   }
 }

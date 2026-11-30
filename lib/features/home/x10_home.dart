@@ -24,6 +24,10 @@ class X10Home extends StatefulWidget {
     required this.onInbox,
     required this.onSettings,
     required this.onSpending,
+    this.onCash,
+    this.onCard,
+    this.onInvestments,
+    this.onSubscriptions,
     this.today,
     super.key,
   });
@@ -32,6 +36,14 @@ class X10Home extends StatefulWidget {
   final VoidCallback onInbox;
   final VoidCallback onSettings;
   final VoidCallback onSpending;
+
+  /// Quick look tile targets. Null keeps the tile informational.
+  final VoidCallback? onCash;
+
+  /// Receives the one card's account id, or null for the What you owe page.
+  final ValueChanged<String?>? onCard;
+  final VoidCallback? onInvestments;
+  final VoidCallback? onSubscriptions;
 
   /// The date line date. Null reads the local clock at the app boundary.
   final LocalDate? today;
@@ -290,12 +302,16 @@ class _X10HomeState extends State<X10Home> {
             label: l.x10Cash,
             value: amount(summary.cashMinor),
             line: l.homeCashLine,
+            onTap: widget.onCash,
           ),
           HomeTile(
             icon: AppIcons.card,
             label: l.x10CardBill,
             value: amount(summary.cardOwedMinor),
             line: summary.cardName,
+            onTap: widget.onCard == null
+                ? null
+                : () => widget.onCard!(summary.cardAccountId),
           ),
           HomeTile(
             icon: AppIcons.chart,
@@ -303,12 +319,14 @@ class _X10HomeState extends State<X10Home> {
             value: amount(summary.investmentsMinor),
             line: investmentsLine,
             lineColor: investmentsLineColour,
+            onTap: widget.onInvestments,
           ),
           HomeTile(
             icon: AppIcons.repeat,
             label: l.x10Subscriptions,
             value: amount(summary.subscriptionsMonthlyMinor),
             line: l.homeSubscriptionsLine,
+            onTap: widget.onSubscriptions,
           ),
         ],
       ),

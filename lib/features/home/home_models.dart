@@ -95,6 +95,7 @@ final class HomeSummary {
     this.cashMinor,
     this.cardOwedMinor,
     this.cardName,
+    this.cardAccountId,
     this.investmentsMinor,
     this.investmentsTodayMinor,
     this.subscriptionsMonthlyMinor,
@@ -127,6 +128,10 @@ final class HomeSummary {
   /// The name of the one card the bill belongs to. Null when there is no card
   /// or more than one.
   final String? cardName;
+
+  /// The one card's account id, so the bill tile opens its detail. Null with
+  /// no card or more than one.
+  final String? cardAccountId;
 
   final int? investmentsMinor;
 

@@ -37,6 +37,7 @@ final HomeSummary demoSummary = HomeSummary(
   cashMinor: 2145000,
   cardOwedMinor: 124000,
   cardName: 'Visa card',
+  cardAccountId: 'card-1',
   investmentsMinor: 12980000,
   investmentsTodayMinor: 55000,
   subscriptionsMonthlyMinor: 2898,

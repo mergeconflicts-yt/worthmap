@@ -430,6 +430,20 @@ final class ContourRouter {
                     onSettings: () => context.push(AppRoute.settings.path),
                     onSpending: () => context.push(AppRoute.spending.path),
                     currencyCode: _mainCurrency,
+                    onCash: () => selectTab(Section.wealth, context),
+                    onCard: (String? id) => unawaited(
+                      context.push(
+                        id == null
+                            ? AppRoute.owe.path
+                            : '${AppRoute.cardDetail.path}?card=$id',
+                      ),
+                    ),
+                    onInvestments: () => unawaited(
+                      context.push(AppRoute.investments.path),
+                    ),
+                    onSubscriptions: () => unawaited(
+                      context.push(AppRoute.repeating.path),
+                    ),
                     onAddAccount: () async {
                       final saved = await context.push<AccountSummary>(
                         AppRoute.accountEditor.path,

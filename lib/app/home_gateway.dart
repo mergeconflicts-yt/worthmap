@@ -72,6 +72,7 @@ final class SqlHomeGateway implements HomeGateway {
     var cardMissing = accountRows.isEmpty;
     var cardCount = 0;
     String? cardName;
+    String? cardAccountId;
     for (final account in accountRows) {
       final balance = await accounts.balanceAt(
         accountId: account.id,
@@ -98,6 +99,7 @@ final class SqlHomeGateway implements HomeGateway {
       if (account.isLiability) {
         cardCount++;
         cardName = cardCount == 1 ? account.name : null;
+        cardAccountId = cardCount == 1 ? account.id : null;
         if (minor == null) {
           cardMissing = true;
         } else {
@@ -222,6 +224,7 @@ final class SqlHomeGateway implements HomeGateway {
       cashMinor: cashMissing ? null : cash,
       cardOwedMinor: cardMissing ? null : cardOwed,
       cardName: cardMissing ? null : cardName,
+      cardAccountId: cardMissing ? null : cardAccountId,
       investmentsMinor:
           investmentsMissing ? null : investmentsView.value!.minor,
       investmentsTodayMinor:

@@ -66,6 +66,17 @@ void main() {
     await tester.tap(find.text('Save account'));
     await tester.pump();
     await _until(tester, find.text('NET WORTH'));
+
+    // The Quick look tiles open their pages (Home -> Investments).
+    await tester.scrollUntilVisible(
+      _text('Investments'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pump();
+    await tester.tap(_text('Investments'));
+    await tester.pumpAndSettle();
+    expect(find.text('Quick look'), findsNothing);
   });
 }
 

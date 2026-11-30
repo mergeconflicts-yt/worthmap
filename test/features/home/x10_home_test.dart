@@ -174,4 +174,45 @@ void main() {
     );
     expect(find.textContaining(r'$1,000,000'), findsNothing);
   });
+
+  testWidgets('quick look tiles open their pages', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    var cash = 0;
+    String? card;
+    var investments = 0;
+    var subscriptions = 0;
+    await tester.pumpWidget(
+      _app(
+        X10Home(
+          gateway: const FakeHomeGateway(),
+          onInbox: () {},
+          onSettings: () {},
+          onSpending: () {},
+          onCash: () => cash += 1,
+          onCard: (String? id) => card = id,
+          onInvestments: () => investments += 1,
+          onSubscriptions: () => subscriptions += 1,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    for (final label in <String>[
+      'Cash',
+      'Card bill',
+      'Investments',
+      'Subscriptions',
+    ]) {
+      await tester.ensureVisible(find.text(label));
+      await tester.pump();
+      await tester.tap(find.text(label));
+      await tester.pump();
+    }
+
+    expect(cash, 1);
+    expect(card, 'card-1');
+    expect(investments, 1);
+    expect(subscriptions, 1);
+  });
 }

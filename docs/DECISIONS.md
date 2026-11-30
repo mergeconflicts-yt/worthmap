@@ -3888,3 +3888,23 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   build). The account form still offers the other codes. A mixed-currency
   total must become Missing or convert at the item date rate when the FX
   read lands (SPEC 4.4).
+
+### HOME-QUICK-LOOK-TARGETS
+
+- Decision (2026-11-30, owner asked for tappable Quick look tiles). The four
+  X10 tiles open their pages:
+  - Cash → Wealth (X40), where the cash and bank group sits.
+  - Card bill → the one card's detail (X48) when the summary has one card;
+    otherwise What you owe (X46).
+  - Investments → X43.
+  - Subscriptions → Repeating (X34).
+
+- `HomeTile` gained an optional `onTap` (AppInteraction gives focus, hover and
+  keyboard activation). `HomeSummary.cardAccountId` carries the one card's id;
+  null with no card or more than one.
+
+- Files: `lib/design/components/rows/home_tile_grid.dart`,
+  `lib/features/home/home_models.dart`, `lib/features/home/home_host.dart`,
+  `lib/features/home/x10_home.dart`, `lib/app/home_gateway.dart`,
+  `lib/app/router.dart`, `test/features/home/x10_home_test.dart`; the device
+  test opens Investments from the Home tile.

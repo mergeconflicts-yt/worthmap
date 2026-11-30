@@ -13,6 +13,7 @@ import '../../theme/app_theme.dart';
 import '../../tokens/space.dart';
 import '../../tokens/tokens.g.dart';
 import '../../typography/app_text.dart';
+import '../interaction/app_interaction.dart';
 
 /// One tile.
 class HomeTile {
@@ -25,6 +26,7 @@ class HomeTile {
     this.footer,
     this.valueStyle,
     this.openBottom = false,
+    this.onTap,
   });
 
   /// The decorative glyph. Null draws no icon (X10 This month).
@@ -48,6 +50,9 @@ class HomeTile {
   /// Draws no bottom border, so the tile merges into the content under it
   /// (X10 This month, owner's mockup).
   final bool openBottom;
+
+  /// Opens the tile's page. Null keeps the tile informational.
+  final VoidCallback? onTap;
 }
 
 /// The tile grid. Two columns; the last tile keeps half the width.
@@ -113,9 +118,10 @@ class HomeTileGrid extends StatelessWidget {
     final line = tile.line;
     final footer = tile.footer;
     final borderSide = BorderSide(color: tokens.borderChip);
-    return Semantics(
+    final tileBody = Semantics(
       label: label,
       container: true,
+      button: tile.onTap != null,
       child: Container(
         constraints: const BoxConstraints(minHeight: 96),
         padding: const EdgeInsets.all(Space.s),
@@ -189,6 +195,15 @@ class HomeTileGrid extends StatelessWidget {
           ],
         ),
       ),
+    );
+    final onTap = tile.onTap;
+    if (onTap == null) {
+      return tileBody;
+    }
+    return AppInteraction(
+      onActivated: onTap,
+      borderRadius: BorderRadius.circular(RadiusTokens.m),
+      child: tileBody,
     );
   }
 }
