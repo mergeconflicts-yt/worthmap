@@ -363,15 +363,18 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
     area fill, no baseline, the first and last axis labels and one end dot. It
     adds no reader stop; the hero number stays the one value (DESIGN 6.7).
   - The facts are one row (`FactStrip`): Unrealised, Realised and Largest,
-    each with its meta line. Large text stacks the three facts.
+    each with its meta line. The values stay neutral; only the hero change
+    carries the gain or loss colour, as the reference shows. Large text stacks
+    the three facts.
   - No "Show as table" row (`CHART-NO-TABLE`); the owner kept that decision on
     2026-11-29.
   - The 1D line is the demo session only (`P4-DEMO-PORTFOLIO`). The release
     path records no session, so it draws no line and invents no times
     (`X43-PERIOD-HISTORY`).
-  - Look gap: the reference line is the Wealth gold; the build uses
-    `ChartMark.invested` (DESIGN 7.2). A switch to the section accent needs a
-    DESIGN change in its own pull request.
+  - The line and its end dot use the section accent (`ChartMark.section`), so
+    they are Wealth gold, the same accent as the chips. This is the one
+    exception to the data-mark rule and it is recorded in `X43-HERO-LINE`
+    (2026-11-30).
 
 ### X43-VIEWS
 
