@@ -30,16 +30,13 @@ void main() {
 
     await tester.tap(find.text('Start'));
     await tester.pump();
-    await _until(
-      tester,
-      _text('Add an account balance to see net worth.'),
-    );
+    await _until(tester, _text('Add your main account'));
 
-    await tester.ensureVisible(find.text('Add an account'));
+    await tester.ensureVisible(_text('Add your main account'));
     await tester.pump();
-    await tester.tap(find.text('Add an account'));
+    await tester.tap(_text('Add your main account'));
     await tester.pump();
-    await _until(tester, _text('Something you own or owe'));
+    await _until(tester, _text('New account'));
   });
 }
 
@@ -60,5 +57,5 @@ Future<void> _until(WidgetTester tester, Finder finder) async {
 Finder _text(String value) => find.byWidgetPredicate(
       (Widget widget) =>
           widget is Text &&
-          (widget.data ?? '').replaceAll('\u200B', '').contains(value),
+          (widget.data ?? '').replaceAll('\u200B', '').trim() == value,
     );

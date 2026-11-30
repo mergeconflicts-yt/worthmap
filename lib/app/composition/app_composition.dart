@@ -88,7 +88,6 @@ final class AppComposition {
     void Function(Vault vault)? onVault,
     bool seed = true,
     bool syntheticSamples = true,
-    bool devEntries = true,
     Widget? gallery = const DemoGallery(),
     String? initialLocation,
   }) async {
@@ -915,7 +914,9 @@ final class AppComposition {
       paymentsRead: paymentsReadGateway,
       repeating: repeatingGateway,
       history: historyGateway,
-      home: homeGateway,
+      // The designed first-run Home (X03) shows until the first account
+      // exists. The demo always mounts X10.
+      home: seed || !noAccounts ? homeGateway : null,
       wealth: wealthGateway,
       plan: planGateway,
       imports: importGateway,
@@ -931,7 +932,7 @@ final class AppComposition {
                   defaultValue: '/x03',
                 )
               : (noAccounts ? AppRoute.welcome.path : AppRoute.home.path)),
-      demoEntries: devEntries,
+      demoEntries: seed,
       gallery: gallery,
     );
   }

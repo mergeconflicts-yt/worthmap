@@ -174,28 +174,4 @@ void main() {
     );
     expect(find.textContaining(r'$1,000,000'), findsNothing);
   });
-
-  testWidgets('dev entries show only when the composition supplies them', (
-    tester,
-  ) async {
-    await tester.binding.setSurfaceSize(const Size(420, 2600));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    var accounts = 0;
-    await tester.pumpWidget(
-      _app(
-        X10Home(
-          gateway: const FakeHomeGateway(),
-          onInbox: () {},
-          onSettings: () {},
-          onSpending: () {},
-          onAddAccount: () => accounts += 1,
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Add an account'), findsOneWidget);
-    await tester.tap(find.text('Add an account'));
-    expect(accounts, 1);
-  });
 }

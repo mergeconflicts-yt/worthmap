@@ -24,7 +24,6 @@ class X10Home extends StatefulWidget {
     required this.onInbox,
     required this.onSettings,
     required this.onSpending,
-    this.onAddAccount,
     this.today,
     super.key,
   });
@@ -33,10 +32,6 @@ class X10Home extends StatefulWidget {
   final VoidCallback onInbox;
   final VoidCallback onSettings;
   final VoidCallback onSpending;
-
-  /// Debug composition only: opens account setup. Null keeps the product
-  /// screen unchanged (the tab bar owns Add, P18-SHELL-MOUNT).
-  final VoidCallback? onAddAccount;
 
   /// The date line date. Null reads the local clock at the app boundary.
   final LocalDate? today;
@@ -102,7 +97,6 @@ class _X10HomeState extends State<X10Home> {
           _quickLook(l, summary),
           _upcoming(l, summary, today),
           _thisMonth(l, summary),
-          if (widget.onAddAccount != null) _devEntries(l),
           AppButton(
             label: l.x10OpenSpending,
             variant: AppButtonVariant.ghost,
@@ -116,25 +110,6 @@ class _X10HomeState extends State<X10Home> {
           ),
         ],
       ],
-    );
-  }
-
-  /// Debug composition only: the tab shell (P18) owns the Add control, so
-  /// the simulator build offers the account entry here. Product builds pass
-  /// no callback and render no card.
-  Widget _devEntries(AppLocalizations l) {
-    return GlassCard(
-      title: l.demoGoTo,
-      child: Column(
-        children: <Widget>[
-          SelectRow(
-            name: l.accountPickerAdd,
-            leading: const IconTile(icon: AppIcons.bank),
-            onTap: widget.onAddAccount,
-            semanticLabel: l.accountPickerAdd,
-          ),
-        ],
-      ),
     );
   }
 

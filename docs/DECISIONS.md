@@ -3820,8 +3820,8 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   simulator). A new debug entry point `lib/main_real.dart` starts the full
   app over an empty persistent vault in the app container. The shared
   `AppComposition` (moved from `DemoComposition`) takes `seed`,
-  `syntheticSamples`, `devEntries`, `gallery` and `initialLocation`. The demo
-  keeps its synthetic seed; the real entry passes empty settings.
+  `syntheticSamples`, `gallery` and `initialLocation`. The demo keeps its
+  synthetic seed; the real entry passes empty settings.
 
 - The vault uses `UnverifiedOpenCipher` and a Keychain-held key
   (`SecureKeyStore`, `WhenUnlockedThisDeviceOnly`). It is not encrypted: no
@@ -3833,20 +3833,26 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   Flutter Authors, BSD-3-Clause, no network). The composition inserts the
   main currency row (USD) before the first read and no other demo row.
 
-- First start opens X01. Start opens X10 with the factual missing state
-  (em dash) and the debug "Go to" card. The tab bar (P18) is present; its
-  Add opens the payment form. The "Go to" card adds the account entry until
-  the tab shell owns the type chooser (X29). Product builds pass no
-  callbacks and render no card.
+- First start opens X01. Start opens the designed first-run Home X03 until
+  the first account exists; after that Home mounts X10. The tab bar is
+  present. Home and Spending open the expense form; Wealth and Plan open the
+  X29 Add chooser (Account, Expense, Income, Transfer, Import) per SPEC 5.3.
+  After the first account, add more accounts from Wealth: tap a type row that
+  shows "None yet".
 
 - Run: `flutter run -t lib/main_real.dart` on a simulator. Data survives
   restarts. Delete the app from the simulator to start from scratch.
 
 - Files: `lib/main_real.dart`, `lib/app/real/real_bootstrap.dart`,
   `lib/app/composition/app_composition.dart`, `lib/app/router.dart`,
-  `lib/features/home/x10_home.dart`, l10n (`devAppStarting`, `devAppFailed`),
-  `test/app/real_composition_test.dart`,
-  `test/features/home/x10_home_test.dart`.
+  `lib/features/add/x29_add_chooser.dart`, `lib/features/home/x10_home.dart`,
+  `lib/features/accounts/account_setup_controller.dart` (a disposed screen no
+  longer gets a late draft notification), l10n (`devAppStarting`,
+  `devAppFailed`, `x29*`), `test/app/real_composition_test.dart`,
+  `test/features/add/x29_add_chooser_test.dart`,
+  `test/features/home/x10_home_test.dart`, `test/app/router_test.dart`,
+  `integration_test/real_app_test.dart`.
 
 - Still open: PF-01, DB-A, `T07-CIPHER-BUILD`, S06 (Keychain device
-  evidence), P18 (tab shell).
+  evidence). The X29 first-row 2 pt section edge waits for a size token and a
+  `SelectRow` variant; the sheet uses the icon tile only.

@@ -15,6 +15,8 @@
 //   - the gallery is a debug-only route.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -42,6 +44,7 @@ import '../features/add/transfer_models.dart';
 import '../features/add/voice/x24_voice_capture.dart';
 import '../features/add/x20_add_payment.dart';
 import '../features/add/x26_transfer.dart';
+import '../features/add/x29_add_chooser.dart';
 import '../features/history/c06_history.dart';
 import '../features/history/history_models.dart';
 import '../features/home/home_models.dart';
@@ -409,11 +412,6 @@ final class ContourRouter {
                     onInbox: () => context.push(AppRoute.inbox.path),
                     onSettings: () => context.push(AppRoute.settings.path),
                     onSpending: () => context.push(AppRoute.spending.path),
-                    // Debug composition only until the tab shell mounts its
-                    // Add control (P18-SHELL-MOUNT).
-                    onAddAccount: _demoEntries
-                        ? () => context.push(AppRoute.addAsset.path)
-                        : null,
                   ),
           ),
         ),
@@ -1101,9 +1099,51 @@ final class ContourRouter {
       ],
       selected: selected,
       onSelect: (section) => selectTab(section, context),
-      onAdd: () => context.push(AppRoute.paymentAdd.path),
+      onAdd: () => _openAdd(context, selected),
       addSemanticLabel: l.tabAdd,
     );
+  }
+
+  /// SPEC 5.3: Home and Spending open the expense form. The other tab roots
+  /// open the X29 chooser.
+  Future<void> _openAdd(BuildContext context, Section section) async {
+    if (section == Section.home || section == Section.spending) {
+      unawaited(context.push(AppRoute.paymentAdd.path));
+      return;
+    }
+    final l = AppLocalizations.of(context);
+    final label = switch (section) {
+      Section.home => l.tabHome,
+      Section.spending || Section.income => l.tabSpending,
+      Section.wealth => l.tabWealth,
+      Section.plan => l.tabPlan,
+    };
+    final choice = await showAddChooser(context, sectionLabel: label);
+    if (choice == null || !context.mounted) {
+      return;
+    }
+    switch (choice) {
+      case AddChoice.account:
+        unawaited(context.push(AppRoute.addAsset.path));
+        return;
+      case AddChoice.expense:
+        unawaited(context.push(AppRoute.paymentAdd.path));
+        return;
+      case AddChoice.income:
+        unawaited(
+          context.push(
+            AppRoute.paymentAdd.path,
+            extra: PaymentKind.income,
+          ),
+        );
+        return;
+      case AddChoice.transfer:
+        unawaited(context.push(AppRoute.transferAdd.path));
+        return;
+      case AddChoice.importFile:
+        unawaited(context.push(AppRoute.importHub.path));
+        return;
+    }
   }
 
   /// A tab select opens the section root (SPEC 5.1); a re-select logs and

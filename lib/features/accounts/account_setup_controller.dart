@@ -52,7 +52,23 @@ final class AccountSetupController extends ChangeNotifier {
   bool _unsupportedDraft = false;
   bool _loadingDraft = false;
   bool _userEdited = false;
+  bool _disposed = false;
   Future<void> _persistChain = Future<void>.value();
+
+  /// A late draft read or save must not notify a disposed screen.
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  @override
+  void notifyListeners() {
+    if (_disposed) {
+      return;
+    }
+    super.notifyListeners();
+  }
 
   String get name => _name;
   AccountKind? get kind => _kind;

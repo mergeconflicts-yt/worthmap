@@ -86,7 +86,6 @@ class _RealAppBootstrapState extends State<RealAppBootstrap> {
         newId: _newId,
         seed: false,
         syntheticSamples: false,
-        devEntries: true,
         gallery: null,
       );
     } on Object catch (error) {

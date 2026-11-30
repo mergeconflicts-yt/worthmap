@@ -27,7 +27,6 @@ void main() {
         newId: _nextId,
         seed: false,
         syntheticSamples: false,
-        devEntries: false,
         gallery: null,
         onVault: (Vault vault) => first = vault,
       );
@@ -54,7 +53,6 @@ void main() {
         newId: _nextId,
         seed: false,
         syntheticSamples: false,
-        devEntries: false,
         gallery: null,
         onVault: (Vault vault) => second = vault,
       );

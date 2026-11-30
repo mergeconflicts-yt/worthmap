@@ -1,8 +1,25 @@
+import 'dart:async';
+
 import 'package:contour/core/dates.dart';
 import 'package:contour/features/accounts/account_draft.dart';
 import 'package:contour/features/accounts/account_models.dart';
 import 'package:contour/features/accounts/account_setup_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+final class _DelayedDraftStore implements AccountDraftStore {
+  final Completer<AccountDraftLoad> _load = Completer<AccountDraftLoad>();
+
+  void complete() => _load.complete(const NoAccountDraft());
+
+  @override
+  Future<AccountDraftLoad> load() => _load.future;
+
+  @override
+  Future<void> save(AccountDraft draft) async {}
+
+  @override
+  Future<void> discard() async {}
+}
 
 final class _FakeGateway implements AccountsGateway {
   AccountSetup? last;
@@ -269,6 +286,19 @@ void main() {
     controller.setName('New name');
     await controller.loadDraft();
     expect(controller.name, 'New name');
+  });
+
+  test('a late draft read does not notify after dispose', () async {
+    final store = _DelayedDraftStore();
+    final controller = AccountSetupController(
+      gateway: _FakeGateway(),
+      today: today,
+      drafts: store,
+    );
+    final pending = controller.loadDraft();
+    controller.dispose();
+    store.complete();
+    await pending;
   });
 }
 
