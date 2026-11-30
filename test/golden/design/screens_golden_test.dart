@@ -1,6 +1,7 @@
 @Tags(<String>['golden'])
 library;
 
+import 'package:contour/app/equity_gateway.dart';
 import 'package:contour/app/portfolio_gateway.dart';
 import 'package:contour/core/dates.dart';
 import 'package:contour/design/design.dart';
@@ -19,6 +20,7 @@ import 'package:contour/features/wealth/x40_wealth.dart';
 import 'package:contour/features/wealth/x46_owe.dart';
 import 'package:contour/features/wealth/x47_loan.dart';
 import 'package:contour/features/wealth/x48_card.dart';
+import 'package:contour/features/wealth/x49_shares_from_work.dart';
 import 'package:contour/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,6 +28,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../features/investments/portfolio_golden_view.dart';
 import '../../features/plan/fake_cash_flow_gateway.dart';
 import '../../features/plan/fake_plan_gateway.dart';
+import '../../features/wealth/equity_golden_view.dart';
 import '../../features/wealth/fake_owe_gateway.dart';
 import '../../features/wealth/fake_wealth_gateway.dart';
 import 'golden_harness.dart';
@@ -136,6 +139,15 @@ void main() {
             onBack: () {},
             onOpenPrices: () {},
             view: portfolioGoldenView(),
+          ),
+    ),
+    (
+      'x49_shares_from_work',
+      const Size(420, 1600),
+      (context) => X49SharesFromWork(
+            gateway: const UnavailableEquityGateway(),
+            onBack: () {},
+            view: equityGoldenView(),
           ),
     ),
     (
@@ -385,7 +397,9 @@ void main() {
               theme: theme.$2,
               // X43 sits in Wealth; every other screen golden keeps Home.
               section:
-                  name == 'x43_investments' ? Section.wealth : Section.home,
+                  name == 'x43_investments' || name == 'x49_shares_from_work'
+                      ? Section.wealth
+                      : Section.home,
               textScale: scale,
               child: Builder(builder: build),
             ),

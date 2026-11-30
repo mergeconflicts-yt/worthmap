@@ -408,7 +408,9 @@ final class ImportStagingRepository {
     final rows = await _db
         .customSelect(
           'SELECT config_json FROM import_parse_configs '
-          "WHERE parser_id = 'pdf-template' ORDER BY rowid DESC",
+          // UUID v7 ids sort by time, and the table is WITHOUT ROWID
+          // (reference schema), so id is the newest-first key.
+          "WHERE parser_id = 'pdf-template' ORDER BY id DESC",
         )
         .get();
     final seen = <String>{};

@@ -677,6 +677,25 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   add control stays the tab-bar Add; the tile adds no button, row or icon and
   disappears as soon as the type has one account.
 
+### X49-HERO
+
+- Decision (2026-11-30, this session). The X49 hero number shows the Expected
+  value at today's price with "Est.", not a share count. `ValueSpec` holds
+  money only, and SCREENS X49 puts the count in the line ("72 shares at today's
+  price of $197.47"). The share count stays in that line and in the "Coming"
+  card meta.
+- A count hero needs a new `ValueSpec` state and a new number format. Record
+  it as a look gap until an owner asks for it.
+
+### X49-COLUMNS
+
+- Look gap (2026-11-30). SCREENS X49 shows stacked month columns above the
+  Coming table. No design chart stacks two kinds per month, and the screen
+  ships with the table only. The values stay exact in the table and the card
+  meta; no chart invents a series.
+- A stacked column chart needs a design component with goldens before the
+  screen adds it.
+
 ### X48-CARD-GAPS
 
 - Decision (2026-11-29, owner delegated this session). Three X48 rows have no

@@ -511,8 +511,16 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   withholding and net shares reconcile; goldens.
 - Evidence: widget tests, repository tests, goldens. Reviewer: product and
   finance + privacy and security.
-- Status (2026-11-29): the expectation part of `G09` is closed
-  (`CLOSED-G09-EXPECTED`). No grant, schedule or screen code yet.
+- Status (2026-11-30, ninth step): the X49 screen is built.
+  - `EquityRepository` and schema version 11 hold the grant, the schedule and
+    the events; `lib/domain/wealth/equity_expected.dart` gives the Expected
+    events and their value at today's price.
+  - `EquityGateway` prepares the view: price, 12-month list, unvested shares,
+    tax withheld in the year, held shares and share of net worth.
+  - X49 shows the hero with Est., the Coming list, the facts and the Confirm
+    card. A missing price is Missing. DECISIONS `X49-HERO`, `X49-COLUMNS`.
+  - Remaining: the route and the entry from X40 and X42, the stacked columns,
+    the Inbox item per passed date, the demo grant and the X42b grant form.
 
 ### P4-10 — About this number (X40b)
 
