@@ -74,6 +74,29 @@ void main() {
     expect(find.text('Property'), findsOneWidget);
     expect(find.text('Credit card'), findsOneWidget);
     expect(find.text('Money lent'), findsOneWidget);
+    expect(find.text('Investments'), findsOneWidget);
+    expect(find.text('Broker account'), findsOneWidget);
+    expect(find.text('Shares, funds and cash'), findsOneWidget);
+    expect(find.text('Card bill'), findsOneWidget);
+  });
+
+  testWidgets('X42 returns a broker account type', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(600, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    AccountKind? picked;
+    await tester.pumpWidget(
+      _wrap(
+        X42AddChooser(
+          gateway: _Fake(const <AccountSummary>[]),
+          onClose: () {},
+          onPick: (kind) => picked = kind,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Broker account'));
+    expect(picked, AccountKind.brokerage);
   });
 
   testWidgets('X42 returns the chosen type and closes', (tester) async {

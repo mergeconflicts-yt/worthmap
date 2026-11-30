@@ -8,7 +8,7 @@ import '../../design/design.dart';
 import '../../l10n/generated/app_localizations.dart';
 
 /// SPEC 6.1 X03: Home, first run. Hero shows an em dash with the "add your
-/// main account" line; Get started 0 of 5; Next 30 days with none recorded.
+/// first account" line; Get started 0 of 5; Next 30 days with none recorded.
 ///
 /// G01 is decided (DECISIONS CLOSED-G01-ACCOUNT-PREREQUISITES,
 /// 2026-11-22): the Get started rows are valid against the decided anchor;
@@ -37,8 +37,8 @@ class X03HomeFirstRun extends StatelessWidget {
   /// Demo composition only: opens the Add form.
   final VoidCallback? onAddPayment;
 
-  /// Opens account setup and refreshes Home when an account is saved. Null
-  /// keeps the prototype jump to the account form.
+  /// Opens account setup (X42) and refreshes Home when an account is saved.
+  /// Null keeps the prototype jump to the account form.
   final VoidCallback? onAddAccount;
 
   @override
@@ -131,6 +131,8 @@ class X03HomeFirstRun extends StatelessWidget {
                 name: l.x03Step3,
                 line: l.x03Step3Line,
                 semanticLabel: l.x03Step3,
+                // X20 holds both segments: expense and income.
+                onTap: () => GoRouter.of(context).push('/x20'),
               ),
               SelectRow(
                 name: l.x03Step4,

@@ -112,6 +112,7 @@ class _X42bAccountEditorState extends State<X42bAccountEditor> {
         final amount = _controller.openingAmount;
         final kind = widget.kind ?? _controller.kind;
         final isCard = kind == AccountKind.card;
+        final isBrokerage = kind == AccountKind.brokerage;
         return FormScreen(
           close: AppIconButton(
             icon: AppIcons.close,
@@ -130,14 +131,14 @@ class _X42bAccountEditorState extends State<X42bAccountEditor> {
               semanticsLabel: l.accountKicker,
             ),
             Text(l.accountTitle, style: AppText.titleScreen),
-            _amountBlock(context, l, amount, isCard),
+            _amountBlock(context, l, amount, isCard, isBrokerage),
             _detailsBlock(context, l, kind),
             if (isCard)
               Text(
                 l.accountCardLimitUnavailable,
                 style: AppText.caption.copyWith(color: tokens.textSecondary),
               ),
-            _dateBlock(context, l),
+            _dateBlock(context, l, isBrokerage),
             if (_controller.status == AccountSetupStatus.failed)
               Text(
                 _controller.errorCode == AccountsErrorCode.notWired
@@ -171,10 +172,11 @@ class _X42bAccountEditorState extends State<X42bAccountEditor> {
     AppLocalizations l,
     Money? amount,
     bool isCard,
+    bool isBrokerage,
   ) {
     final tokens = context.tokens;
     return GlassCard(
-      title: l.accountBalanceLabel,
+      title: isBrokerage ? l.accountValueLabel : l.accountBalanceLabel,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -183,6 +185,13 @@ class _X42bAccountEditorState extends State<X42bAccountEditor> {
             emptyText: l.accountBalanceMissing,
             emptySemanticLabel: l.accountBalanceMissingSpoken,
           ),
+          if (isBrokerage) ...<Widget>[
+            const VSpace(Space.xs),
+            Text(
+              l.accountBrokerageValueLine,
+              style: AppText.caption.copyWith(color: tokens.textSecondary),
+            ),
+          ],
           if (isCard && amount != null) ...<Widget>[
             const VSpace(Space.xs),
             MoneyText(
@@ -286,12 +295,17 @@ class _X42bAccountEditorState extends State<X42bAccountEditor> {
     );
   }
 
-  Widget _dateBlock(BuildContext context, AppLocalizations l) {
+  Widget _dateBlock(
+    BuildContext context,
+    AppLocalizations l,
+    bool isBrokerage,
+  ) {
     final tokens = context.tokens;
+    final label = isBrokerage ? l.accountValueDateLabel : l.accountDateLabel;
     return SelectRow(
-      name: l.accountDateLabel,
-      line: l.accountDateHelper,
-      semanticLabel: l.accountDateLabel,
+      name: label,
+      line: isBrokerage ? l.accountValueDateHelper : l.accountDateHelper,
+      semanticLabel: label,
       trailing: DateText(
         _controller.openingDate,
         style: DateStyle.monthYear,

@@ -153,7 +153,7 @@
   "@x03HeroKicker": {
     "description": "X03 hero kicker (metric name only)."
   },
-  "x03HeroLine": "Add your main account to see this number.",
+  "x03HeroLine": "Add your first account to see this number.",
   "@x03HeroLine": {
     "description": "X03 hero context line."
   },
@@ -173,11 +173,11 @@
   "@x03GetStartedSpoken": {
     "description": "X03 Get started meter spoken label."
   },
-  "x03Step1": "Add your main account",
+  "x03Step1": "Add a bank, card or investment",
   "@x03Step1": {
     "description": "X03 step 1 name."
   },
-  "x03Step1Line": "Balance only, 20 seconds",
+  "x03Step1Line": "Balance or value, 20 seconds",
   "@x03Step1Line": {
     "description": "X03 step 1 grey line."
   },
@@ -189,11 +189,11 @@
   "@x03Step2Line": {
     "description": "X03 step 2 grey line."
   },
-  "x03Step3": "Add your first expense",
+  "x03Step3": "Record money in or out",
   "@x03Step3": {
     "description": "X03 step 3 name."
   },
-  "x03Step3Line": "Type, speak, or scan",
+  "x03Step3Line": "Expense, income, or speak",
   "@x03Step3Line": {
     "description": "X03 step 3 grey line."
   },
@@ -631,6 +631,14 @@
   "@accountBalanceLabel": {
     "description": "C01 opening balance label."
   },
+  "accountValueLabel": "Value today",
+  "@accountValueLabel": {
+    "description": "C01 balance label for an account type that holds a value."
+  },
+  "accountBrokerageValueLine": "Funds, shares and cash in this account.",
+  "@accountBrokerageValueLine": {
+    "description": "C01 line under the broker account value."
+  },
   "accountBalanceMissing": "Missing",
   "@accountBalanceMissing": {
     "description": "SPEC 4.9: no balance entered yet."
@@ -732,6 +740,14 @@
   "accountDateHelper": "The balance includes this date.",
   "@accountDateHelper": {
     "description": "G01-A: the anchor is inclusive."
+  },
+  "accountValueDateLabel": "Value date",
+  "@accountValueDateLabel": {
+    "description": "C01 value date label for an account that holds a value."
+  },
+  "accountValueDateHelper": "The value includes this date.",
+  "@accountValueDateHelper": {
+    "description": "G01-A: the value anchor is inclusive."
   },
   "accountDateInvalid": "Enter a date as YYYY-MM-DD.",
   "@accountDateInvalid": {
@@ -4262,6 +4278,7 @@
   "x42Title": "Add",
   "x42Subline": "Something you own or owe",
   "x42GroupCash": "Cash",
+  "x42GroupInvestments": "Investments",
   "x42GroupThings": "Things",
   "x42GroupOwe": "You owe",
   "x42GroupOther": "Other",
@@ -4277,11 +4294,15 @@
   "x42HintCash": "Notes and coins",
   "x42HintProperty": "A home or land",
   "x42HintVehicle": "A car or bike",
-  "x42HintCard": "Money you owe",
+  "x42HintCard": "Card bill",
   "x42HintLoan": "Money you owe",
   "x42HintBorrowed": "Money you owe",
   "x42HintLent": "Money owed to you",
   "x42HintOther": "Anything else",
+  "x42TypeBrokerage": "Broker account",
+  "@x42TypeBrokerage": {"description": "X42 type name for a brokerage account."},
+  "x42HintBrokerage": "Shares, funds and cash",
+  "@x42HintBrokerage": {"description": "X42 grey line under Broker account."},
   "x42GroupDeposits": "Deposits",
   "accountTypeDeposit": "Term deposit",
   "x42HintDeposit": "Money for a fixed term",

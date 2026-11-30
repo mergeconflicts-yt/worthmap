@@ -39,19 +39,21 @@ void main() {
     await tester.tap(find.text('Start'));
     await tester.pump();
     await _until(tester, _contains('EUR'));
-    await _until(tester, _text('Add your main account'));
+    await _until(tester, _text('Add a bank, card or investment'));
 
-    await tester.ensureVisible(_text('Add your main account'));
+    await tester.ensureVisible(_text('Add a bank, card or investment'));
     await tester.pump();
-    await tester.tap(_text('Add your main account'));
+    await tester.tap(_text('Add a bank, card or investment'));
+    await tester.pump();
+    // Step 1 opens the X42 chooser first (SCREENS X03).
+    await _until(tester, _text('Broker account'));
+    await tester.tap(_text('Bank account'));
     await tester.pump();
     await _until(tester, _text('New account'));
     expect(_text('EUR'), findsOneWidget);
 
-    // The exact user path: name, type, balance, Save. Home must leave X03.
+    // The exact user path: name, balance, Save. Home must leave X03.
     await tester.enterText(find.byType(TextField).first, 'Bank');
-    await tester.pump();
-    await tester.tap(_text('Bank account'));
     await tester.pump();
     for (final key in <String>['1', '0', '0', '0']) {
       final finder = find.descendant(

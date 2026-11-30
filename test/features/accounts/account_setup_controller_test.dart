@@ -110,6 +110,14 @@ void main() {
     expect(controller.countsAsCash, isTrue);
   });
 
+  test('a broker account does not count as cash', () {
+    final controller = _controller(_FakeGateway(), kind: AccountKind.brokerage);
+    expect(controller.countsAsCash, isFalse);
+
+    final relaxed = _controller(_FakeGateway())..setKind(AccountKind.brokerage);
+    expect(relaxed.countsAsCash, isFalse);
+  });
+
   test('a valid save sends one setup with the inclusive date', () async {
     final gateway = _FakeGateway();
     final controller = _controller(gateway)
