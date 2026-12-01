@@ -31,6 +31,7 @@ import '../domain/investments/valuation.dart';
 import '../domain/periods/period_math.dart';
 import '../domain/periods/period_range.dart';
 import '../domain/prices/exchange_rate.dart';
+import '../features/investments/gains_models.dart';
 import '../features/investments/holding_detail_models.dart';
 import '../features/investments/portfolio_models.dart';
 
@@ -830,6 +831,254 @@ final class SqlHoldingDetailGateway implements HoldingDetailGateway {
       portfolioValue: await _portfolioValue(),
       netWorth: await _netWorth(),
       accountName: accountName,
+    );
+  }
+}
+
+/// X43e (SPEC 4.5, 6.7; SCREENS X43e): the gains read, or null when it is not
+/// available.
+abstract interface class GainsGateway {
+  Future<GainsView?> load();
+}
+
+/// The release default until the vault composition supplies the read.
+final class UnavailableGainsGateway implements GainsGateway {
+  const UnavailableGainsGateway();
+
+  @override
+  Future<GainsView?> load() async => null;
+}
+
+/// X43e: builds the gains view from the holding rows.
+///
+/// This is a pure function so the tests and the vault path share one
+/// calculation. A missing price, rate or balance makes only its own figure
+/// Missing, never zero (SPEC 4.3). Cash is named and left out of the gains
+/// (SCREENS X43e).
+GainsView prepareGains({
+  required Currency mainCurrency,
+  required LocalDate today,
+  required List<PortfolioHoldingRead> rows,
+  Money? portfolioValue,
+}) {
+  final gains = <HoldingGain>[];
+  final salesYear = <SaleView>[];
+  final salesAll = <SaleView>[];
+  var valueMinor = 0;
+  var valueMissing = false;
+  var investedMinor = 0;
+  var investedMissing = false;
+  var realisedYearMinor = 0;
+  var realisedYearMissing = false;
+  var realisedAllMinor = 0;
+  var realisedAllMissing = false;
+  var dividendsYear = Money.zero(mainCurrency);
+  var dividendsAll = Money.zero(mainCurrency);
+  var feesYear = Money.zero(mainCurrency);
+  var feesAll = Money.zero(mainCurrency);
+  var dividendsMissing = false;
+  var feesMissing = false;
+  var lots = 0;
+  var lotsOverYear = 0;
+  final oneYearAgo = _yearsBefore(today, 1);
+
+  for (final row in rows) {
+    final currency = Currency.of(row.security.currency);
+    final transactions = investmentTransactionsFor(row);
+    final book = buildPositions(transactions: transactions, currency: currency);
+    final quantity = book.positions[row.security.id]?.quantity ?? Decimal.zero;
+    final invested = investedInMain(
+      transactions: transactions,
+      mainCurrency: mainCurrency,
+      year: today.year,
+      rateOn: (Currency code, LocalDate date) =>
+          _rateOn(row.fxHistory, code, date),
+    );
+    final rate = _rate(row.fx, today);
+
+    final totals = investmentFlowTotals(
+      transactions: transactions,
+      mainCurrency: mainCurrency,
+      year: today.year,
+      rateOn: (Currency code, LocalDate date) =>
+          _rateOn(row.fxHistory, code, date),
+    );
+    if (totals.dividends == null || totals.dividendsAllTime == null) {
+      dividendsMissing = true;
+    } else {
+      dividendsYear = dividendsYear + totals.dividends!;
+      dividendsAll = dividendsAll + totals.dividendsAllTime!;
+    }
+    if (totals.fees == null || totals.feesAllTime == null) {
+      feesMissing = true;
+    } else {
+      feesYear = feesYear + totals.fees!;
+      feesAll = feesAll + totals.feesAllTime!;
+    }
+
+    if (invested.realisedThisYear == null || invested.realisedAllTime == null) {
+      realisedYearMissing = true;
+      realisedAllMissing = true;
+    } else {
+      realisedYearMinor += invested.realisedThisYear!.minor;
+      realisedAllMinor += invested.realisedAllTime!.minor;
+    }
+    for (final sale in invested.sales) {
+      final view = SaleView(
+        symbol: row.security.symbol,
+        date: sale.date,
+        quantity: sale.quantity,
+        gain: sale.gain,
+      );
+      salesAll.add(view);
+      if (sale.date.year == today.year) {
+        salesYear.add(view);
+      }
+    }
+
+    if (quantity <= Decimal.zero) {
+      // A sold holding keeps no gain today and no lot held now.
+      continue;
+    }
+
+    final quote = row.quote;
+    final price = quote == null ? null : Decimal.tryParse(quote.priceDecimal);
+    final value = valueHolding(
+      holdingId: row.holdingId,
+      quantity: quantity,
+      price: price,
+      currency: currency,
+      mainCurrency: mainCurrency,
+      rate: rate?.rate,
+      priceEstimated: quote != null && quote.date != today.toString(),
+      rateEstimated: rate?.estimated ?? false,
+    );
+    if (value.value == null) {
+      valueMissing = true;
+    } else {
+      valueMinor += value.value!.minor;
+    }
+    final investedMain = invested.invested;
+    if (investedMain == null) {
+      investedMissing = true;
+    } else {
+      investedMinor += investedMain.minor;
+    }
+    final gain = value.value == null || investedMain == null
+        ? null
+        : value.value! - investedMain;
+    gains.add(
+      HoldingGain(
+        symbol: row.security.symbol,
+        name: row.security.name,
+        value: value.value,
+        invested: investedMain,
+        gain: gain,
+        gainPercent: gain == null || investedMain == null || investedMain.isZero
+            ? null
+            : Percent.fromFraction(
+                (gain.toDecimal() / investedMain.toDecimal())
+                    .toDecimal(scaleOnInfinitePrecision: 12),
+              ),
+      ),
+    );
+    for (final lot in holdingLots(transactions)) {
+      lots++;
+      if (lot.date.compareTo(oneYearAgo) <= 0) {
+        lotsOverYear++;
+      }
+    }
+  }
+
+  gains.sort((a, b) {
+    final aGain = a.gain?.minor;
+    final bGain = b.gain?.minor;
+    if (aGain == null && bGain == null) {
+      return a.symbol.compareTo(b.symbol);
+    }
+    if (aGain == null) {
+      return 1;
+    }
+    if (bGain == null) {
+      return -1;
+    }
+    return bGain.compareTo(aGain);
+  });
+
+  final Money? value =
+      valueMissing ? null : Money.fromMinor(valueMinor, mainCurrency);
+  final Money? invested =
+      investedMissing ? null : Money.fromMinor(investedMinor, mainCurrency);
+  final Money? unrealised =
+      value == null || invested == null ? null : value - invested;
+  final Money? cash =
+      value == null || portfolioValue == null ? null : portfolioValue - value;
+
+  return GainsView(
+    currency: mainCurrency,
+    year: today.year,
+    value: value,
+    invested: invested,
+    unrealised: unrealised,
+    unrealisedPercent: unrealised == null || invested == null || invested.isZero
+        ? null
+        : Percent.fromFraction(
+            (unrealised.toDecimal() / invested.toDecimal())
+                .toDecimal(scaleOnInfinitePrecision: 12),
+          ),
+    realisedThisYear: realisedYearMissing
+        ? null
+        : Money.fromMinor(realisedYearMinor, mainCurrency),
+    realisedAllTime: realisedAllMissing
+        ? null
+        : Money.fromMinor(realisedAllMinor, mainCurrency),
+    dividendsThisYear: dividendsMissing ? null : dividendsYear,
+    dividendsAllTime: dividendsMissing ? null : dividendsAll,
+    feesThisYear: feesMissing ? null : feesYear,
+    feesAllTime: feesMissing ? null : feesAll,
+    holdings: gains,
+    salesThisYear: salesYear,
+    salesAllTime: salesAll,
+    lots: lots,
+    lotsOverOneYear: lotsOverYear,
+    cash: cash,
+  );
+}
+
+LocalDate _yearsBefore(LocalDate date, int years) {
+  final year = date.year - years;
+  final day = date.day > LocalDate.daysInMonth(year, date.month)
+      ? LocalDate.daysInMonth(year, date.month)
+      : date.day;
+  return LocalDate(year, date.month, day);
+}
+
+/// The vault-backed X43e read.
+final class SqlGainsGateway implements GainsGateway {
+  SqlGainsGateway({
+    required PortfolioRepository portfolio,
+    required LocalDate Function() today,
+    required Future<Money?> Function() portfolioValue,
+  })  : _portfolio = portfolio,
+        _today = today,
+        _portfolioValue = portfolioValue;
+
+  final PortfolioRepository _portfolio;
+  final LocalDate Function() _today;
+  final Future<Money?> Function() _portfolioValue;
+
+  @override
+  Future<GainsView?> load() async {
+    final today = _today();
+    final rows = await _portfolio.holdings(
+      mainCurrency: portfolioMainCurrency.code,
+      asOf: today,
+    );
+    return prepareGains(
+      mainCurrency: portfolioMainCurrency,
+      today: today,
+      rows: rows,
+      portfolioValue: await _portfolioValue(),
     );
   }
 }

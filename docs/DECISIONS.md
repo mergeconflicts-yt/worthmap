@@ -621,6 +621,66 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   goals, which stay v1.1 (`CLOSED-G09-EXPECTED`). The caption states what a
   set target would show.
 
+### X43E-GAINS
+
+- Decision (2026-12-01, P4-16 first part; SPEC 4.5; SCREENS X43e). X43e reads
+  one prepared view from the recorded transactions and the local quotes:
+  - The hero is the unrealised gain today: value less invested. The number
+    stays unsigned because `0bHero` carries one signed figure only; the line
+    under it gives the signed percent and the invested base (`X43E-HERO-SIGN`,
+    open: a signed hero number needs a design variant).
+  - The facts are Realised, Dividends and Fees for the chosen period (the
+    current year or all time). Dividends convert at their own date; fees
+    include sale tax. A missing rate makes that total Missing (SPEC 4.3).
+  - Unrealised, by holding: one bar per holding with a gain, largest first.
+    Cash is named in the caption and left out, because it has no gain
+    (SCREENS X43e).
+  - Sales in the period: one row per sale with its shares, date and realised
+    gain. The rule is fixed at the sale (SPEC 4.5). A holding period per sale
+    needs lot identity, which average cost does not give; the row does not
+    state "held N years" (`X44-LOTS-BASIS`).
+  - Cost facts: the average-cost method, the number of recorded acquisition
+    lots, and the lots held over one year.
+- Domain: `investedInMain` returns one `SaleGain` per sale, and
+  `investmentFlowTotals` gives the dividends and fees of a year and all time.
+  Tests: `test/domain/investments/sale_ledger_test.dart` (5).
+- Read: `prepareGains` and `SqlGainsGateway` in `lib/app/portfolio_gateway.dart`;
+  tests `test/features/investments/gains_gateway_test.dart` (4). Screen: `lib/features/investments/x43e_gains.dart`, route `/x43e`,
+  the X43 "Gains and tax" row, four goldens.
+- Design: `GainBars` (`lib/design/charts/gain_bars.dart`) follows DESIGN 7.2:
+  signed bars from one zero line, gain and loss hues, one scale for both
+  signs, sign and glyph on each value, the bar under the name at 200% text,
+  one spoken label and no table (`CHART-NO-TABLE`). In the charts gallery.
+
+### X43J-GLOSSARY
+
+- Decision (2026-12-01, P4-16; SPEC 4.5; SCREENS X43j). "What the numbers
+  mean" is a sheet of plain-word definitions: Invested, Unrealised gain,
+  Realised gain, Total gain, TWR, XIRR, CAGR, Yield on cost and Missing.
+- A term shows the caller's current value where the read knows it: the
+  X43e values, and the X43g row of the open period for TWR, XIRR and CAGR.
+  A term with no record shows Missing, never 0%. Yield on cost is not built
+  yet and shows Missing.
+- The sheet opens from the X43e row and from the "What these numbers mean"
+  card on X43g, which passes its open period. Done closes it; the caller keeps
+  its period. The sheet writes nothing.
+
+### P4-16-SLICE
+
+- Decision (2026-12-01). P4-16 lands in parts on `main` (owner's instruction
+  for this session). First part: X43e and X43j, above.
+- Still open and recorded, not invented:
+  - **X43f Dividends.** It needs a dividend calendar chart and the
+    expected-dividend rule. SCREENS defines the estimate ("repeat last year's
+    dates and amounts"), but SPEC has no dividend-schedule rule. The screen
+    stays unbuilt until a decision records the estimate basis
+    (`X43F-DIVIDEND-EXPECTED`).
+  - **X43h Investment insights.** Top movers, largest holding, fees and lots
+    are available. The currency effect, the money added each month and the
+    corporate-action totals need their own reads (`X43H-CURRENCY-EFFECT`,
+    `X43H-MONEY-ADDED`). The screen stays unbuilt until those reads have a
+    definition.
+
 ### X43-VIEWS
 
 - Decision (2026-11-30, updated). The holdings card has Bubbles, List and

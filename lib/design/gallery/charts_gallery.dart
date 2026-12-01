@@ -5,6 +5,7 @@ import '../charts/billing_strip.dart';
 import '../charts/bubble_pack.dart';
 import '../charts/chart_frame.dart';
 import '../charts/chart_tone.dart';
+import '../charts/gain_bars.dart';
 import '../charts/period_bar_chart.dart';
 import '../charts/ring_chart.dart';
 import '../charts/ring_meter.dart';
@@ -94,6 +95,13 @@ class ChartsGallery extends StatelessWidget {
       value: _usd(6000),
       mark: ChartMark.cash,
     ),
+  ];
+
+  static final List<GainBar> _gains = <GainBar>[
+    GainBar(label: 'VTI', amount: _usd(11000)),
+    GainBar(label: 'NVDA', amount: _usd(9300)),
+    GainBar(label: 'AAPL', amount: _usd(3100)),
+    GainBar(label: 'BND', amount: _usd(-600)),
   ];
 
   static final List<BillingMark> _billing = <BillingMark>[
@@ -238,6 +246,21 @@ class ChartsGallery extends StatelessWidget {
               slices: <RingSlice>[],
               centreValue: r'$0',
               centreLabel: '0 groups',
+              emptyLabel: 'None recorded',
+            ),
+            const VSpace(Space.xxl),
+            const _Heading('GainBars'),
+            GainBars(
+              title: 'Unrealised, by holding',
+              period: 'in 2026',
+              bars: _gains,
+            ),
+            const VSpace(Space.xxl),
+            const _Heading('GainBars · empty'),
+            const GainBars(
+              title: 'Unrealised, by holding',
+              period: 'in 2026',
+              bars: <GainBar>[],
               emptyLabel: 'None recorded',
             ),
             const VSpace(Space.xxl),

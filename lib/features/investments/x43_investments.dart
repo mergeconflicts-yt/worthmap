@@ -24,6 +24,7 @@ class X43Investments extends StatefulWidget {
     this.onReturns,
     this.onOpenHolding,
     this.onOpenAllocation,
+    this.onOpenGains,
     this.view,
     super.key,
   });
@@ -42,6 +43,9 @@ class X43Investments extends StatefulWidget {
 
   /// Opens X43b, the allocation screen.
   final VoidCallback? onOpenAllocation;
+
+  /// Opens X43e, the gains screen.
+  final VoidCallback? onOpenGains;
 
   /// Test and golden seam: a prepared view.
   final PortfolioView? view;
@@ -162,6 +166,10 @@ class _X43InvestmentsState extends State<X43Investments> {
         ],
         const VSpace(Space.card),
         _regular(l, view),
+        if (widget.onOpenGains != null) ...<Widget>[
+          const VSpace(Space.card),
+          _gainsRow(l),
+        ],
         if (widget.onOpenAllocation != null) ...<Widget>[
           const VSpace(Space.card),
           _allocationRow(l),
@@ -1011,6 +1019,18 @@ class _X43InvestmentsState extends State<X43Investments> {
                   ),
               ],
             ),
+    );
+  }
+
+  Widget _gainsRow(AppLocalizations l) {
+    return GlassCard(
+      variant: GlassCardVariant.list,
+      child: SelectRow(
+        name: l.x43Gains,
+        line: l.x43GainsLine,
+        semanticLabel: '${l.x43Gains}. ${l.x43GainsLine}',
+        onTap: widget.onOpenGains,
+      ),
     );
   }
 

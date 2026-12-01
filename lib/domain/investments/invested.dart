@@ -25,6 +25,7 @@ final class InvestedPosition {
     required this.invested,
     required this.realisedAllTime,
     required this.realisedThisYear,
+    this.sales = const <SaleGain>[],
   });
 
   /// The cost basis of the shares held now, or null when Missing.
@@ -36,7 +37,56 @@ final class InvestedPosition {
   /// The realised gain of the sales in the asked year, or null when Missing.
   final Money? realisedThisYear;
 
+  /// One row per sale, oldest first, for X43e.
+  final List<SaleGain> sales;
+
   bool get isMissing => invested == null;
+}
+
+/// SPEC 4.5: one sale and the gain fixed at its date.
+final class SaleGain {
+  const SaleGain({
+    required this.date,
+    required this.securityId,
+    required this.quantity,
+    this.proceeds,
+    this.cost,
+    this.gain,
+  });
+
+  final LocalDate date;
+  final String securityId;
+  final Decimal quantity;
+
+  /// The proceeds after fees and tax, or null when Missing.
+  final Money? proceeds;
+
+  /// The average cost of the shares sold, or null when Missing.
+  final Money? cost;
+
+  /// The realised gain, or null when Missing.
+  final Money? gain;
+}
+
+/// SPEC 4.5: the dividends and fees of a book, in the main currency.
+///
+/// A flow in another currency with no dated rate makes its total Missing
+/// (SPEC 4.3). Fees include the tax withheld on a sale.
+final class InvestmentFlowTotals {
+  const InvestmentFlowTotals({
+    required this.dividends,
+    required this.dividendsAllTime,
+    required this.fees,
+    required this.feesAllTime,
+  });
+
+  /// Cash dividends in the asked year, or null when Missing.
+  final Money? dividends;
+  final Money? dividendsAllTime;
+
+  /// Buy fees, sale fees and tax in the asked year, or null when Missing.
+  final Money? fees;
+  final Money? feesAllTime;
 }
 
 /// The precision kept for a proportional cost. Far above the minor unit, so
@@ -62,6 +112,7 @@ InvestedPosition investedInMain({
     });
 
   final state = <String, _InvestedState>{};
+  final sales = <SaleGain>[];
   var realisedAll = Money.zero(mainCurrency);
   var realisedYear = Money.zero(mainCurrency);
   var missing = false;
@@ -129,6 +180,15 @@ InvestedPosition investedInMain({
         if (removed == null || proceedsMain == null) {
           missing = true;
           current.cost = null;
+          sales.add(
+            SaleGain(
+              date: transaction.date,
+              securityId: transaction.securityId,
+              quantity: transaction.quantity,
+              proceeds: proceedsMain,
+              cost: removed,
+            ),
+          );
         } else {
           final gain = proceedsMain - removed;
           realisedAll = realisedAll + gain;
@@ -136,6 +196,16 @@ InvestedPosition investedInMain({
             realisedYear = realisedYear + gain;
           }
           current.cost = current.cost! - removed;
+          sales.add(
+            SaleGain(
+              date: transaction.date,
+              securityId: transaction.securityId,
+              quantity: transaction.quantity,
+              proceeds: proceedsMain,
+              cost: removed,
+              gain: gain,
+            ),
+          );
         }
       case InvestmentTransactionType.transferOut:
         if (transaction.quantity > current.quantity) {
@@ -173,10 +243,11 @@ InvestedPosition investedInMain({
   }
 
   if (missing) {
-    return const InvestedPosition._(
+    return InvestedPosition._(
       invested: null,
       realisedAllTime: null,
       realisedThisYear: null,
+      sales: sales,
     );
   }
 
@@ -188,6 +259,79 @@ InvestedPosition investedInMain({
     invested: invested,
     realisedAllTime: realisedAll,
     realisedThisYear: realisedYear,
+    sales: sales,
+  );
+}
+
+/// SPEC 4.5: the dividends and the fees of [transactions], in [mainCurrency].
+///
+/// A dividend is a cash amount; a fee or a tax is money paid on a buy or a
+/// sale. A flow in another currency converts at its own date, so a missing
+/// rate makes that total Missing, never zero (SPEC 4.3).
+InvestmentFlowTotals investmentFlowTotals({
+  required List<InvestmentTransaction> transactions,
+  required Currency mainCurrency,
+  required int year,
+  required ExchangeRate? Function(Currency currency, LocalDate date) rateOn,
+}) {
+  var dividends = Money.zero(mainCurrency);
+  var dividendsAll = Money.zero(mainCurrency);
+  var fees = Money.zero(mainCurrency);
+  var feesAll = Money.zero(mainCurrency);
+  var dividendsMissing = false;
+  var feesMissing = false;
+
+  for (final transaction in transactions) {
+    if (transaction.type == InvestmentTransactionType.dividend) {
+      final amount = transaction.amount;
+      if (amount == null) {
+        dividendsMissing = true;
+        continue;
+      }
+      final converted = _convert(
+        amount,
+        transaction.currency,
+        mainCurrency,
+        rateOn,
+        transaction.date,
+      );
+      if (converted == null) {
+        dividendsMissing = true;
+      } else {
+        dividendsAll = dividendsAll + converted;
+        if (transaction.date.year == year) {
+          dividends = dividends + converted;
+        }
+      }
+      continue;
+    }
+    final fee = (transaction.fees ?? Money.fromMinor(0, transaction.currency)) +
+        (transaction.tax ?? Money.fromMinor(0, transaction.currency));
+    if (fee.isZero) {
+      continue;
+    }
+    final converted = _convert(
+      fee,
+      transaction.currency,
+      mainCurrency,
+      rateOn,
+      transaction.date,
+    );
+    if (converted == null) {
+      feesMissing = true;
+    } else {
+      feesAll = feesAll + converted;
+      if (transaction.date.year == year) {
+        fees = fees + converted;
+      }
+    }
+  }
+
+  return InvestmentFlowTotals(
+    dividends: dividendsMissing ? null : dividends,
+    dividendsAllTime: dividendsMissing ? null : dividendsAll,
+    fees: feesMissing ? null : fees,
+    feesAllTime: feesMissing ? null : feesAll,
   );
 }
 

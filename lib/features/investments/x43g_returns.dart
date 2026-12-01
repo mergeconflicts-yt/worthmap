@@ -16,6 +16,7 @@ import '../../design/design.dart';
 import '../../domain/returns/returns.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'returns_models.dart';
+import 'x43j_glossary.dart';
 
 /// X43g: the period chips, the hero return and the two-measure table.
 class X43gReturns extends StatefulWidget {
@@ -254,6 +255,11 @@ class _X43gReturnsState extends State<X43gReturns> {
 
     return GlassCard(
       title: l.x43gMeaningTitle,
+      onTap: () => showGlossarySheet(
+        context,
+        returns: widget.view.rowFor(_period),
+      ),
+      semanticLabel: '${l.x43gMeaningTitle}. ${l.x43jTitle}',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[

@@ -908,6 +908,11 @@ final class AppComposition {
             : Money.fromMinor(minor, Currency.of(mainCurrency));
       },
     );
+    final gainsGateway = SqlGainsGateway(
+      portfolio: PortfolioRepository(db: db, clockUtc: clockUtc),
+      today: () => today,
+      portfolioValue: () async => (await portfolioGateway.load())?.value,
+    );
     final cashFlowGateway = SqlCashFlowGateway(
       accounts: accounts,
       occurrences: occurrences,
@@ -951,6 +956,7 @@ final class AppComposition {
       owe: oweGateway,
       portfolio: portfolioGateway,
       holdingDetail: holdingDetailGateway,
+      gains: gainsGateway,
       equity: equityGateway,
       accountDrafts: SqlAccountDraftStore(drafts: drafts, newId: nextId),
       payments: paymentsGateway,
