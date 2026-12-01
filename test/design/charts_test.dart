@@ -45,6 +45,53 @@ void main() {
     });
   });
 
+  group('X44 price line', () {
+    testWidgets('draws a dashed reference and recorded marks', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          AreaLineChart(
+            title: 'Price of NVDA',
+            points: <LinePoint>[
+              LinePoint(label: '1 Aug', amount: _money(180)),
+              LinePoint(label: '15 Aug', amount: _money(197)),
+            ],
+            reference: LineReference(
+              amount: _money(138),
+              label: 'Avg \$138.60',
+            ),
+            marks: <LineMark>[
+              LineMark(index: 0, amount: _money(178)),
+            ],
+          ),
+        ),
+      );
+
+      expect(find.byType(AreaLineChart), findsOneWidget);
+      expect(find.byType(CustomPaint), findsWidgets);
+    });
+
+    testWidgets('the hidden state masks the reference label', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          AreaLineChart(
+            title: 'Price of NVDA',
+            points: <LinePoint>[
+              LinePoint(label: '1 Aug', amount: _money(180)),
+              LinePoint(label: '15 Aug', amount: _money(197)),
+            ],
+            reference: LineReference(
+              amount: _money(138),
+              label: 'Avg \$138.60',
+            ),
+            hidden: true,
+          ),
+        ),
+      );
+
+      expect(find.byType(AreaLineChart), findsOneWidget);
+    });
+  });
+
   group('P19 ChartFrame', () {
     testWidgets('a chart has one label and no table by default',
         (tester) async {

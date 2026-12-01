@@ -83,6 +83,7 @@ InvestedPosition investedInMain({
       case InvestmentTransactionType.buy:
       case InvestmentTransactionType.vest:
       case InvestmentTransactionType.transferIn:
+      case InvestmentTransactionType.esppPurchase:
         final cost = _costOf(transaction);
         final converted = _convert(
           cost,

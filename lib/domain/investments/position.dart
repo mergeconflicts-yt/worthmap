@@ -39,6 +39,11 @@ enum InvestmentTransactionType {
 
   /// Shares received as a vest. The value at vest is their cost basis.
   vest,
+
+  /// Shares bought through a share purchase plan at the plan price. It is an
+  /// acquisition like [buy]; the plan discount is not modelled (DECISIONS
+  /// `X44-LOTS-BASIS`).
+  esppPurchase,
 }
 
 /// One authored investment transaction.
@@ -204,6 +209,9 @@ PositionBook buildPositions({
     );
     switch (transaction.type) {
       case InvestmentTransactionType.buy:
+        current.quantity = current.quantity + transaction.quantity;
+        current.costBasis = current.costBasis + _costOf(transaction);
+      case InvestmentTransactionType.esppPurchase:
         current.quantity = current.quantity + transaction.quantity;
         current.costBasis = current.costBasis + _costOf(transaction);
       case InvestmentTransactionType.vest:
