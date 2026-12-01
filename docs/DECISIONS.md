@@ -888,17 +888,21 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   Markets and Currency. A quantity change makes Markets Missing; a change with
   no flow makes Values Missing; an item on one side only makes the scope
   Missing. Tests: `test/domain/numbers/net_worth_parts_test.dart` (7).
-- Built (2026-12-01): the flow read and the bridge preparation.
-  `lib/app/net_worth_flow_gateway.dart` sums per account the external and
-  transfer amounts in the period from the ledger (transfer, loanIn and
-  saleProceeds are transfers; income, spending, refunds and fees are external;
-  a foreign-account flow is left out so its Values stays Missing). Tests:
-  `test/app/net_worth_flow_gateway_test.dart` (3).
-  `prepareNetWorthBridge` composes two snapshots and the flows into the
-  validated bridge; tests in `test/domain/numbers/net_worth_parts_test.dart`
-  (9 now).
-- Not built: the app composition that takes the two snapshots (month start and
-  today) and the flows, and the X40b change card.
+- Built (2026-12-01): the four-part change card in X40b. The app composition
+  takes a snapshot at the month start and one at today, reads the flows between
+  and passes the validated bridge to the sheet. The card shows the change and
+  its share, the parts that are not zero (You kept, Markets, Currency, Values)
+  and the caption "From [opening] to [closing]. The parts add up to the
+  change." A Missing part shows Missing with the note that the parts need a
+  recorded value at the month start; a bridge that does not add up shows "Not
+  available". No residual is ever shown.
+- Goldens: `screens_x40b_about` (light, dark, 1.0 and 2.0), regenerated with
+  the card.
+- Files: `lib/app/net_worth_bridge_gateway.dart`,
+  `lib/app/net_worth_flow_gateway.dart`, `lib/app/net_worth_snapshot.dart`,
+  `lib/domain/numbers/net_worth_*.dart`,
+  `lib/app/composition/app_composition.dart`, `lib/app/router.dart`,
+  `lib/features/home/x40b_about.dart`, the X40b test and golden.
 - Files: `lib/domain/numbers/net_worth_bridge.dart`,
   `lib/domain/numbers/net_worth_snapshot.dart`,
   `lib/domain/numbers/net_worth_parts.dart`, `lib/app/net_worth_snapshot.dart`

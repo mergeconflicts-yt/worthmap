@@ -24,6 +24,7 @@ import 'package:go_router/go_router.dart';
 import '../core/money.dart';
 import '../data/speech/speech.dart';
 import '../design/design.dart';
+import '../domain/numbers/net_worth_bridge.dart';
 import '../features/accounts/account_detail_models.dart';
 import '../features/accounts/account_draft.dart';
 import '../features/accounts/account_models.dart';
@@ -219,6 +220,7 @@ final class ContourRouter {
     ImportFileIntake? importFiles,
     ImportPasswordVault? importPasswords,
     SearchGateway? search,
+    Future<NetWorthBridgeResult?> Function()? netWorthBridge,
     String? initialLocation,
     Widget? gallery,
     bool demoEntries = false,
@@ -264,12 +266,16 @@ final class ContourRouter {
         _imports = imports ?? const UnavailableImportGateway(),
         _importFiles = importFiles ?? const PlatformImportFileIntake(),
         _importPasswords = importPasswords,
-        _search = search ?? const UnavailableSearchGateway();
+        _search = search ?? const UnavailableSearchGateway(),
+        _netWorthBridge = netWorthBridge;
 
   final LockGate _gate;
 
   /// X15: the local search read.
   final SearchGateway _search;
+
+  /// X40b: the net worth bridge for the current month.
+  final Future<NetWorthBridgeResult?> Function()? _netWorthBridge;
 
   /// SCREENS X13: the Home main number. A notifier so X13 changes the hero
   /// without a router rebuild.
@@ -1273,10 +1279,16 @@ final class ContourRouter {
   /// coverage; a failed read still opens the sheet with Missing values.
   Future<void> _openAbout(BuildContext context) async {
     WealthView? view;
+    NetWorthBridgeResult? bridge;
     try {
       view = await _wealth.load(WealthPeriod.oneMonth);
     } on Object {
       view = null;
+    }
+    try {
+      bridge = await _netWorthBridge?.call();
+    } on Object {
+      bridge = null;
     }
     if (!context.mounted) {
       return;
@@ -1287,6 +1299,7 @@ final class ContourRouter {
       currencyCode: _mainCurrency,
       accountCount: view?.accountCount ?? 0,
       view: view,
+      bridge: bridge,
     );
   }
 

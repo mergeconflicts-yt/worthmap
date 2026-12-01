@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart';
 import '../../core/dates.dart';
 import '../../core/money.dart';
 import '../../design/design.dart';
+import '../../domain/numbers/net_worth_bridge.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../wealth/wealth_models.dart';
 import '../wealth/x40_wealth.dart';
@@ -24,6 +25,7 @@ Future<void> showAboutNetWorthSheet(
   required String currencyCode,
   required int accountCount,
   WealthView? view,
+  NetWorthBridgeResult? bridge,
 }) {
   final l = AppLocalizations.of(context);
   final tokens = context.tokens;
@@ -77,6 +79,8 @@ Future<void> showAboutNetWorthSheet(
         style: AppText.caption.copyWith(color: tokens.textSecondary),
       ),
       const VSpace(Space.card),
+      _changeCard(l, tokens, currency, bridge),
+      const VSpace(Space.card),
       GlassCard(
         variant: GlassCardVariant.list,
         title: l.x40bPartsTitle,
@@ -111,5 +115,80 @@ Future<void> showAboutNetWorthSheet(
         onPressed: () => Navigator.of(context).pop(),
       ),
     ],
+  );
+}
+
+Widget _changeCard(
+  AppLocalizations l,
+  ContourTokens tokens,
+  Currency currency,
+  NetWorthBridgeResult? bridge,
+) {
+  String signed(int minor) => formatMoney(
+        Money.fromMinor(minor, currency),
+        sign: SignStyle.always,
+        trimZeroFraction: true,
+      );
+  if (bridge is NetWorthBridgeAvailable) {
+    final b = bridge.bridge;
+    final share = b.changeShare;
+    final meta = share == null
+        ? l.x40bChangeMetaAmount(signed(b.change.minor))
+        : l.x40bChangeMeta(signed(b.change.minor), '+${formatPercent(share)}');
+    final parts = <(String, int)>[
+      if (b.kept.minor != 0) (l.x40bKept, b.kept.minor),
+      if (b.markets.minor != 0) (l.x40bMarkets, b.markets.minor),
+      if (b.currency.minor != 0) (l.x40bCurrency, b.currency.minor),
+      if (b.values.minor != 0) (l.x40bValues, b.values.minor),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        GlassCard(
+          variant: GlassCardVariant.list,
+          title: l.x40bChangeTitle,
+          meta: meta,
+          child: Column(
+            children: <Widget>[
+              for (final part in parts)
+                SelectRow(
+                  name: part.$1,
+                  chevron: false,
+                  trailing: Text(
+                    signed(part.$2),
+                    style: AppText.bodyS.copyWith(color: tokens.textPrimary),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const VSpace(Space.xs),
+        Text(
+          l.x40bChangeCaption(
+            formatValueState(ValueSpec.real(b.opening)).text,
+            formatValueState(ValueSpec.real(b.closing)).text,
+          ),
+          style: AppText.caption.copyWith(color: tokens.textSecondary),
+        ),
+      ],
+    );
+  }
+  final word = bridge is NetWorthBridgeNotBalanced
+      ? l.x43gNotAvailable
+      : l.wealthMissing;
+  return GlassCard(
+    variant: GlassCardVariant.list,
+    title: l.x40bChangeTitle,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        SelectRow(name: word, chevron: false),
+        const VSpace(Space.xs),
+        Text(
+          l.x40bChangeMissing,
+          style: AppText.caption.copyWith(color: tokens.textSecondary),
+        ),
+      ],
+    ),
   );
 }

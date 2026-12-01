@@ -59,6 +59,9 @@ import '../home_gateway.dart';
 import '../import_gateway.dart';
 import '../import_intake.dart';
 import '../inbox_gateway.dart';
+import '../net_worth_bridge_gateway.dart';
+import '../net_worth_flow_gateway.dart';
+import '../net_worth_snapshot.dart';
 import '../owe_gateway.dart';
 import '../payment_draft_store.dart';
 import '../payments_gateway.dart';
@@ -845,6 +848,19 @@ final class AppComposition {
       today: () => today,
       heroSeries: syntheticSamples ? InvestmentSample.heroSeries() : const [],
     );
+    final netWorthBridgeGateway = SqlNetWorthBridgeGateway(
+      snapshots: SqlNetWorthSnapshotGateway(
+        accounts: accounts,
+        portfolio: PortfolioRepository(db: db, clockUtc: clockUtc),
+        prices: prices,
+        mainCurrency: Currency.of(mainCurrency),
+      ),
+      flows: SqlNetWorthFlowGateway(
+        db: db,
+        mainCurrency: Currency.of(mainCurrency),
+      ),
+      today: () => today,
+    );
     final homeGateway = SqlHomeGateway(
       accounts: accounts,
       categories: categories,
@@ -935,6 +951,7 @@ final class AppComposition {
       wealth: wealthGateway,
       plan: planGateway,
       search: SqlSearchGateway(db: db, today: () => today),
+      netWorthBridge: netWorthBridgeGateway.load,
       imports: importGateway,
       // The demo import is synthetic. The real entry mounts the platform
       // intake and keeps no password outside the dialog.

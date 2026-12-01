@@ -1,7 +1,9 @@
 // X40b (SPEC 4.6; SCREENS X40b): About net worth.
 import 'package:contour/core/dates.dart';
+import 'package:contour/core/money.dart';
 import 'package:contour/core/percent.dart';
 import 'package:contour/design/design.dart';
+import 'package:contour/domain/numbers/net_worth_bridge.dart';
 import 'package:contour/features/home/x40b_about.dart';
 import 'package:contour/features/wealth/wealth_models.dart';
 import 'package:contour/l10n/generated/app_localizations.dart';
@@ -57,6 +59,16 @@ void main() {
                 currencyCode: 'USD',
                 accountCount: 9,
                 view: _view(),
+                bridge: NetWorthBridgeAvailable(
+                  NetWorthBridge(
+                    opening: Money.fromMinor(18233200, Currency.usd),
+                    closing: Money.fromMinor(18782200, Currency.usd),
+                    kept: Money.fromMinor(426000, Currency.usd),
+                    markets: Money.fromMinor(178000, Currency.usd),
+                    currency: Money.fromMinor(-55000, Currency.usd),
+                    values: Money.fromMinor(0, Currency.usd),
+                  ),
+                ),
               );
               closed += 1;
             },
@@ -79,6 +91,15 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('9 accounts'), findsOneWidget);
+    expect(find.text('Change this month'), findsOneWidget);
+    expect(find.text(r'+$5,490 · +3.0%'), findsOneWidget);
+    expect(find.text('You kept'), findsOneWidget);
+    expect(find.text(r'+$4,260'), findsOneWidget);
+    expect(find.text('Markets'), findsOneWidget);
+    expect(find.text(r'+$1,780'), findsOneWidget);
+    expect(find.text('Currency'), findsWidgets);
+    expect(find.text(r'−$550'), findsOneWidget);
+    expect(find.text('Values'), findsNothing, reason: 'a zero part is hidden');
     expect(find.text('Parts'), findsOneWidget);
     expect(find.text('Cash and bank'), findsOneWidget);
     expect(find.text('Investments'), findsWidgets);

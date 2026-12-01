@@ -4,8 +4,10 @@ library;
 import 'dart:async';
 
 import 'package:contour/core/dates.dart';
+import 'package:contour/core/money.dart';
 import 'package:contour/core/percent.dart';
 import 'package:contour/design/design.dart';
+import 'package:contour/domain/numbers/net_worth_bridge.dart';
 import 'package:contour/features/home/x40b_about.dart';
 import 'package:contour/features/wealth/wealth_models.dart';
 import 'package:decimal/decimal.dart';
@@ -77,6 +79,16 @@ void main() {
                       currencyCode: 'USD',
                       accountCount: 9,
                       view: _view(),
+                      bridge: NetWorthBridgeAvailable(
+                        NetWorthBridge(
+                          opening: Money.fromMinor(18233200, Currency.usd),
+                          closing: Money.fromMinor(18782200, Currency.usd),
+                          kept: Money.fromMinor(426000, Currency.usd),
+                          markets: Money.fromMinor(178000, Currency.usd),
+                          currency: Money.fromMinor(-55000, Currency.usd),
+                          values: Money.fromMinor(0, Currency.usd),
+                        ),
+                      ),
                     ),
                   ),
                   child: const Text('open'),
