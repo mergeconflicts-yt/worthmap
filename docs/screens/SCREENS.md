@@ -289,7 +289,7 @@
 **X29 Add, chooser** — AppSheet "Add" over the screen that opens it; its section is that screen's section. Sample: over Wealth (header "Wealth", hero "NET WORTH · 13 OCT $187,822" dimmed) · Wealth (v_b_chooser)
 
 1. Title "Add" (spoken "Add, from Wealth").
-2. Five rows ≥ 68 pt (44 pt badge, name, grey line, chevron); first row has a 2 pt section-colour edge: Something you own or owe "Account, investment, deposit, loan, card, asset" (X42); Expense "Amount first, 3 taps" (X20); Income "Salary, bonus, other money in" (X20); Transfer "Between your own accounts" (X26); Import a file "Statement, positions, receipt" (X63).
+2. Five compact rows ≥ 54 pt (40 pt badge, name, grey line, chevron) with a 4 pt gap between them; first row has a 2 pt section-colour edge: Something you own or owe "Account, investment, deposit, loan, card, asset" (X42); Expense "Amount first, 3 taps" (X20); Income "Salary, bonus, other money in" (X20); Transfer "Between your own accounts" (X26); Import a file "Statement, positions, receipt" (X63).
 3. Caption "On Wealth, the first choice is something you own or owe. Long-press Add to speak."
 
 ## Inbox and import

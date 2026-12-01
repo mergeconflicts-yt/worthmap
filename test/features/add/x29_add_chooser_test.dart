@@ -41,6 +41,25 @@ void main() {
     expect(find.text('Transfer'), findsOneWidget);
     expect(find.text('Import a file'), findsOneWidget);
 
+    // X29-COMPACT: dense rows with a 4 pt gap, not 78 pt rows with a 12 pt
+    // gap. Each row keeps a touch target of at least 44 pt.
+    final rows = find.byType(SelectRow);
+    expect(rows, findsNWidgets(5));
+    for (var index = 0; index < 5; index += 1) {
+      final row = rows.at(index);
+      expect(
+        tester.getSize(row).height,
+        greaterThanOrEqualTo(SizeTokens.touchMin),
+      );
+      if (index > 0) {
+        final previous = rows.at(index - 1);
+        final gap = tester.getTopLeft(row).dy -
+            tester.getTopLeft(previous).dy -
+            tester.getSize(previous).height;
+        expect(gap, Space.xs);
+      }
+    }
+
     await tester.tap(find.text('Income'));
     await tester.pumpAndSettle();
 

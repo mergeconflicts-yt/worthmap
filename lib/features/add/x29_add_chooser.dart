@@ -14,50 +14,66 @@ import '../../l10n/generated/app_localizations.dart';
 enum AddChoice { account, expense, income, transfer, importFile }
 
 /// Opens the Add chooser over the current screen.
+///
+/// X29-COMPACT: the five rows form one block with a 4 pt gap, so the list
+/// stays short. AppSheet adds no gap between children, so the rows and the
+/// caption arrive as one child.
 Future<AddChoice?> showAddChooser(
   BuildContext context, {
   required String sectionLabel,
 }) {
   final l = AppLocalizations.of(context);
+  final rows = <Widget>[
+    _AddRow(
+      choice: AddChoice.account,
+      name: l.x29Account,
+      line: l.x29AccountLine,
+      icon: AppIcons.bank,
+    ),
+    _AddRow(
+      choice: AddChoice.expense,
+      name: l.x29Expense,
+      line: l.x29ExpenseLine,
+      icon: AppIcons.receipt,
+    ),
+    _AddRow(
+      choice: AddChoice.income,
+      name: l.x29Income,
+      line: l.x29IncomeLine,
+      icon: AppIcons.chart,
+    ),
+    _AddRow(
+      choice: AddChoice.transfer,
+      name: l.x29Transfer,
+      line: l.x29TransferLine,
+      icon: AppIcons.repeat,
+    ),
+    _AddRow(
+      choice: AddChoice.importFile,
+      name: l.x29Import,
+      line: l.x29ImportLine,
+      icon: AppIcons.import,
+    ),
+  ];
   return showAppSheet<AddChoice>(
     context,
     title: l.x29Title,
     semanticLabel: l.x29Spoken(sectionLabel),
     children: <Widget>[
-      _AddRow(
-        choice: AddChoice.account,
-        name: l.x29Account,
-        line: l.x29AccountLine,
-        icon: AppIcons.bank,
-      ),
-      _AddRow(
-        choice: AddChoice.expense,
-        name: l.x29Expense,
-        line: l.x29ExpenseLine,
-        icon: AppIcons.receipt,
-      ),
-      _AddRow(
-        choice: AddChoice.income,
-        name: l.x29Income,
-        line: l.x29IncomeLine,
-        icon: AppIcons.chart,
-      ),
-      _AddRow(
-        choice: AddChoice.transfer,
-        name: l.x29Transfer,
-        line: l.x29TransferLine,
-        icon: AppIcons.repeat,
-      ),
-      _AddRow(
-        choice: AddChoice.importFile,
-        name: l.x29Import,
-        line: l.x29ImportLine,
-        icon: AppIcons.import,
-      ),
-      const VSpace(Space.m),
-      Text(
-        l.x29Caption,
-        style: AppText.caption.copyWith(color: context.tokens.textSecondary),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          for (var index = 0; index < rows.length; index++) ...<Widget>[
+            if (index > 0) const VSpace(Space.xs),
+            rows[index],
+          ],
+          const VSpace(Space.m),
+          Text(
+            l.x29Caption,
+            style:
+                AppText.caption.copyWith(color: context.tokens.textSecondary),
+          ),
+        ],
       ),
     ],
   );
@@ -82,6 +98,7 @@ class _AddRow extends StatelessWidget {
       name: name,
       line: line,
       leading: IconTile(icon: icon),
+      dense: true,
       semanticLabel: '$name. $line',
       onTap: () => Navigator.of(context).pop(choice),
     );
