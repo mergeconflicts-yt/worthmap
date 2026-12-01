@@ -137,7 +137,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('—'),
+      find.text('-'),
       findsWidgets,
     );
     expect(

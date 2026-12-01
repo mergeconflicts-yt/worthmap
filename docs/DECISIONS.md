@@ -268,6 +268,49 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 - Files: `docs/spec/spec-screens.md`, `docs/screens/SCREENS.md`, the X03 and
   X42 widgets and their l10n strings.
 
+### ADD-CHOOSER-ALL
+
+- Decision (2026-12-01, owner request: "Lets make x29 the default on all Add
+  opening"). Every tab root's Add opens the X29 chooser. No tab opens a form
+  directly any more.
+- Entries stay in SPEC order: Something you own or owe, Expense, Income,
+  Transfer, Import a file. The section label still names the opener (Home,
+  Spending, Wealth, Plan).
+- Effect. An expense from Home costs one more step than before: Add, then
+  Expense, then the form. The "3 taps" target (SPEC 3.1) and "amount first"
+  opening (SPEC 3.2) now describe the X20 form, not the Add button. Income and
+  Transfer are visible without knowing the segment inside X20.
+- The empty-Home prompt and the centre Add now do the same thing, so the first
+  session and every later session have one Add path.
+- SPEC 5.3 needs its own documentation pull request (AGENTS 9). Proposed text
+  for the table row:
+  `| Home, Spending | Chooser (X29AddChooser): Account, Expense, Income, Transfer, Import a file |`
+  and keep "The expense form has a type switch: Expense, Income, Transfer."
+  The 3.1 row "Add a typical expense" needs a new count in that same change.
+- Files: `lib/app/router.dart`, `lib/features/add/x29_add_chooser.dart`,
+  `test/app/router_test.dart`.
+
+### HOME-EMPTY
+
+- Decision (2026-12-01, owner request: "Hide the get started page. Show the
+  home page by default. with '-' as value for empty tiles. Show a popup to add
+  an item"). The real app no longer routes to the first-run Home (X03, the
+  "Get started" card). Home always shows X10.
+- Empty values. With no record, the Quick look and This month tiles show a
+  single hyphen "-", not a number and not a zero (SPEC 4.3). The hero keeps
+  its "no balance" words; it is not a tile.
+- First item. When Home loads with no account, the X29 Add chooser opens once
+  per app session (Account, Expense, Income, Transfer, Import a file). A
+  return from the chosen form reloads Home. The centre Add opens the same
+  chooser (ADD-CHOOSER-ALL).
+- X01 welcome stays, so the one required choice (main currency) stays (SPEC
+  3.3, 6.1). Start now lands on X10.
+- X03 stays in the screen map and the gallery as the reference first-run
+  screen; it is not a route the real app chooses. No data is deleted or
+  migrated.
+- Files: `lib/features/home/home_host.dart`, `lib/features/home/x10_home.dart`,
+  `lib/app/router.dart`, the Home tests.
+
 ### BROKER-FORM-VALUE
 
 - Decision (2026-11-30, owner request). For a broker account, "value today" is

@@ -207,4 +207,19 @@ void main() {
     expect(find.text('Import a file'), findsOneWidget);
     semantics.dispose();
   });
+
+  testWidgets('the tab Add opens the X29 chooser on Home too', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final (config, _) = await pumpRouter(tester, ScriptedGate(true));
+    config.go('/x03');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('Add'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Something you own or owe'), findsOneWidget);
+    expect(find.text('Expense'), findsOneWidget);
+    expect(find.text('Income'), findsOneWidget);
+    semantics.dispose();
+  });
 }

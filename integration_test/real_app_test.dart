@@ -1,7 +1,7 @@
 // DEV-REAL-SIMULATOR-APP: device smoke test for the real entry.
 //
 // Runs on a simulator or emulator. It opens an isolated empty vault, walks
-// Welcome → first-run Home → account form, and checks the factual screens.
+// Welcome → Home → Add chooser → account form, and checks the factual screens.
 // The screen text is the product copy, so no demo seed is present.
 import 'dart:io';
 
@@ -38,21 +38,24 @@ void main() {
 
     await tester.tap(find.text('Start'));
     await tester.pump();
-    await _until(tester, _contains('EUR'));
-    await _until(tester, _text('Add a bank, card or investment'));
+    // DECISIONS HOME-EMPTY: Home is X10 from the start, and the Add chooser
+    // opens once when no record exists.
+    await _until(tester, find.text('NET WORTH'));
+    await _until(tester, _text('Something you own or owe'));
 
-    await tester.ensureVisible(_text('Add a bank, card or investment'));
+    // The sheet finishes its entrance before the row is tapped.
+    await tester.pumpAndSettle();
+    await tester.tap(_text('Something you own or owe'));
     await tester.pump();
-    await tester.tap(_text('Add a bank, card or investment'));
-    await tester.pump();
-    // Step 1 opens the X42 chooser first (SCREENS X03).
+    // The account choice opens the X42 chooser.
     await _until(tester, _text('Broker account'));
+    await tester.pumpAndSettle();
     await tester.tap(_text('Bank account'));
     await tester.pump();
     await _until(tester, _text('New account'));
     expect(_text('EUR'), findsOneWidget);
 
-    // The exact user path: name, balance, Save. Home must leave X03.
+    // The exact user path: name, balance, Save. Home reloads with the account.
     await tester.enterText(find.byType(TextField).first, 'Bank');
     await tester.pump();
     for (final key in <String>['1', '0', '0', '0']) {
@@ -100,11 +103,4 @@ Finder _text(String value) => find.byWidgetPredicate(
       (Widget widget) =>
           widget is Text &&
           (widget.data ?? '').replaceAll('\u200B', '').trim() == value,
-    );
-
-/// Finds visible text after dropping the zero-width spaces.
-Finder _contains(String value) => find.byWidgetPredicate(
-      (Widget widget) =>
-          widget is Text &&
-          (widget.data ?? '').replaceAll('\u200B', '').contains(value),
     );
