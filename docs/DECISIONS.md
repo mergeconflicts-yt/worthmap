@@ -827,6 +827,25 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   cost. P4-12 stores quotes with their precision, and P4-13 to P4-17 show
   value, gains and returns from these facts.
 
+### P4-NET-WORTH-BRIDGE
+
+- Decision (2026-12-01). The four-part net worth bridge contract is built in
+  `lib/domain/numbers/net_worth_bridge.dart`. The formula is SPEC 4.7 and
+  NUM-001: opening + You kept + Markets + Currency + Values = closing, with the
+  change shown as a share of opening to one decimal.
+- States: Available (the parts add up), Missing (one named source part is
+  absent; never treated as zero), Not balanced (the parts do not equal the
+  change; the difference is returned and never put into Values).
+- Values may be an explicit zero; that is a real part, not absent. A zero
+  opening keeps the bridge and has no share. Mixed currencies throw.
+- Tests: `test/domain/numbers/net_worth_bridge_test.dart` (6), including the
+  Appendix A bridge 182,332 + 4,260 + 1,780 − 550 + 0 = 187,822 (+3.0%).
+- Not built: the read that supplies opening and closing values per item and
+  the Markets, Currency and Values parts. Until it exists, X40b keeps the
+  change card out and the attribution stays Missing. The data task must name
+  each source and prove the parts add up; NUM-001 forbids a residual.
+- Files: `lib/domain/numbers/net_worth_bridge.dart` and its test.
+
 ### P4-HOME-SEARCH
 
 - Decision (2026-12-01, P4-19 first part; SPEC 6.2, 6.5; SCREENS X15). X15
