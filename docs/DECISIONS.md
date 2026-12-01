@@ -487,6 +487,78 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
     exception to the data-mark rule and it is recorded in `X43-HERO-LINE`
     (2026-11-30).
 
+### X44-LOTS-BASIS
+
+- Decision (2026-12-01, P4-14; SPEC 4.5, 9.4; SCREENS X44). The X44 lots card
+  lists the recorded acquisitions: a buy, a vest, a share-plan purchase or a
+  transfer in. A sale, a dividend, a split and a fee are not a lot.
+- `InvestmentTransactionType` gains `esppPurchase`, which the schema already
+  stores. It is an acquisition like a buy: the recorded price is the cost and
+  the plan discount is not modelled. Tests: `test/domain/investments/
+  espp_purchase_test.dart` (3) and the position engine.
+- A lot row shows its date, origin, shares and recorded price, and the change
+  of that price to today's price. That change is not a realised or unrealised
+  gain: the cost method is average cost (FIFO is later), so a sold holding
+  does not carry per-lot identity. `lots` and `lot_allocations` stay derived
+  outputs of the calculation generation (DATABASE_DESIGN 4.6); this change
+  adds no lot writer.
+- Consequence. The P4-14 acceptance "lot gains sum to the unrealised gain"
+  holds only while no shares were sold. The caption on the card states the
+  average-cost basis. A per-lot gain needs an authored lot allocation, which
+  is a later specification task.
+- Open question. (a) Keep the acquisition list with the average-cost caption
+  (built). (b) Add an authored lot record and FIFO allocation before X44 shows
+  a per-lot gain. Preferred: (a) now, (b) with the FIFO work. Recorded as
+  `X44-LOTS-BASIS`.
+
+### X44-CHART-REFERENCE
+
+- Decision (2026-12-01, P4-14; DESIGN 7.2, `CHART-NO-TABLE`). `AreaLineChart`
+  gains two optional parts: `LineReference` draws the dashed reference line
+  (cost basis) with its label at the right end above the line, and
+  `LineMark`s draw dots at recorded points. Both are optional, so every
+  existing chart keeps its look and its goldens.
+- X44 uses them for the average cost of one share and for the received lots.
+  The reference uses `ChartChrome.reference`; the line uses the Wealth section
+  mark (`ChartMark.section`), as the X43 hero does.
+- SCREENS X44 also names a month-end price table under the chart. It is not
+  built: `CHART-NO-TABLE` (owner decision 2026-11-28) forbids a table under a
+  chart, and the spoken label carries the first and last price.
+- Files: `lib/design/charts/area_line_chart.dart`, `test/design/
+  charts_test.dart` (2), the X44 goldens.
+
+### X44-PERIODS
+
+- Decision (2026-12-01, P4-14; SCREENS X44). The period chips are 1D, 1W, 1M,
+  YTD, 1Y (default) and All. A local quote series holds one price for a date
+  and no intraday values, so 1D uses the two latest quotes and says so only by
+  its labels; no intraday value is invented.
+- A longer period keeps the last quote of each month, then the latest quote,
+  at most 12 points. A period with fewer than two prices has no line and a
+  Missing change. A quote after today is not used.
+- The change is the last price less the first price of the period, in the
+  security's currency; the hero's "1 year" uses the 1Y series (SPEC 4.5).
+- Files: `lib/domain/investments/holding_detail.dart`, tests in
+  `test/domain/investments/holding_detail_test.dart` (16).
+
+### X44-SCREEN-GAPS
+
+- Decision (2026-12-01, P4-14; SCREENS X44). Built: the hero, the period
+  chips, the chart, Position, Where the shares came from, Lots and the
+  holding facts. Not built, and named here so no screen invents them:
+  - **The price table** under the chart: `CHART-NO-TABLE` (see
+    `X44-CHART-REFERENCE`).
+  - **Where the shares came from as a bar.** The card lists the origins with
+    their shares and whole-percent share. `SplitBar` takes money, not share
+    counts, and a share bar is a new design component. The list is the
+    accessible path until that component lands. Recorded as `X44-ORIGINS-BAR`;
+    preferred option: add a share-count bar in `lib/design/charts/` with its
+    gallery entry and goldens.
+  - **Next vest** and "Held in employer plan": the holding read carries no
+    grant link. The X49 grant is on the account and the security; a link from
+    a holding to its grant is a specification task. Recorded as
+    `X44-NEXT-VEST`.
+
 ### X43-VIEWS
 
 - Decision (2026-11-30, updated). The holdings card has Bubbles, List and

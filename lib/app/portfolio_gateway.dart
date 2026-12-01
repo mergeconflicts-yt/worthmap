@@ -24,12 +24,14 @@ import '../data/repositories/occurrences.dart';
 import '../data/repositories/portfolio.dart';
 import '../data/repositories/prices.dart';
 import '../data/repositories/schedules.dart';
+import '../domain/investments/holding_detail.dart';
 import '../domain/investments/invested.dart';
 import '../domain/investments/position.dart';
 import '../domain/investments/valuation.dart';
 import '../domain/periods/period_math.dart';
 import '../domain/periods/period_range.dart';
 import '../domain/prices/exchange_rate.dart';
+import '../features/investments/holding_detail_models.dart';
 import '../features/investments/portfolio_models.dart';
 
 /// X43: the prepared investments hub, or null when it is unavailable.
@@ -103,7 +105,7 @@ PortfolioView preparePortfolio({
 
   for (final row in rows) {
     final securityCurrency = Currency.of(row.security.currency);
-    final transactions = _transactions(row);
+    final transactions = investmentTransactionsFor(row);
     final book = buildPositions(
       transactions: transactions,
       currency: securityCurrency,
@@ -199,6 +201,7 @@ PortfolioView preparePortfolio({
           exchange: row.security.exchange,
           accountId: row.accountId,
           accountName: accountNames[row.accountId],
+          holdingId: row.holdingId,
         ),
       );
     }
@@ -488,7 +491,10 @@ PortfolioHoldingView? _largest(
   return best;
 }
 
-List<InvestmentTransaction> _transactions(PortfolioHoldingRead row) {
+/// The authored transactions of [row] in the position engine model.
+List<InvestmentTransaction> investmentTransactionsFor(
+  PortfolioHoldingRead row,
+) {
   final out = <InvestmentTransaction>[];
   for (final transaction in row.transactions) {
     final type = _type(transaction.type);
@@ -577,4 +583,253 @@ final class _Rate {
 
   final ExchangeRate rate;
   final bool estimated;
+}
+
+/// X44 (SPEC 4.5, 6.7; SCREENS X44): the prepared holding, or null when the
+/// holding is not held.
+abstract interface class HoldingDetailGateway {
+  Future<HoldingDetailView?> load(String holdingId);
+}
+
+/// The release default until the vault composition supplies the read.
+final class UnavailableHoldingDetailGateway implements HoldingDetailGateway {
+  const UnavailableHoldingDetailGateway();
+
+  @override
+  Future<HoldingDetailView?> load(String holdingId) async => null;
+}
+
+/// SCREENS X44: builds the view from the holding row and its quotes.
+///
+/// This is a pure function so the tests and the vault path share one
+/// calculation. Every fact is available or Missing on its own: a missing
+/// price, rate, portfolio total or net worth total makes only its own number
+/// Missing (SPEC 4.3).
+HoldingDetailView prepareHoldingDetail({
+  required Currency mainCurrency,
+  required LocalDate today,
+  required PortfolioHoldingRead row,
+  required List<ManualQuoteRow> quotes,
+  Money? portfolioValue,
+  Money? netWorth,
+  String accountName = '',
+}) {
+  final currency = Currency.of(row.security.currency);
+  final transactions = investmentTransactionsFor(row);
+  final book = buildPositions(transactions: transactions, currency: currency);
+  final position = book.positions[row.security.id];
+  final quantity = position?.quantity ?? Decimal.zero;
+  final invested = investedInMain(
+    transactions: transactions,
+    mainCurrency: mainCurrency,
+    year: today.year,
+    rateOn: (Currency code, LocalDate date) =>
+        _rateOn(row.fxHistory, code, date),
+  );
+  final rate = _rate(row.fx, today);
+  final quote = row.quote;
+  final price = quote == null ? null : Decimal.tryParse(quote.priceDecimal);
+  final value = valueHolding(
+    holdingId: row.holdingId,
+    quantity: quantity,
+    price: price,
+    currency: currency,
+    mainCurrency: mainCurrency,
+    rate: rate?.rate,
+    priceEstimated: quote != null && quote.date != today.toString(),
+    rateEstimated: rate?.estimated ?? false,
+  );
+  final previousQuote = row.previousQuote;
+  final previousPrice = previousQuote == null
+      ? null
+      : Decimal.tryParse(previousQuote.priceDecimal);
+  final previous = previousPrice == null
+      ? null
+      : valueHolding(
+          holdingId: row.holdingId,
+          quantity: quantity,
+          price: previousPrice,
+          currency: currency,
+          mainCurrency: mainCurrency,
+          rate: rate?.rate,
+          priceEstimated: previousQuote!.date != today.toString(),
+          rateEstimated: rate?.estimated ?? false,
+        ).value;
+  final todayChange =
+      value.value == null || previous == null ? null : value.value! - previous;
+  final todayPercent =
+      todayChange == null || previous == null || previous.isZero
+          ? null
+          : Percent.fromFraction(
+              (todayChange.toDecimal() / previous.toDecimal())
+                  .toDecimal(scaleOnInfinitePrecision: 12),
+            );
+
+  final observations = <PriceObservation>[
+    for (final quote in quotes)
+      if (quote.currency == row.security.currency)
+        if (LocalDate.tryParse(quote.date) case final date?)
+          PriceObservation(
+            date: date,
+            price: Decimal.parse(quote.priceDecimal),
+          ),
+  ];
+  final series = <HoldingPeriod, HoldingChartSeries>{
+    for (final period in HoldingPeriod.values)
+      period: _chartSeries(
+        holdingPriceSeries(
+          observations: observations,
+          period: period,
+          today: today,
+          currency: currency,
+        ),
+        currency,
+      ),
+  };
+  final yearSeries = series[HoldingPeriod.oneYear]!;
+
+  final dividends =
+      _dividendsInMain(book.dividends, currency, mainCurrency, rate);
+  final unrealised = value.value == null || invested.invested == null
+      ? null
+      : value.value! - invested.invested!;
+  final unrealisedPercent = unrealised == null ||
+          invested.invested == null ||
+          invested.invested!.isZero
+      ? null
+      : Percent.fromFraction(
+          (unrealised.toDecimal() / invested.invested!.toDecimal())
+              .toDecimal(scaleOnInfinitePrecision: 12),
+        );
+
+  return HoldingDetailView(
+    symbol: row.security.symbol,
+    name: row.security.name,
+    exchange: row.security.exchange,
+    currency: currency,
+    mainCurrency: mainCurrency,
+    quantity: quantity,
+    price: price,
+    value: value.value,
+    todayChange: todayChange,
+    todayPercent: todayPercent,
+    yearChange: yearSeries.change,
+    yearPercent: yearSeries.changePercent,
+    invested: invested.invested,
+    unrealised: unrealised,
+    unrealisedPercent: unrealisedPercent,
+    realisedAllTime: invested.realisedAllTime,
+    dividends: dividends,
+    ofInvestments: _shareOf(value.value, portfolioValue),
+    ofNetWorth: _shareOf(value.value, netWorth),
+    averageCost: position?.averageCost,
+    priceDate: quote == null ? null : LocalDate.tryParse(quote.date),
+    isEstimated: value.isEstimated,
+    sector: row.security.sector,
+    accountName: accountName,
+    lots: holdingLots(transactions),
+    origins: holdingOrigins(transactions),
+    series: series,
+  );
+}
+
+HoldingChartSeries _chartSeries(
+  HoldingPriceSeries series,
+  Currency currency,
+) =>
+    HoldingChartSeries(
+      points: <HoldingChartPoint>[
+        for (final point in series.points)
+          HoldingChartPoint(
+            date: point.date,
+            price: Money.fromDecimal(point.price, currency),
+          ),
+      ],
+      change: series.change,
+      changePercent: series.changePercent,
+    );
+
+Money? _dividendsInMain(
+  Money dividends,
+  Currency currency,
+  Currency mainCurrency,
+  _Rate? rate,
+) {
+  if (currency == mainCurrency) {
+    return dividends;
+  }
+  return rate?.rate.convert(dividends, mainCurrency);
+}
+
+Percent? _shareOf(Money? part, Money? whole) {
+  if (part == null || whole == null || whole.isZero) {
+    return null;
+  }
+  return Percent.fromFraction(
+    (part.toDecimal() / whole.toDecimal()).toDecimal(
+      scaleOnInfinitePrecision: 12,
+    ),
+  );
+}
+
+/// The vault-backed X44 read. It reads one holding of the current portfolio.
+final class SqlHoldingDetailGateway implements HoldingDetailGateway {
+  SqlHoldingDetailGateway({
+    required PortfolioRepository portfolio,
+    required PriceRepository prices,
+    required AccountRepository accounts,
+    required LocalDate Function() today,
+    required Future<Money?> Function() portfolioValue,
+    required Future<Money?> Function() netWorth,
+  })  : _portfolio = portfolio,
+        _prices = prices,
+        _accounts = accounts,
+        _today = today,
+        _portfolioValue = portfolioValue,
+        _netWorth = netWorth;
+
+  final PortfolioRepository _portfolio;
+  final PriceRepository _prices;
+  final AccountRepository _accounts;
+  final LocalDate Function() _today;
+  final Future<Money?> Function() _portfolioValue;
+  final Future<Money?> Function() _netWorth;
+
+  @override
+  Future<HoldingDetailView?> load(String holdingId) async {
+    final today = _today();
+    final rows = await _portfolio.holdings(
+      mainCurrency: portfolioMainCurrency.code,
+      asOf: today,
+    );
+    PortfolioHoldingRead? row;
+    for (final candidate in rows) {
+      if (candidate.holdingId == holdingId) {
+        row = candidate;
+        break;
+      }
+    }
+    if (row == null) {
+      return null;
+    }
+    final quotes = await _prices.manualQuotesFor(
+      securityId: row.security.id,
+    );
+    var accountName = '';
+    for (final account in await _accounts.list()) {
+      if (account.id == row.accountId) {
+        accountName = account.name;
+        break;
+      }
+    }
+    return prepareHoldingDetail(
+      mainCurrency: portfolioMainCurrency,
+      today: today,
+      row: row,
+      quotes: quotes,
+      portfolioValue: await _portfolioValue(),
+      netWorth: await _netWorth(),
+      accountName: accountName,
+    );
+  }
 }

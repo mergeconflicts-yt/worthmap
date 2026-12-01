@@ -894,6 +894,20 @@ final class AppComposition {
       owedToYouMinor: syntheticSamples ? 264000 : null,
       dividendsMinor: syntheticSamples ? 24500 : null,
     );
+    final holdingDetailGateway = SqlHoldingDetailGateway(
+      portfolio: PortfolioRepository(db: db, clockUtc: clockUtc),
+      prices: prices,
+      accounts: accounts,
+      today: () => today,
+      portfolioValue: () async => (await portfolioGateway.load())?.value,
+      netWorth: () async {
+        final view = await wealthGateway.load(WealthPeriod.max);
+        final minor = view.netWorthMinor;
+        return minor == null
+            ? null
+            : Money.fromMinor(minor, Currency.of(mainCurrency));
+      },
+    );
     final cashFlowGateway = SqlCashFlowGateway(
       accounts: accounts,
       occurrences: occurrences,
@@ -936,6 +950,7 @@ final class AppComposition {
       cashFlow: cashFlowGateway,
       owe: oweGateway,
       portfolio: portfolioGateway,
+      holdingDetail: holdingDetailGateway,
       equity: equityGateway,
       accountDrafts: SqlAccountDraftStore(drafts: drafts, newId: nextId),
       payments: paymentsGateway,

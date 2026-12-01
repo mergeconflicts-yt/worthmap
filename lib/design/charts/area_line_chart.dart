@@ -55,6 +55,25 @@ class LinePoint {
   final bool marker;
 }
 
+/// DESIGN 7.2: a dashed reference line across the plot, such as a cost basis.
+///
+/// The [label] sits at the right end, under the line.
+class LineReference {
+  const LineReference({required this.amount, required this.label});
+
+  final Money amount;
+  final String label;
+}
+
+/// DESIGN 7.2: a dot at one point of the series, such as a received lot.
+class LineMark {
+  const LineMark({required this.index, required this.amount});
+
+  /// The index in [AreaLineChart.points] the dot belongs to.
+  final int index;
+  final Money amount;
+}
+
 /// A preview line chart over [points], oldest first.
 class AreaLineChart extends StatelessWidget {
   const AreaLineChart({
@@ -66,6 +85,8 @@ class AreaLineChart extends StatelessWidget {
     this.tone = ChartTone.onCard,
     this.height = 96,
     this.variant = LineChartVariant.area,
+    this.reference,
+    this.marks = const <LineMark>[],
     super.key,
   });
 
@@ -81,6 +102,12 @@ class AreaLineChart extends StatelessWidget {
   final ChartTone tone;
   final double height;
   final LineChartVariant variant;
+
+  /// DESIGN 7.2: an optional dashed reference (cost basis, money put in).
+  final LineReference? reference;
+
+  /// DESIGN 7.2: optional dots at recorded points (received lots).
+  final List<LineMark> marks;
 
   @override
   Widget build(BuildContext context) {
@@ -116,6 +143,7 @@ class AreaLineChart extends StatelessWidget {
     final baseline = variant == LineChartVariant.area;
     final colours = ChartColours.of(context, tone);
     final markColour = colours.mark(mark);
+    final reference = hiddenNow ? null : this.reference;
     return ChartFrame(
       preview: true,
       label: label,
@@ -128,6 +156,9 @@ class AreaLineChart extends StatelessWidget {
             mark: markColour,
             grid: colours.chrome.grid,
             axis: colours.chrome.axis,
+            referenceColour: colours.chrome.reference,
+            reference: reference,
+            marks: hiddenNow ? const <LineMark>[] : marks,
             fill: area ? markColour.withValues(alpha: 0.16) : null,
             showBaseline: baseline,
             showAxisLabels: area,
@@ -144,6 +175,9 @@ class _LinePainter extends CustomPainter {
     required this.mark,
     required this.grid,
     required this.axis,
+    required this.referenceColour,
+    required this.reference,
+    required this.marks,
     required this.fill,
     required this.showBaseline,
     required this.showAxisLabels,
@@ -153,6 +187,9 @@ class _LinePainter extends CustomPainter {
   final Color mark;
   final Color grid;
   final Color axis;
+  final Color referenceColour;
+  final LineReference? reference;
+  final List<LineMark> marks;
   final Color? fill;
   final bool showBaseline;
   final bool showAxisLabels;
@@ -178,6 +215,12 @@ class _LinePainter extends CustomPainter {
       values.add(value);
     }
     if (values.isEmpty) return;
+    // DESIGN 7.2: the reference stays inside the plot.
+    final referenceValue = reference?.amount.minor.toDouble();
+    if (referenceValue != null) {
+      if (referenceValue < min) min = referenceValue;
+      if (referenceValue > max) max = referenceValue;
+    }
     final range = max - min;
     final span = range == 0 ? 1.0 : range;
     const padTop = 10.0;
@@ -272,6 +315,37 @@ class _LinePainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
+    // DESIGN 7.2: a dashed reference line and its right-end label.
+    if (referenceValue != null) {
+      final y =
+          padTop + plotHeight - ((referenceValue - min) / span) * plotHeight;
+      _dashed(
+        canvas,
+        Offset(0, y),
+        Offset(size.width, y),
+        Paint()
+          ..color = referenceColour
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5
+          ..strokeCap = StrokeCap.round,
+      );
+      final referenceLabel = reference?.label ?? '';
+      if (referenceLabel.isNotEmpty) {
+        _referenceLabel(canvas, size, referenceLabel, y);
+      }
+    }
+    // DESIGN 7.2: a dot at each recorded mark (a received lot).
+    for (final point in marks) {
+      if (point.index < 0 || point.index >= points.length) {
+        continue;
+      }
+      final offset = pointAt(point.index, point.amount.minor.toDouble());
+      canvas.drawCircle(
+        offset,
+        GlowTokens.endDotDiameter * 0.35,
+        Paint()..color = mark,
+      );
+    }
     // A solid dot at each recorded point (for example the last statement).
     index = 0;
     for (final point in points) {
@@ -359,11 +433,31 @@ class _LinePainter extends CustomPainter {
     painter.paint(canvas, Offset(dx, size.height - painter.height));
   }
 
+  /// DESIGN 7.2: the reference label sits at the right end of the line.
+  ///
+  /// It goes above the line, so the dashed stroke never crosses the text.
+  void _referenceLabel(Canvas canvas, Size size, String text, double y) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: AppText.chartAxis.copyWith(color: axis),
+      ),
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+    )..layout();
+    painter.paint(
+      canvas,
+      Offset(size.width - painter.width, y - painter.height - 2),
+    );
+  }
+
   @override
   bool shouldRepaint(_LinePainter oldDelegate) =>
       oldDelegate.points != points ||
       oldDelegate.mark != mark ||
       oldDelegate.fill != fill ||
+      oldDelegate.reference != reference ||
+      oldDelegate.marks != marks ||
       oldDelegate.showBaseline != showBaseline ||
       oldDelegate.showAxisLabels != showAxisLabels;
 }

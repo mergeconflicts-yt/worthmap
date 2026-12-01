@@ -22,6 +22,7 @@ class X43Investments extends StatefulWidget {
     required this.onBack,
     this.onOpenPrices,
     this.onReturns,
+    this.onOpenHolding,
     this.view,
     super.key,
   });
@@ -34,6 +35,9 @@ class X43Investments extends StatefulWidget {
 
   /// Opens X43g, the returns screen.
   final VoidCallback? onReturns;
+
+  /// Opens X44 for one holding.
+  final ValueChanged<String>? onOpenHolding;
 
   /// Test and golden seam: a prepared view.
   final PortfolioView? view;
@@ -564,8 +568,12 @@ class _X43InvestmentsState extends State<X43Investments> {
           SelectRow(
             name: holding.symbol,
             line: holding.name,
-            chevron: false,
+            chevron: widget.onOpenHolding != null,
             stackValue: true,
+            semanticLabel: '${holding.symbol}. ${holding.name}',
+            onTap: widget.onOpenHolding == null || holding.holdingId.isEmpty
+                ? null
+                : () => widget.onOpenHolding!(holding.holdingId),
             trailing: _holdingValue(l, holding),
           ),
     ];

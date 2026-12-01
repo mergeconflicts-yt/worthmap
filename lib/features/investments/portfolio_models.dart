@@ -38,6 +38,7 @@ final class PortfolioHoldingView {
     this.exchange = '',
     this.accountId = '',
     this.accountName,
+    this.holdingId = '',
   });
 
   final String symbol;
@@ -66,6 +67,9 @@ final class PortfolioHoldingView {
   /// The account that holds the row.
   final String accountId;
   final String? accountName;
+
+  /// The holding record, or empty for an account's cash row.
+  final String holdingId;
 }
 
 /// SCREENS X43: the grouping of the holdings card.

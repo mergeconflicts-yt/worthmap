@@ -63,6 +63,7 @@ import '../features/inbox/x60_inbox.dart';
 import '../features/investments/returns_models.dart';
 import '../features/investments/x43_investments.dart';
 import '../features/investments/x43g_returns.dart';
+import '../features/investments/x44_holding.dart';
 import '../features/investments/x89_offline_prices.dart';
 import '../features/plan/cash_flow_models.dart';
 import '../features/plan/plan_models.dart';
@@ -132,6 +133,7 @@ enum AppRoute {
   wealth('/x40', 'X40'),
   investments('/x43', 'X43'),
   returns('/x43g', 'X43g'),
+  holdingDetail('/x44', 'X44'),
   offlinePrices('/x89', 'X89'),
   plan('/x50', 'X50'),
   whereItGoes('/x30c', 'X30c'),
@@ -215,6 +217,7 @@ final class ContourRouter {
     CashFlowGateway? cashFlow,
     OweGateway? owe,
     PortfolioGateway? portfolio,
+    HoldingDetailGateway? holdingDetail,
     EquityGateway? equity,
     ImportGateway? imports,
     ImportFileIntake? importFiles,
@@ -262,6 +265,8 @@ final class ContourRouter {
         _cashFlow = cashFlow ?? const UnavailableCashFlowGateway(),
         _owe = owe ?? const UnavailableOweGateway(),
         _portfolio = portfolio ?? const UnavailablePortfolioGateway(),
+        _holdingDetail =
+            holdingDetail ?? const UnavailableHoldingDetailGateway(),
         _equity = equity ?? const UnavailableEquityGateway(),
         _imports = imports ?? const UnavailableImportGateway(),
         _importFiles = importFiles ?? const PlatformImportFileIntake(),
@@ -307,6 +312,9 @@ final class ContourRouter {
   /// The X46 port. The default is the unavailable state.
   final OweGateway _owe;
   final PortfolioGateway _portfolio;
+
+  /// X44: the holding detail read.
+  final HoldingDetailGateway _holdingDetail;
 
   /// The X49 port. The default is the unavailable state.
   final EquityGateway _equity;
@@ -755,6 +763,21 @@ final class ContourRouter {
               onBack: () => _closeOrHome(context),
               onReturns: () => context.push(AppRoute.returns.path),
               onOpenPrices: () => context.push(AppRoute.offlinePrices.path),
+              onOpenHolding: (String id) => context.push(
+                '${AppRoute.holdingDetail.path}?holding=$id',
+              ),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoute.holdingDetail.path,
+          name: AppRoute.holdingDetail.screenId,
+          builder: (context, state) => _screenScaffold(
+            AppRoute.holdingDetail,
+            X44Holding(
+              gateway: _holdingDetail,
+              holdingId: state.uri.queryParameters['holding'] ?? '',
+              onBack: () => _closeOrHome(context),
             ),
           ),
         ),

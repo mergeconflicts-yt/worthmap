@@ -58,9 +58,11 @@ backup":
     per-metric availability and the decimal fraction-power kernel
     (2026-11-29). Tests: `test/domain/returns/`. The X43g screen half stays
     open.
+  - P4-14 X44 holding detail (2026-12-01): the domain lots and price series,
+    the read, the screen and four goldens.
 - Absent and needed in this phase:
   - The account detail family is complete (X41, X41b, X41c, X41d, X41e,
-    X41f). X40b, X46, X47, X48 and X49 are absent.
+    X41f); X40b, X46, X47, X48, X49 and X44 are built.
   - The whole investments model: securities, holdings, lots, investment
     transactions, realised gain, quotes and FX.
   - The X43 family, X89, X11–X15, X70, X71 and X83.
@@ -786,6 +788,32 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   and sector. A missing price makes the value Missing.
 - Acceptance: F11-A; lot gains sum to the unrealised gain; goldens.
 - Evidence: widget tests, goldens. Reviewer: product and finance.
+- Status (2026-12-01): built.
+  - `lib/domain/investments/holding_detail.dart`: the acquisition lots, the
+    origin shares with whole percents, and the period price series (last quote
+    of each month, at most 12 points; 1D uses the two latest quotes). A period
+    with fewer than two prices has no line. Tests:
+    `test/domain/investments/holding_detail_test.dart` (16).
+  - `InvestmentTransactionType` gains `esppPurchase` as an acquisition, so the
+    "Purchase plan" origin exists. Tests:
+    `test/domain/investments/espp_purchase_test.dart` (3).
+  - `prepareHoldingDetail` and `SqlHoldingDetailGateway` in
+    `lib/app/portfolio_gateway.dart` prepare the value, today's change,
+    invested, unrealised, realised, dividends, the two shares, the average
+    cost and the lots. Tests:
+    `test/features/investments/holding_detail_gateway_test.dart` (6), including
+    the Appendix A $31,200.26.
+  - `X44Holding` (`lib/features/investments/x44_holding.dart`) shows the hero,
+    the 1D/1W/1M/YTD/1Y/All chips, the price line with the dashed average-cost
+    reference and lot dots, Position, Where the shares came from, Lots and the
+    holding facts. The X43 holding rows open it (`/x44`). Tests:
+    `test/features/investments/x44_holding_test.dart` (6) plus four goldens.
+  - `AreaLineChart` gains the optional dashed reference and marks (DESIGN 7.2).
+  - DECISIONS `X44-LOTS-BASIS`, `X44-CHART-REFERENCE`, `X44-PERIODS`,
+    `X44-SCREEN-GAPS`.
+- Remaining: the price table is not built (`CHART-NO-TABLE`); the origins are a
+  list, not a share bar (`X44-ORIGINS-BAR`); Next vest needs a holding-to-grant
+  link (`X44-NEXT-VEST`); a per-lot gain needs an authored lot allocation.
 
 ### P4-15 — Allocation (X43b, X43c, X43d)
 

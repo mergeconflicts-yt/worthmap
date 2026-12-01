@@ -24,6 +24,7 @@ Section sectionForRoute(AppRoute route) {
     AppRoute.investments ||
     AppRoute.returns ||
     AppRoute.offlinePrices ||
+    AppRoute.holdingDetail ||
     AppRoute.addAsset ||
     AppRoute.accountEditor ||
     AppRoute.accountDetail ||
