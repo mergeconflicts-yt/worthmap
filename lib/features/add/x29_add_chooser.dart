@@ -1,8 +1,8 @@
 // X29 (SPEC 5.3; SCREENS X29): the Add chooser sheet.
 //
-// Home and Spending open the expense form directly. The other tab roots open
-// this sheet, with the five entries in SPEC order. The sheet inherits the
-// opener's section (DESIGN 3). It writes nothing.
+// Every tab root opens this sheet, with the five entries in SPEC order
+// (DECISIONS ADD-CHOOSER-ALL). The sheet inherits the opener's section
+// (DESIGN 3). It writes nothing.
 library;
 
 import 'package:flutter/widgets.dart';

@@ -1160,13 +1160,9 @@ final class ContourRouter {
     );
   }
 
-  /// SPEC 5.3: Home and Spending open the expense form. The other tab roots
-  /// open the X29 chooser.
+  /// SPEC 5.3, changed by DECISIONS ADD-CHOOSER-ALL: every tab root opens the
+  /// X29 chooser, so Income and Transfer are visible beside Expense.
   Future<void> _openAdd(BuildContext context, Section section) async {
-    if (section == Section.home || section == Section.spending) {
-      unawaited(context.push(AppRoute.paymentAdd.path));
-      return;
-    }
     final l = AppLocalizations.of(context);
     final label = switch (section) {
       Section.home => l.tabHome,
