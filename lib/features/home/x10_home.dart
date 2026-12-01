@@ -28,6 +28,7 @@ class X10Home extends StatefulWidget {
     this.onCard,
     this.onInvestments,
     this.onSubscriptions,
+    this.onFirstEmpty,
     this.today,
     super.key,
   });
@@ -45,6 +46,10 @@ class X10Home extends StatefulWidget {
   final VoidCallback? onInvestments;
   final VoidCallback? onSubscriptions;
 
+  /// The load found no record. Opens the Add chooser once; a null keeps the
+  /// screen quiet.
+  final Future<void> Function()? onFirstEmpty;
+
   /// The date line date. Null reads the local clock at the app boundary.
   final LocalDate? today;
 
@@ -55,6 +60,9 @@ class X10Home extends StatefulWidget {
 class _X10HomeState extends State<X10Home> {
   HomeSummary? _summary;
   var _failed = false;
+
+  /// The first-item prompt opens once for this screen, not on every rebuild.
+  var _firstItemPrompted = false;
 
   @override
   void initState() {
@@ -67,10 +75,27 @@ class _X10HomeState extends State<X10Home> {
       final summary = await widget.gateway.load();
       if (!mounted) return;
       setState(() => _summary = summary);
+      if (summary.accountCount == 0) {
+        _promptFirstItem();
+      }
     } on Object {
       if (!mounted) return;
       setState(() => _failed = true);
     }
+  }
+
+  /// Opens the Add chooser after the first frame, then reloads the summary so
+  /// a new account or payment shows at once (DECISIONS HOME-EMPTY).
+  void _promptFirstItem() {
+    final prompt = widget.onFirstEmpty;
+    if (prompt == null || _firstItemPrompted) return;
+    _firstItemPrompted = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      await prompt();
+      if (!mounted) return;
+      await _load();
+    });
   }
 
   @override
@@ -269,14 +294,14 @@ class _X10HomeState extends State<X10Home> {
                 ? tokens.stateGain
                 : tokens.stateLoss;
     Widget amount(int? minor) => minor == null
-        ? const Text('—')
+        ? const Text('-')
         : MoneyText(
             ValueSpec.real(_whole(Money.fromMinor(minor, currency))),
             trimZeroFraction: true,
           );
     String spoken(String label, int? minor) {
       if (hidden) return label;
-      if (minor == null) return '$label, —';
+      if (minor == null) return '$label, -';
       return l.homeTileSpoken(
         label,
         formatMoney(
@@ -400,7 +425,7 @@ class _X10HomeState extends State<X10Home> {
     final spentSpoken = hidden
         ? l.x10Spent
         : spent == null
-            ? '$l.x10Spent, —'
+            ? '$l.x10Spent, -'
             : '${l.homeTileSpoken(
                 l.x10Spent,
                 formatMoney(
@@ -417,7 +442,7 @@ class _X10HomeState extends State<X10Home> {
           HomeTileGrid(
             spokenLabels: <String>[
               moneyIn == null
-                  ? '$l.x10MoneyIn, —'
+                  ? '$l.x10MoneyIn, -'
                   : hidden
                       ? l.x10MoneyIn
                       : l.homeTileSpoken(
@@ -434,7 +459,7 @@ class _X10HomeState extends State<X10Home> {
                 label: l.x10MoneyIn,
                 openBottom: true,
                 value: moneyIn == null
-                    ? const Text('—')
+                    ? const Text('-')
                     : MoneyText(
                         ValueSpec.real(
                           _whole(Money.fromMinor(moneyIn, currency)),
@@ -447,7 +472,7 @@ class _X10HomeState extends State<X10Home> {
                 label: l.x10Spent,
                 openBottom: true,
                 value: spent == null
-                    ? const Text('—')
+                    ? const Text('-')
                     : MoneyText(
                         ValueSpec.real(
                           _whole(Money.fromMinor(spent, currency)),

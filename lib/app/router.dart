@@ -362,6 +362,9 @@ final class ContourRouter {
   /// query is dropped (no amounts in URLs).
   String? _pendingLocation;
 
+  /// HOME-EMPTY: the first-item Add chooser opens once per app session.
+  var _emptyHomePromptShown = false;
+
   /// The locked route stays available behind a closed gate: X02 itself must
   /// not redirect to itself.
   bool _onLockRoute(GoRouterState state) =>
@@ -432,7 +435,6 @@ final class ContourRouter {
                     onInbox: () => context.push(AppRoute.inbox.path),
                     onSettings: () => context.push(AppRoute.settings.path),
                     onSpending: () => context.push(AppRoute.spending.path),
-                    currencyCode: _mainCurrency,
                     onCash: () => selectTab(Section.wealth, context),
                     onCard: (String? id) => unawaited(
                       context.push(
@@ -447,14 +449,9 @@ final class ContourRouter {
                     onSubscriptions: () => unawaited(
                       context.push(AppRoute.repeating.path),
                     ),
-                    onAddAccount: () async {
-                      // X42 returns the saved account, so this route reloads
-                      // into X10 after the first save.
-                      final saved = await context.push<AccountSummary>(
-                        AppRoute.addAsset.path,
-                      );
-                      return saved != null;
-                    },
+                    // DECISIONS HOME-EMPTY: an empty Home offers the Add
+                    // chooser once per app session, then reloads.
+                    onFirstEmpty: () => _promptFirstItem(context),
                   ),
           ),
         ),
@@ -1181,27 +1178,41 @@ final class ContourRouter {
     if (choice == null || !context.mounted) {
       return;
     }
+    await _openChoice(context, choice);
+  }
+
+  /// HOME-EMPTY: the Add chooser on the first Home load with no record. It
+  /// opens once per app session; the centre Add stays available.
+  Future<void> _promptFirstItem(BuildContext context) async {
+    if (_emptyHomePromptShown) {
+      return;
+    }
+    _emptyHomePromptShown = true;
+    final l = AppLocalizations.of(context);
+    final choice = await showAddChooser(context, sectionLabel: l.tabHome);
+    if (choice == null || !context.mounted) {
+      return;
+    }
+    await _openChoice(context, choice);
+  }
+
+  /// Opens the form of one Add choice and waits for its return, so the Home
+  /// summary can reload.
+  Future<void> _openChoice(BuildContext context, AddChoice choice) async {
     switch (choice) {
       case AddChoice.account:
-        unawaited(context.push(AppRoute.addAsset.path));
-        return;
+        await context.push(AppRoute.addAsset.path);
       case AddChoice.expense:
-        unawaited(context.push(AppRoute.paymentAdd.path));
-        return;
+        await context.push(AppRoute.paymentAdd.path);
       case AddChoice.income:
-        unawaited(
-          context.push(
-            AppRoute.paymentAdd.path,
-            extra: PaymentKind.income,
-          ),
+        await context.push(
+          AppRoute.paymentAdd.path,
+          extra: PaymentKind.income,
         );
-        return;
       case AddChoice.transfer:
-        unawaited(context.push(AppRoute.transferAdd.path));
-        return;
+        await context.push(AppRoute.transferAdd.path);
       case AddChoice.importFile:
-        unawaited(context.push(AppRoute.importHub.path));
-        return;
+        await context.push(AppRoute.importHub.path);
     }
   }
 
