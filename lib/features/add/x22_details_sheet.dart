@@ -47,6 +47,7 @@ class X22DetailsSheet extends StatefulWidget {
     required this.today,
     required this.accounts,
     required this.tags,
+    required this.kind,
     required this.onDone,
     this.onAddAccount,
     super.key,
@@ -58,6 +59,9 @@ class X22DetailsSheet extends StatefulWidget {
   final LocalDate today;
   final List<AccountSummary> accounts;
   final List<TagSummary> tags;
+
+  /// The X20 type. An income names the receiving account, not "Paid with".
+  final PaymentKind kind;
   final ValueChanged<PaymentDetails> onDone;
 
   /// Opens C01 when the account editor is reachable. The created account is
@@ -128,14 +132,20 @@ class _X22DetailsSheetState extends State<X22DetailsSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               SelectRow(
-                name: l.paymentPaidWith,
+                name: widget.kind.isIncome
+                    ? l.paymentPaidWithIncome
+                    : l.paymentPaidWith,
                 trailing: Text(
                   _account?.name ?? l.paymentChooseAccount,
                   style: AppText.bodyS.copyWith(color: tokens.textPrimary),
                 ),
-                semanticLabel: l.paymentPaidWithSpoken(
-                  _account?.name ?? l.paymentChooseAccount,
-                ),
+                semanticLabel: widget.kind.isIncome
+                    ? l.paymentPaidWithSpokenIncome(
+                        _account?.name ?? l.paymentChooseAccount,
+                      )
+                    : l.paymentPaidWithSpoken(
+                        _account?.name ?? l.paymentChooseAccount,
+                      ),
                 onTap: _chooseAccount,
               ),
               SelectRow(
@@ -450,6 +460,7 @@ Future<PaymentDetails?> showDetailsSheet(
   required LocalDate today,
   required List<AccountSummary> accounts,
   required List<TagSummary> tags,
+  required PaymentKind kind,
   Future<AccountSummary?> Function()? onAddAccount,
 }) {
   final l = AppLocalizations.of(context);
@@ -463,6 +474,7 @@ Future<PaymentDetails?> showDetailsSheet(
         today: today,
         accounts: accounts,
         tags: tags,
+        kind: kind,
         onAddAccount: onAddAccount,
         onDone: (details) => Navigator.of(context).pop(details),
       ),

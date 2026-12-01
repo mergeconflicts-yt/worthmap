@@ -23,6 +23,7 @@ final class _Harness {
     this.controller,
     this.drafts,
     this.editing,
+    this.initialKind = PaymentKind.expense,
     this.showToast = false,
     FakePaymentsGateway? gateway,
   }) : gateway = gateway ?? FakePaymentsGateway();
@@ -31,6 +32,7 @@ final class _Harness {
   final PaymentFormController? controller;
   final PaymentDraftStore? drafts;
   final PaymentEdit? editing;
+  final PaymentKind initialKind;
   final bool showToast;
   SavedPayment? saved;
   int closed = 0;
@@ -42,6 +44,7 @@ final class _Harness {
           controller: controller,
           drafts: drafts,
           editing: editing,
+          initialKind: initialKind,
           showToast: showToast,
           onClose: () => closed += 1,
           onSaved: (value) => saved = value,
@@ -66,12 +69,14 @@ Future<void> _type(WidgetTester tester, String digits) async {
 PaymentFormController _prepared(
   FakePaymentsGateway gateway, {
   required String amount,
+  PaymentKind kind = PaymentKind.expense,
   bool exactSplit = false,
   PaymentEdit? editing,
 }) {
   final controller = PaymentFormController(
     gateway: gateway,
     today: testToday(),
+    kind: kind,
     editing: editing,
   );
   for (final key in amount.split('')) {
@@ -105,6 +110,57 @@ void main() {
           .onPressed,
       isNull,
     );
+  });
+
+  testWidgets('income names the payer and the receiving account, not a split',
+      (tester) async {
+    final harness = _Harness(initialKind: PaymentKind.income);
+    await _pump(tester, harness);
+
+    expect(find.text('Received from'), findsOneWidget);
+    expect(find.text('For example Acme salary'), findsOneWidget);
+    expect(find.text('Where or what?'), findsNothing);
+    expect(find.text('Split'), findsNothing);
+    expect(find.text('Salary'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(PillPicker, 'Choose account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Received into'), findsOneWidget);
+    expect(find.text('Paid with'), findsNothing);
+  });
+
+  testWidgets('an income saves a positive amount and no split parts',
+      (tester) async {
+    final gateway = FakePaymentsGateway();
+    final controller = _prepared(
+      gateway,
+      amount: '5000',
+      kind: PaymentKind.income,
+    )..setSplitParts(const <PaymentDraftSplit>[
+        PaymentDraftSplit(categoryId: 'a', name: 'A', amountText: '5000'),
+      ]);
+    final harness = _Harness(controller: controller, gateway: gateway);
+    addTearDown(controller.dispose);
+    await _pump(tester, harness);
+
+    expect(controller.splits, isEmpty, reason: 'income has no split');
+    await tester.tap(find.widgetWithText(AppButton, r'Save $5,000.00'));
+    await tester.pumpAndSettle();
+
+    expect(gateway.saved.single.amountMinor, 500000);
+    expect(gateway.saved.single.splits, isEmpty);
+  });
+
+  testWidgets('a type switch to income drops the split choice', (tester) async {
+    final harness = _Harness();
+    await _pump(tester, harness);
+    expect(find.text('Split'), findsOneWidget);
+
+    await tester.tap(find.text('Income'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Split'), findsNothing);
+    expect(find.text('Received from'), findsOneWidget);
   });
 
   testWidgets('a typical expense saves in four activations, one of them Save',

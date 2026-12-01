@@ -3464,6 +3464,30 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 - Save label. The label carries the amount ("Save $24.00", X20) and falls
   back to "Save" before an amount is entered.
 
+### P22-INCOME-INPUTS
+
+- Decision (2026-12-01, owner report: "Income and Expense shows the same
+  options. They are different inputs."). X20 stays one form with the type
+  switch (SPEC 5.3, 8.16). Income now differs in words and rules, not in a new
+  screen and not in a new draft field:
+  - Field label and hint: expense keeps "Where or what?" and "For example
+    Starbucks"; income shows "Received from" and "For example Acme salary".
+  - Account naming: expense keeps "Paid with" (X20 pill and X22 row); income
+    shows "Received into" and its spoken labels say the same.
+  - Split: the Split pill is absent for income (X23 is a payment-out editor).
+    A switch to income clears the parts, the split editor cannot set them, a
+    resumed income draft drops them, and Save never writes them.
+  - Category chips stay filtered by `categories.kind`; the amount keeps its
+    positive sign for income (SPEC 4.4, P09).
+- No new screen, route, draft schema or setup step. SPEC 8.16 still lists split
+  parts for the payment editor; an income simply stores none. SPEC and SCREENS
+  need no change for the words, because X20 is the expense reference and the
+  income variant was never drawn.
+- Files: `lib/features/add/x20_add_payment.dart`,
+  `lib/features/add/x22_details_sheet.dart`,
+  `lib/features/add/payment_form_controller.dart`, `lib/l10n/app_en.arb`, the
+  X20/X22/controller tests and the X20 golden.
+
 ### P22-PAYMENT-DEFAULTS
 
 - SPEC 3.2 says never ask for what the app can work out: date is today,

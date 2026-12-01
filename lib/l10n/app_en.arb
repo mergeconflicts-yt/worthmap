@@ -921,6 +921,14 @@
   "@paymentMerchantHint": {
     "description": "X20 merchant field hint."
   },
+  "paymentMerchantLabelIncome": "Received from",
+  "@paymentMerchantLabelIncome": {
+    "description": "X20 income field label: the payer or the source."
+  },
+  "paymentMerchantHintIncome": "For example Acme salary",
+  "@paymentMerchantHintIncome": {
+    "description": "X20 income field hint."
+  },
   "paymentDelete": "Delete",
   "@paymentDelete": {
     "description": "Keypad delete key."
@@ -958,6 +966,15 @@
   "paymentAccountPillSpoken": "Paid with: {name}. Opens details",
   "@paymentAccountPillSpoken": {
     "description": "X20 account pill spoken name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentAccountPillSpokenIncome": "Received into: {name}. Opens details",
+  "@paymentAccountPillSpokenIncome": {
+    "description": "X20 income account pill spoken name.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1141,6 +1158,19 @@
   "paymentPaidWithSpoken": "Paid with: {name}. Opens the account picker",
   "@paymentPaidWithSpoken": {
     "description": "X22 account row spoken name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentPaidWithIncome": "Received into",
+  "@paymentPaidWithIncome": {
+    "description": "X22 income account row."
+  },
+  "paymentPaidWithSpokenIncome": "Received into: {name}. Opens the account picker",
+  "@paymentPaidWithSpokenIncome": {
+    "description": "X22 income account row spoken name.",
     "placeholders": {
       "name": {
         "type": "String"

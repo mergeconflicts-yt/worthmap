@@ -166,6 +166,7 @@ final class PaymentFormController extends ChangeNotifier {
       _splits.length >= 2 && (splitRemainder?.isZero ?? false);
 
   /// SPEC 3.1 / F03-A: an amount and an account. A category is optional.
+  /// An income has no split, so a leftover part never blocks its Save.
   bool get canSave =>
       _status != PaymentFormStatus.saving &&
       _status != PaymentFormStatus.saved &&
@@ -173,7 +174,7 @@ final class PaymentFormController extends ChangeNotifier {
       enteredAmount != null &&
       enteredAmount!.minor > 0 &&
       _account != null &&
-      (_splits.isEmpty || splitIsExact);
+      (_kind.isIncome || _splits.isEmpty || splitIsExact);
 
   /// SPEC 3.2: the Save label carries the amount ("Save $24.00").
   Money? get saveAmount => enteredAmount;
@@ -222,7 +223,7 @@ final class PaymentFormController extends ChangeNotifier {
             ..clear()
             ..addAll(draft.tagIds.where(_tagExists));
           _merchantText = draft.merchantText;
-          _splits = draft.splits;
+          _splits = _kind.isIncome ? const <PaymentDraftSplit>[] : draft.splits;
           _unsureFields = draft.unsureFields;
           _edit = draft.edit;
           if (_kind != _kindLoadedFor) {
@@ -260,7 +261,8 @@ final class PaymentFormController extends ChangeNotifier {
   }
 
   /// SPEC 8.3 / 3.2: the type is one choice. A category of the other type is
-  /// cleared, because a category belongs to one kind.
+  /// cleared, because a category belongs to one kind. Income keeps no split
+  /// parts, because a split belongs to a payment out (SPEC 8.16).
   void setKind(PaymentKind value) {
     if (value == _kind) {
       return;
@@ -269,6 +271,9 @@ final class PaymentFormController extends ChangeNotifier {
       _kind = value;
       _category = null;
       _edit = null;
+      if (value.isIncome) {
+        _splits = const <PaymentDraftSplit>[];
+      }
     });
     _reloadCategories(value);
   }
@@ -302,9 +307,15 @@ final class PaymentFormController extends ChangeNotifier {
       });
 
   /// X23: the parts returned by the split editor. A copy of the draft.
-  void setSplitParts(List<PaymentDraftSplit> parts) => _update(() {
-        _splits = List<PaymentDraftSplit>.unmodifiable(parts);
-      });
+  /// Income has no split, so its parts never change (SPEC 8.16).
+  void setSplitParts(List<PaymentDraftSplit> parts) {
+    if (_kind.isIncome) {
+      return;
+    }
+    _update(() {
+      _splits = List<PaymentDraftSplit>.unmodifiable(parts);
+    });
+  }
 
   void clearSplitParts() => _update(() {
         _splits = const <PaymentDraftSplit>[];
@@ -400,6 +411,9 @@ final class PaymentFormController extends ChangeNotifier {
         () {
           _kind = wantedKind;
           _category = null;
+          if (wantedKind.isIncome) {
+            _splits = const <PaymentDraftSplit>[];
+          }
         },
         persist: false,
       );
@@ -458,13 +472,15 @@ final class PaymentFormController extends ChangeNotifier {
       merchantName: _merchantText.trim().isEmpty ? null : _merchantText.trim(),
       categoryId: _category?.id,
       tagIds: _tagIds.toList(growable: false),
-      splits: <PaymentSplitSetup>[
-        for (final split in _splits)
-          PaymentSplitSetup(
-            categoryId: split.categoryId,
-            amountMinor: _signedPart(split),
-          ),
-      ],
+      splits: _kind.isIncome
+          ? const <PaymentSplitSetup>[]
+          : <PaymentSplitSetup>[
+              for (final split in _splits)
+                PaymentSplitSetup(
+                  categoryId: split.categoryId,
+                  amountMinor: _signedPart(split),
+                ),
+            ],
       edit: _edit,
     );
     _status = PaymentFormStatus.saving;
