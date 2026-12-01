@@ -18,10 +18,10 @@ import '../data/repositories/portfolio.dart';
 import '../data/repositories/prices.dart';
 import '../domain/investments/position.dart';
 import '../domain/investments/valuation.dart';
+import '../domain/numbers/net_worth_snapshot.dart';
 import '../domain/prices/exchange_rate.dart';
 
-/// The kind of one net worth item.
-enum SnapshotItemKind { cash, valued, investment, loan, card }
+export '../domain/numbers/net_worth_snapshot.dart';
 
 /// One account at a snapshot date.
 final class SnapshotAccountRead {

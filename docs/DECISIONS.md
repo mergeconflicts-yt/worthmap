@@ -881,11 +881,19 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   Tests: `test/app/net_worth_snapshot_test.dart` (4): cash, card, foreign cash
   at a dated rate, a holding, a missing quote, a missing rate, a sale after the
   date.
-- Not built: the four parts from two snapshots (Markets, Currency, Values) and
-  the X40b change card. The snapshot is the input; the part formulas are in
-  `P4-BRIDGE-RULES`.
+- Built (2026-12-01): the parts from two snapshots
+  (`lib/domain/numbers/net_worth_parts.dart`). Markets is the price change of an
+  unchanged holding; Currency is the rate effect on an unchanged foreign value;
+  Values is the item's change less its external and transfer flows and less
+  Markets and Currency. A quantity change makes Markets Missing; a change with
+  no flow makes Values Missing; an item on one side only makes the scope
+  Missing. Tests: `test/domain/numbers/net_worth_parts_test.dart` (7).
+- Not built: the per-item flow read (external and transfer amounts from the
+  ledger) and the X40b change card.
 - Files: `lib/domain/numbers/net_worth_bridge.dart`,
-  `lib/app/net_worth_snapshot.dart` and their tests.
+  `lib/domain/numbers/net_worth_snapshot.dart`,
+  `lib/domain/numbers/net_worth_parts.dart`, `lib/app/net_worth_snapshot.dart`
+  and their tests.
 
 ### P4-HOME-SEARCH
 
