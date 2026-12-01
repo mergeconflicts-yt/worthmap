@@ -827,6 +827,34 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   cost. P4-12 stores quotes with their precision, and P4-13 to P4-17 show
   value, gains and returns from these facts.
 
+### P4-17-X43G
+
+- Decision (2026-12-01, P4-17 screen half). X43g Returns is built over one
+  prepared `ReturnsView` (`lib/features/investments/returns_models.dart`), and
+  the X43 hub gains the Returns row that opens it.
+- Periods: 1M, 1Y (default), 3Y, 5Y, All. One `ChipRow` is the control row.
+- Metrics: the money-weighted result (XIRR per year at one full year or more;
+  the return for the period under one year and never labelled XIRR), and the
+  TWR (cumulative and annualised). Each metric is available, Missing or Not
+  available on its own. The screen never prints 0% for a Missing value
+  (SPEC 4.3, 13.12).
+- Hero: the money-weighted result of the selected period, with the basis
+  sentence ("A year, XIRR." or "For the period, not XIRR.").
+- Table: period, your money and portfolio TWR, with "a year", "for the period"
+  and "total" words. Missing rows keep the Missing word and a caption explains
+  the missing start or end value.
+- No benchmark and no X43j link (v1.1). The three terms XIRR, TWR and CAGR are
+  listed in the screen in plain words.
+- Data limit: the app records no portfolio value history
+  (`X43-PERIOD-HISTORY`), so the release route passes `ReturnsView.empty`.
+  Every period is Missing in release until the history exists; tests and the
+  golden supply prepared requests. Missing is never a zero.
+- Goldens: `screens_x43g_returns` (light, dark, 1.0 and 2.0).
+- Files: `lib/features/investments/returns_models.dart`,
+  `lib/features/investments/x43g_returns.dart`,
+  `lib/features/investments/x43_investments.dart`, `lib/app/router.dart`,
+  `lib/app/section_scope.dart`, the X43/X43g tests and the golden.
+
 ### CONTROL-ROW-SCOPE
 
 - Decision (2026-11-29, owner delegated this session). X40 has one control row:

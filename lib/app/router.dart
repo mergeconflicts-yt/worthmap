@@ -21,6 +21,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/money.dart';
 import '../data/speech/speech.dart';
 import '../design/design.dart';
 import '../features/accounts/account_detail_models.dart';
@@ -54,7 +55,9 @@ import '../features/import/import_models.dart';
 import '../features/import/x63_import.dart';
 import '../features/inbox/inbox_models.dart';
 import '../features/inbox/x60_inbox.dart';
+import '../features/investments/returns_models.dart';
 import '../features/investments/x43_investments.dart';
+import '../features/investments/x43g_returns.dart';
 import '../features/investments/x89_offline_prices.dart';
 import '../features/plan/cash_flow_models.dart';
 import '../features/plan/plan_models.dart';
@@ -121,6 +124,7 @@ enum AppRoute {
   spending('/x30', 'X30'),
   wealth('/x40', 'X40'),
   investments('/x43', 'X43'),
+  returns('/x43g', 'X43g'),
   offlinePrices('/x89', 'X89'),
   plan('/x50', 'X50'),
   whereItGoes('/x30c', 'X30c'),
@@ -709,7 +713,21 @@ final class ContourRouter {
             X43Investments(
               gateway: _portfolio,
               onBack: () => _closeOrHome(context),
+              onReturns: () => context.push(AppRoute.returns.path),
               onOpenPrices: () => context.push(AppRoute.offlinePrices.path),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoute.returns.path,
+          name: AppRoute.returns.screenId,
+          builder: (context, state) => _screenScaffold(
+            AppRoute.returns,
+            X43gReturns(
+              // X43-PERIOD-HISTORY: no value history yet, so every period is
+              // Missing (SPEC 4.3). Tests and the golden supply prepared rows.
+              view: ReturnsView.empty(Currency.of(_mainCurrency)),
+              onBack: () => _closeOrHome(context),
             ),
           ),
         ),

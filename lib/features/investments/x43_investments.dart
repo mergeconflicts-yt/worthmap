@@ -21,6 +21,7 @@ class X43Investments extends StatefulWidget {
     required this.gateway,
     required this.onBack,
     this.onOpenPrices,
+    this.onReturns,
     this.view,
     super.key,
   });
@@ -30,6 +31,9 @@ class X43Investments extends StatefulWidget {
 
   /// Opens X89, the offline price state.
   final VoidCallback? onOpenPrices;
+
+  /// Opens X43g, the returns screen.
+  final VoidCallback? onReturns;
 
   /// Test and golden seam: a prepared view.
   final PortfolioView? view;
@@ -150,6 +154,10 @@ class _X43InvestmentsState extends State<X43Investments> {
         ],
         const VSpace(Space.card),
         _regular(l, view),
+        if (widget.onReturns != null) ...<Widget>[
+          const VSpace(Space.card),
+          _returnsRow(l),
+        ],
         if (widget.onOpenPrices != null) ...<Widget>[
           const VSpace(Space.card),
           _pricesRow(l, view),
@@ -987,6 +995,22 @@ class _X43InvestmentsState extends State<X43Investments> {
                   ),
               ],
             ),
+    );
+  }
+
+  Widget _returnsRow(AppLocalizations l) {
+    return GlassCard(
+      variant: GlassCardVariant.list,
+      child: SelectRow(
+        name: l.x43Returns,
+        line: l.x43ReturnsLine,
+        semanticLabel: '${l.x43Returns}. ${l.x43ReturnsLine}',
+        onTap: widget.onReturns,
+        trailing: Text(
+          l.x43ReturnsValue,
+          style: AppText.body.copyWith(color: context.tokens.textSecondary),
+        ),
+      ),
     );
   }
 

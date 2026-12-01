@@ -839,7 +839,13 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   finance.
 - Domain half built (2026-11-29): `lib/domain/returns/` holds the return
   engine, the XIRR solver and the decimal fraction-power kernel. Tests:
-  `test/domain/returns/` (32 unit tests). The X43g screen half stays open.
+  `test/domain/returns/` (32 unit tests).
+- Screen half built (2026-12-01): X43g Returns
+  (`lib/features/investments/x43g_returns.dart`) with the period chips, the
+  hero and the two-measure table, plus the X43 Returns row. The release view is
+  Missing for every period until `X43-PERIOD-HISTORY` records a value history
+  (DECISIONS `P4-17-X43G`). Tests: `test/features/investments/returns_models_test.dart`,
+  `test/features/investments/x43g_returns_test.dart` and four goldens.
 
 ### P4-18 — Home final and its sheets (X10–X14)
 

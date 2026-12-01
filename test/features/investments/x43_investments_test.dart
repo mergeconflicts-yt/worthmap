@@ -298,6 +298,36 @@ void main() {
     expect(find.textContaining(r'$500'), findsOneWidget);
   });
 
+  testWidgets('the Returns row carries both measures and opens X43g',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(600, 4200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    var opened = 0;
+    final view = _view();
+    await tester.pumpWidget(
+      _wrap(
+        X43Investments(
+          gateway: FakePortfolioGateway(view),
+          view: view,
+          onBack: () {},
+          onReturns: () => opened += 1,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Returns'), findsOneWidget);
+    expect(find.text('XIRR · TWR'), findsOneWidget);
+    expect(find.text('Both measures, by period'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Returns'));
+    await tester.pump();
+    await tester.tap(find.text('Returns'));
+    await tester.pumpAndSettle();
+
+    expect(opened, 1);
+  });
+
   testWidgets('the Prices row opens X89', (tester) async {
     await _pump(tester, _view());
 

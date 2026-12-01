@@ -18,6 +18,7 @@ Section sectionForRoute(AppRoute route) {
     AppRoute.welcome || AppRoute.lock || AppRoute.home => Section.home,
     AppRoute.wealth ||
     AppRoute.investments ||
+    AppRoute.returns ||
     AppRoute.offlinePrices ||
     AppRoute.addAsset ||
     AppRoute.accountEditor ||
