@@ -144,4 +144,24 @@ void main() {
 
     expect(opened, 1);
   });
+
+  testWidgets('the hero opens About net worth', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    var opened = 0;
+    await tester.pumpWidget(
+      _wrap(
+        X40Wealth(
+          gateway: FakeWealthGateway(),
+          onAbout: () => opened += 1,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.textContaining('187,822').first);
+    await tester.pumpAndSettle();
+
+    expect(opened, 1);
+  });
 }

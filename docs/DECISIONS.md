@@ -835,8 +835,8 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 - Read: one SQL query over the authored transactions (merchant text, note,
   account name, category name), joined to the account, plus the accounts by
   name. An empty query returns the five newest payments. No network, no logs.
-- Home: a Search row above the hero opens X15. The screen keeps the tab bar and
-  inherits the opener's section.
+- Home: a Search row above the hero opens X15. The Spending header has one
+  Search tool. The screen keeps the tab bar and inherits the opener's section.
 - Notes chip: the read returns payments, not a separate note row, so Notes
   shows the payment results. A payment row opens X39 when the route supplies a
   handler; merchant and account rows are informational until X36/X41 wiring.
@@ -861,7 +861,7 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 - Not built: the four-part change card (You kept, Markets, Currency, Values).
   SPEC 4.6 and NUM-001 define it, but no read computes the parts, and NUM-001
   forbids a residual. It needs its own domain and data task before P4-10 can
-  close. The Wealth hero tap is also not wired yet.
+  close. The Home and Wealth heroes both open the sheet.
 - Goldens: `screens_x40b_about` (light, dark, 1.0 and 2.0).
 - Files: `lib/features/home/x40b_about.dart`,
   `lib/features/wealth/x40_wealth.dart` (shared type label),

@@ -28,10 +28,14 @@ class X40Wealth extends StatefulWidget {
     this.onOpenOwe,
     this.onOpenInvestments,
     this.onOpenEquity,
+    this.onAbout,
     super.key,
   });
 
   final WealthGateway gateway;
+
+  /// X40b: opens About net worth from the hero.
+  final VoidCallback? onAbout;
 
   /// Opens an account detail (cash, retirement, deposit or car).
   final ValueChanged<String>? onOpenAccount;
@@ -156,7 +160,13 @@ class _X40WealthState extends State<X40Wealth> {
     final top = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        _top(l, view, currency),
+        if (widget.onAbout == null)
+          _top(l, view, currency)
+        else
+          AppInteraction(
+            onActivated: widget.onAbout!,
+            child: _top(l, view, currency),
+          ),
         if (target != null && target.share != null) ...<Widget>[
           const VSpace(Space.xs),
           TargetProgressLine(

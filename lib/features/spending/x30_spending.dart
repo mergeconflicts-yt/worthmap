@@ -28,6 +28,7 @@ class X30Spending extends StatefulWidget {
     this.onMoneyIn,
     this.onBudget,
     this.onEditLimits,
+    this.onSearch,
     this.controller,
     super.key,
   });
@@ -39,6 +40,9 @@ class X30Spending extends StatefulWidget {
   final VoidCallback? onMoneyIn;
   final VoidCallback? onBudget;
   final VoidCallback? onEditLimits;
+
+  /// X15: opens local search from the header.
+  final VoidCallback? onSearch;
 
   /// Test and golden seam: a prepared controller. The caller owns it.
   final SpendingController? controller;
@@ -77,6 +81,13 @@ class _X30SpendingState extends State<X30Spending> {
             kicker: l.spendingSpentKicker,
             actions: <Widget>[
               const HideAmountsButton(),
+              if (widget.onSearch != null)
+                AppIconButton(
+                  icon: AppIcons.search,
+                  variant: AppIconButtonVariant.onPage,
+                  semanticLabel: l.x15Title,
+                  onPressed: widget.onSearch,
+                ),
               if (widget.onEditLimits != null)
                 AppIconButton(
                   icon: AppIcons.settings,
