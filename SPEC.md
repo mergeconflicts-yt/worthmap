@@ -54,7 +54,7 @@ If a feature makes the app harder to use or data harder to enter, change or remo
 
 | Task | Maximum |
 |---|---|
-| Add a typical expense (amount, category, today) | 3 taps or 1 voice sentence, under 5 seconds |
+| Add a typical expense (amount, category, today) | 4 taps or 1 voice sentence, under 5 seconds |
 | Add an expense from a QR receipt | 2 taps |
 | Import a monthly bank file the second time (saved layout) | 4 taps from the share sheet to "Sent to the Inbox" |
 | Confirm a vest event | 2 taps |
@@ -158,7 +158,7 @@ Wrong numbers destroy trust. Everything in this section is required.
 
 - Tab bar (5.1): Home (`X10Home`), Spending (`X30SpendingOut`), Add (centre; long-press = voice), Wealth (`X40WealthOverview`), Plan (`X50Calendar`).
 - Sub-tabs (5.2): only Plan has sub-tabs (Calendar, Goals, Protect, Tax). Spending and Wealth have none. A sub-tab appears only when its release ships (v1: Calendar; v1.1: Goals, Protect; v1.2: Tax).
-- Add (5.3): Home and Spending open the expense form (`X20AddExpense`); other tabs open the chooser (`X29AddChooser`) with the context option first.
+- Add (5.3): every tab opens the chooser (`X29AddChooser`), with the context option first. The expense form (`X20AddExpense`) holds the Expense, Income and Transfer switch.
 - Entry and action order (5.5): one filled action per screen; an unresolved Inbox decision owns it; the Add tap follows 5.3 with the Repeating and calendar-day overrides; search sits below the Home title; the main number is chosen in Settings > Screens and widgets.
 - Screen map (5.4): the list of valid screen ids is in the reference.
 - Full detail: docs/spec/SPEC_REFERENCE.md §5.
@@ -207,7 +207,7 @@ DESIGN.md is the implementation guide and wins on style. All values come from `l
 
 ## 8. Data input
 
-- Input ladder (8.1): use the highest level available: 1. Automatic (0 taps: repeating, vests, values, prices; v1.1 notifications, FinanceKit, watched folder); 2. One tap (shared statements, QR, receipt photo, screenshot); 3. One sentence (voice, quick add); 4. Form (about 3 taps).
+- Input ladder (8.1): use the highest level available: 1. Automatic (0 taps: repeating, vests, values, prices; v1.1 notifications, FinanceKit, watched folder); 2. One tap (shared statements, QR, receipt photo, screenshot); 3. One sentence (voice, quick add); 4. Form (about 4 taps).
 - All sources feed the Inbox (or the form). Each fact is stored once and used everywhere (8.2).
 - Drafts (8.16): a form keeps its structured fields across Back, Close, lock and process death; Discard deletes them; Save clears them after commit. No expiry, no silent overwrite. Audio, transcripts and raw files are never kept.
 - Saved layouts (8.6): a layout is identified by a header signature (CSV, Excel) or a PDF layout fingerprint. The mapping holds date, details, amount or money out and in, sign, balance column, decimal mark and date order. Save only after a usable preview. A template version the parser no longer serves is unsupported: never reinterpret it, ask the user to teach the layout again.
