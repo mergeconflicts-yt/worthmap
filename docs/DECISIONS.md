@@ -827,6 +827,26 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   cost. P4-12 stores quotes with their precision, and P4-13 to P4-17 show
   value, gains and returns from these facts.
 
+### P4-HOME-SEARCH
+
+- Decision (2026-12-01, P4-19 first part; SPEC 6.2, 6.5; SCREENS X15). X15
+  local search is built with one field, the result-type chips and three result
+  cards: payments, merchants and accounts.
+- Read: one SQL query over the authored transactions (merchant text, note,
+  account name, category name), joined to the account, plus the accounts by
+  name. An empty query returns the five newest payments. No network, no logs.
+- Home: a Search row above the hero opens X15. The screen keeps the tab bar and
+  inherits the opener's section.
+- Notes chip: the read returns payments, not a separate note row, so Notes
+  shows the payment results. A payment row opens X39 when the route supplies a
+  handler; merchant and account rows are informational until X36/X41 wiring.
+- Goldens: `screens_x15_search` (light, dark, 1.0 and 2.0).
+- Files: `lib/features/search/search_models.dart`,
+  `lib/features/search/x15_search.dart`, `lib/app/search_gateway.dart`,
+  `lib/app/router.dart`, `lib/app/section_scope.dart`,
+  `lib/app/composition/app_composition.dart`, `lib/features/home/x10_home.dart`,
+  `lib/features/home/home_host.dart`, the X15/Home tests and the golden.
+
 ### P4-HOME-ABOUT
 
 - Decision (2026-12-01, P4-18 fourth part; SPEC 4.6; SCREENS X40b). "About net

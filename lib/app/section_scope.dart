@@ -15,7 +15,11 @@ export '../design/theme/section.dart'
 /// The Section of a route (DESIGN 3; SCREENS.md screen table).
 Section sectionForRoute(AppRoute route) {
   return switch (route) {
-    AppRoute.welcome || AppRoute.lock || AppRoute.home => Section.home,
+    AppRoute.welcome ||
+    AppRoute.lock ||
+    AppRoute.home ||
+    AppRoute.search =>
+      Section.home,
     AppRoute.wealth ||
     AppRoute.investments ||
     AppRoute.returns ||

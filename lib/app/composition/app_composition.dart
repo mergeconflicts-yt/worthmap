@@ -67,6 +67,7 @@ import '../plan_gateway.dart';
 import '../portfolio_gateway.dart';
 import '../repeating_gateway.dart';
 import '../router.dart';
+import '../search_gateway.dart';
 import '../spending_gateway.dart';
 import '../transfer_draft_store.dart';
 import '../transfers_gateway.dart';
@@ -933,6 +934,7 @@ final class AppComposition {
       home: homeGateway,
       wealth: wealthGateway,
       plan: planGateway,
+      search: SqlSearchGateway(db: db, today: () => today),
       imports: importGateway,
       // The demo import is synthetic. The real entry mounts the platform
       // intake and keeps no password outside the dialog.

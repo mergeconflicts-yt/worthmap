@@ -68,6 +68,8 @@ import '../features/plan/plan_models.dart';
 import '../features/plan/x41d_cash_bank.dart';
 import '../features/plan/x50_plan.dart';
 import '../features/plan/x50b_cash_flow.dart';
+import '../features/search/search_models.dart';
+import '../features/search/x15_search.dart';
 import '../features/settings/x80_settings.dart';
 import '../features/settings/x86_privacy.dart';
 import '../features/spending/c02_schedule_editor.dart';
@@ -144,6 +146,7 @@ enum AppRoute {
   scheduleEditor('/c02', 'C02'),
   ruleEditor('/c03', 'C03'),
   history('/c06', 'C06'),
+  search('/x15', 'X15'),
   privacy('/x86', 'X86'),
   gallery('/dev/gallery', 'GALLERY');
 
@@ -215,6 +218,7 @@ final class ContourRouter {
     ImportGateway? imports,
     ImportFileIntake? importFiles,
     ImportPasswordVault? importPasswords,
+    SearchGateway? search,
     String? initialLocation,
     Widget? gallery,
     bool demoEntries = false,
@@ -259,9 +263,13 @@ final class ContourRouter {
         _equity = equity ?? const UnavailableEquityGateway(),
         _imports = imports ?? const UnavailableImportGateway(),
         _importFiles = importFiles ?? const PlatformImportFileIntake(),
-        _importPasswords = importPasswords;
+        _importPasswords = importPasswords,
+        _search = search ?? const UnavailableSearchGateway();
 
   final LockGate _gate;
+
+  /// X15: the local search read.
+  final SearchGateway _search;
 
   /// SCREENS X13: the Home main number. A notifier so X13 changes the hero
   /// without a router rebuild.
@@ -478,6 +486,7 @@ final class ContourRouter {
                       onFirstEmpty: () => _promptFirstItem(context),
                       onAvailable: () => _openAvailable(context),
                       onAbout: () => _openAbout(context),
+                      onSearch: () => context.push(AppRoute.search.path),
                     ),
                   ),
           ),
@@ -1085,6 +1094,20 @@ final class ContourRouter {
               onSaved: (SavedPayment saved) => context.pop(saved),
               onContinueWithForm: (String transcript) =>
                   context.pop(transcript),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoute.search.path,
+          name: AppRoute.search.screenId,
+          builder: (context, state) => _screenScaffold(
+            AppRoute.search,
+            X15Search(
+              gateway: _search,
+              onBack: () => _closeOrHome(context),
+              onOpenPayment: (String id) => context.push(
+                '${AppRoute.paymentDetail.path}?payment=$id',
+              ),
             ),
           ),
         ),

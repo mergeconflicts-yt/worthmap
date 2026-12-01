@@ -32,6 +32,7 @@ class X10Home extends StatefulWidget {
     this.onFirstEmpty,
     this.onAvailable,
     this.onAbout,
+    this.onSearch,
     this.mainNumber = defaultHomeMainNumber,
     this.today,
     super.key,
@@ -64,6 +65,9 @@ class X10Home extends StatefulWidget {
   /// X40b: opens About net worth from the hero when Net worth is the main
   /// number.
   final VoidCallback? onAbout;
+
+  /// X15: opens search.
+  final VoidCallback? onSearch;
 
   /// The date line date. Null reads the local clock at the app boundary.
   final LocalDate? today;
@@ -145,6 +149,10 @@ class _X10HomeState extends State<X10Home> {
             ),
           )
         else ...<Widget>[
+          if (widget.onSearch != null) ...<Widget>[
+            _searchRow(l),
+            const VSpace(Space.m),
+          ],
           _topSection(l, summary, today),
           ..._attention(l, summary, today),
           _quickLook(l, summary),
@@ -163,6 +171,22 @@ class _X10HomeState extends State<X10Home> {
           ),
         ],
       ],
+    );
+  }
+
+  Widget _searchRow(AppLocalizations l) {
+    return GlassCard(
+      variant: GlassCardVariant.list,
+      child: SelectRow(
+        name: l.x15Title,
+        leading: const IconTile(
+          icon: AppIcons.search,
+          variant: IconTileVariant.neutral,
+        ),
+        chevron: false,
+        semanticLabel: l.x15Title,
+        onTap: widget.onSearch,
+      ),
     );
   }
 

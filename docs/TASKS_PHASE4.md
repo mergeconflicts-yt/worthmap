@@ -867,7 +867,9 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   (DECISIONS `P4-HOME-MAIN-NUMBER`). X14 available breakdown is built
   (`P4-HOME-AVAILABLE`). The needs-action card is built (`P4-HOME-ATTENTION`);
   the shortcut row is the Quick look card. X40b is built without the change
-  card (`P4-HOME-ABOUT`); the bridge blocks P4-10. Search stays open.
+  card (`P4-HOME-ABOUT`); the bridge blocks P4-10. X15 search and the Home
+  search row are built (`P4-HOME-SEARCH`); result navigation and the Spending
+  search entry stay open.
 
 ### P4-19 — Search (X15)
 
