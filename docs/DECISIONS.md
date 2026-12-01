@@ -873,7 +873,19 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   the Markets, Currency and Values parts. Until it exists, X40b keeps the
   change card out and the attribution stays Missing. The data task must name
   each source and prove the parts add up; NUM-001 forbids a residual.
-- Files: `lib/domain/numbers/net_worth_bridge.dart` and its test.
+- Built (2026-12-01): the net worth snapshot read
+  (`lib/app/net_worth_snapshot.dart`). It values every account and holding at
+  one date: native value, quantity, price and rate to the main currency, or
+  Missing. Accounts come from the balance read, holdings from the portfolio
+  read filtered to the date, valued by the position and valuation engines.
+  Tests: `test/app/net_worth_snapshot_test.dart` (4): cash, card, foreign cash
+  at a dated rate, a holding, a missing quote, a missing rate, a sale after the
+  date.
+- Not built: the four parts from two snapshots (Markets, Currency, Values) and
+  the X40b change card. The snapshot is the input; the part formulas are in
+  `P4-BRIDGE-RULES`.
+- Files: `lib/domain/numbers/net_worth_bridge.dart`,
+  `lib/app/net_worth_snapshot.dart` and their tests.
 
 ### P4-HOME-SEARCH
 
