@@ -827,6 +827,35 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   cost. P4-12 stores quotes with their precision, and P4-13 to P4-17 show
   value, gains and returns from these facts.
 
+### P4-BRIDGE-RULES
+
+- Decision (2026-12-01, owner approved in this session). The four parts use
+  these classifications. They settle the questions the sources left open; each
+  follows SPEC 4.2 and 4.7.
+  - Dividends are money in (Kept). Fees are money out (Kept). Markets holds
+    price changes only.
+  - Money into a deposit, pension or property is a transfer between own items:
+    no part. Interest, growth and new real values are Values.
+  - A card charge is spending (Kept) on its charge date. The card repayment is a
+    transfer between own accounts and is not counted again.
+- Consequence for the read. Each part needs its own source at the same
+  cut-offs (start of the month and today):
+  - Kept: the Money in and Spent projections for the month (already built).
+  - Markets: per holding, the price change of the shares held, from the
+    transactions and the dated quotes at both cut-offs. A holding without a
+    quote or a transaction history at a cut-off makes Markets Missing.
+  - Currency: per item in another currency, the exchange-rate effect on its
+    value between the cut-offs. An item without both rates makes Currency
+    Missing.
+  - Values: per non-market item, the closing value less the opening value less
+    the transfers into or out of it (new real value, depreciation, interest).
+  - A quantity that changed inside the period needs its dated flows to split
+    price from flow; without them the part is Missing, never a residual.
+- Status. The contract is built (`P4-NET-WORTH-BRIDGE`). The per-item read that
+  supplies these components is the next data task. Until it lands, X40b keeps
+  the change card out and shows Missing.
+- Files: this decision; the next code change owns the read.
+
 ### P4-NET-WORTH-BRIDGE
 
 - Decision (2026-12-01). The four-part net worth bridge contract is built in
