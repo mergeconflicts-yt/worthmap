@@ -53,6 +53,7 @@ void main() {
           today: LocalDate(2026, 11, 22),
           accounts: const <AccountSummary>[_checking],
           tags: _tags,
+          kind: PaymentKind.expense,
           onDone: (_) {},
         ),
       ),
@@ -68,6 +69,28 @@ void main() {
     expect(find.text('Done'), findsOneWidget);
   });
 
+  testWidgets('an income details sheet names the receiving account',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(600, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      _wrap(
+        X22DetailsSheet(
+          initial: _initial(),
+          today: LocalDate(2026, 11, 22),
+          accounts: const <AccountSummary>[_checking],
+          tags: _tags,
+          kind: PaymentKind.income,
+          onDone: (_) {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Received into'), findsOneWidget);
+    expect(find.text('Paid with'), findsNothing);
+  });
+
   testWidgets('a date chip sets the date and Done returns it', (tester) async {
     PaymentDetails? result;
     await tester.binding.setSurfaceSize(const Size(600, 2400));
@@ -79,6 +102,7 @@ void main() {
           today: LocalDate(2026, 11, 22),
           accounts: const <AccountSummary>[_checking],
           tags: _tags,
+          kind: PaymentKind.expense,
           onDone: (details) => result = details,
         ),
       ),
@@ -111,6 +135,7 @@ void main() {
           today: LocalDate(2026, 11, 13),
           accounts: const <AccountSummary>[_checking],
           tags: _tags,
+          kind: PaymentKind.expense,
           onDone: (details) => result = details,
         ),
       ),
@@ -136,6 +161,7 @@ void main() {
           today: LocalDate(2026, 11, 22),
           accounts: const <AccountSummary>[_checking],
           tags: _tags,
+          kind: PaymentKind.expense,
           onDone: (_) {},
         ),
       ),
@@ -170,6 +196,7 @@ void main() {
           today: LocalDate(2026, 11, 22),
           accounts: const <AccountSummary>[_checking],
           tags: _tags,
+          kind: PaymentKind.expense,
           onDone: (details) => result = details,
         ),
       ),

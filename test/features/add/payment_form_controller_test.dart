@@ -237,4 +237,53 @@ void main() {
     expect(controller.category, isNull);
     controller.dispose();
   });
+
+  test('a switch to income drops the split parts and keeps Save active',
+      () async {
+    final controller = await _controller();
+    _type(controller, '100');
+    controller.selectAccount(controller.accounts.first);
+    controller.setSplitParts(const <PaymentDraftSplit>[
+      PaymentDraftSplit(categoryId: 'a', name: 'A', amountText: '50'),
+      PaymentDraftSplit(categoryId: 'b', name: 'B', amountText: '40'),
+    ]);
+    expect(controller.canSave, isFalse, reason: r'$10.00 is left to split');
+
+    controller.setKind(PaymentKind.income);
+    await pumpEventQueue();
+
+    expect(controller.splits, isEmpty);
+    expect(controller.canSave, isTrue);
+    controller.dispose();
+  });
+
+  test('income ignores split parts from the split editor', () async {
+    final controller = await _controller(kind: PaymentKind.income);
+    controller.setSplitParts(const <PaymentDraftSplit>[
+      PaymentDraftSplit(categoryId: 'a', name: 'A', amountText: '5'),
+    ]);
+    expect(controller.splits, isEmpty);
+    controller.dispose();
+  });
+
+  test('an income draft does not resume split parts', () async {
+    final store = MemoryPaymentDraftStore()
+      ..draft = PaymentFormDraft(
+        kind: PaymentKind.income,
+        amountText: '5000',
+        currencyCode: 'USD',
+        date: LocalDate(2026, 11, 20),
+        accountId: 'account-1',
+        categoryId: null,
+        tagIds: const <String>[],
+        merchantText: 'Acme',
+        splits: const <PaymentDraftSplit>[
+          PaymentDraftSplit(categoryId: 'a', name: 'A', amountText: '5'),
+        ],
+        unsureFields: const <DraftField>{},
+      );
+    final controller = await _controller(drafts: store);
+    expect(controller.splits, isEmpty);
+    controller.dispose();
+  });
 }

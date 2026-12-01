@@ -41,6 +41,7 @@ PaymentFormController _draft({
   required String amount,
   required List<CategorySummary> categories,
   PaymentKind kind = PaymentKind.expense,
+  String merchant = 'Starbucks',
   List<PaymentDraftSplit> splits = const <PaymentDraftSplit>[],
 }) {
   final gateway = FakePaymentsGateway(
@@ -58,7 +59,7 @@ PaymentFormController _draft({
   }
   controller
     ..selectAccount(_checking)
-    ..setMerchant('Starbucks')
+    ..setMerchant(merchant)
     ..setSplitParts(splits);
   if (categories.isNotEmpty) {
     controller.selectCategory(
@@ -121,6 +122,7 @@ void main() {
             CategorySummary(id: 'i1', name: 'Salary'),
           ],
           kind: PaymentKind.income,
+          merchant: 'Acme salary',
         );
         addTearDown(controller.dispose);
 
@@ -219,6 +221,7 @@ void main() {
                       tags: const <TagSummary>[
                         TagSummary(id: 't1', name: 'Household'),
                       ],
+                      kind: PaymentKind.expense,
                       onDone: (_) {},
                     ),
                   ],

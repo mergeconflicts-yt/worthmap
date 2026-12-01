@@ -205,9 +205,15 @@ class _X20AddPaymentState extends State<X20AddPayment> {
             ),
             _pills(context, l, amount),
             AppField(
-              label: l.paymentMerchantLabel,
-              semanticLabel: l.paymentMerchantLabel,
-              hint: l.paymentMerchantHint,
+              label: kind.isIncome
+                  ? l.paymentMerchantLabelIncome
+                  : l.paymentMerchantLabel,
+              semanticLabel: kind.isIncome
+                  ? l.paymentMerchantLabelIncome
+                  : l.paymentMerchantLabel,
+              hint: kind.isIncome
+                  ? l.paymentMerchantHintIncome
+                  : l.paymentMerchantHint,
               controller: _merchantField,
               textInputAction: TextInputAction.done,
               onChanged: _controller.setMerchant,
@@ -286,6 +292,7 @@ class _X20AddPaymentState extends State<X20AddPayment> {
 
   Widget _pills(BuildContext context, AppLocalizations l, Money? amount) {
     final account = _controller.account;
+    final accountLabel = account?.name ?? l.paymentChooseAccount;
     final splitLabel = _controller.splits.isEmpty
         ? l.paymentSplitPill
         : l.paymentSplitPillCount(_controller.splits.length);
@@ -304,17 +311,19 @@ class _X20AddPaymentState extends State<X20AddPayment> {
           onPressed: _openDetails,
         ),
         PillPicker(
-          label: account?.name ?? l.paymentChooseAccount,
-          semanticLabel: l.paymentAccountPillSpoken(
-            account?.name ?? l.paymentChooseAccount,
-          ),
+          label: accountLabel,
+          semanticLabel: _controller.kind.isIncome
+              ? l.paymentAccountPillSpokenIncome(accountLabel)
+              : l.paymentAccountPillSpoken(accountLabel),
           onPressed: _openDetails,
         ),
-        PillPicker(
-          label: splitLabel,
-          semanticLabel: l.paymentSplitSpoken(splitLabel),
-          onPressed: amount == null ? null : _openSplit,
-        ),
+        // A split belongs to a payment out. Income has no parts (SPEC 8.16).
+        if (!_controller.kind.isIncome)
+          PillPicker(
+            label: splitLabel,
+            semanticLabel: l.paymentSplitSpoken(splitLabel),
+            onPressed: amount == null ? null : _openSplit,
+          ),
       ],
     );
   }
@@ -440,6 +449,7 @@ class _X20AddPaymentState extends State<X20AddPayment> {
       today: _today,
       accounts: _controller.accounts,
       tags: _controller.tags,
+      kind: _controller.kind,
       onAddAccount: widget.onAddAccount,
     );
     if (details == null || !mounted) {
