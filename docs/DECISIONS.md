@@ -827,6 +827,27 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   cost. P4-12 stores quotes with their precision, and P4-13 to P4-17 show
   value, gains and returns from these facts.
 
+### P4-HOME-ABOUT
+
+- Decision (2026-12-01, P4-18 fourth part; SPEC 4.6; SCREENS X40b). "About net
+  worth" is built as a sheet over Home. The net worth hero is one tap target
+  when Net worth is the main number.
+- Content built: the title, the kicker with the date, the fact strip (period,
+  currency, coverage), the net worth number, the line "what you own, [own],
+  less what you owe, [owe]", the Parts card with each own and owe type, the
+  "Est." caption and Done.
+- Data: the Wealth view supplies the number, own and owe, the types and the
+  account count. Missing stays Missing.
+- Not built: the four-part change card (You kept, Markets, Currency, Values).
+  SPEC 4.6 and NUM-001 define it, but no read computes the parts, and NUM-001
+  forbids a residual. It needs its own domain and data task before P4-10 can
+  close. The Wealth hero tap is also not wired yet.
+- Goldens: `screens_x40b_about` (light, dark, 1.0 and 2.0).
+- Files: `lib/features/home/x40b_about.dart`,
+  `lib/features/wealth/x40_wealth.dart` (shared type label),
+  `lib/features/home/x10_home.dart`, `lib/features/home/home_host.dart`,
+  `lib/app/router.dart`, the X10/X40b tests and the golden.
+
 ### P4-HOME-ATTENTION
 
 - Decision (2026-12-01, P4-18 third part; SPEC 4.6). SCREENS X10 has no card

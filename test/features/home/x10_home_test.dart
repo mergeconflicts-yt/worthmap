@@ -277,6 +277,29 @@ void main() {
     expect(find.text('Needs action'), findsNothing);
   });
 
+  testWidgets('the net worth hero opens X40b', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 2200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    var opened = 0;
+    await tester.pumpWidget(
+      _app(
+        X10Home(
+          gateway: const FakeHomeGateway(),
+          onInbox: () {},
+          onSettings: () {},
+          onSpending: () {},
+          onAbout: () => opened += 1,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.textContaining('187,822').first);
+    await tester.pumpAndSettle();
+
+    expect(opened, 1);
+  });
+
   testWidgets('the target line masks its amount when amounts are hidden', (
     tester,
   ) async {

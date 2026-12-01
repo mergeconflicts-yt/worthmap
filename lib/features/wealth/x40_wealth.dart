@@ -697,20 +697,7 @@ class _X40WealthState extends State<X40Wealth> {
     WealthTypeKind kind, {
     bool owed = false,
   }) =>
-      switch (kind) {
-        WealthTypeKind.cash => l.wealthTypeCash,
-        WealthTypeKind.investments => l.wealthTypeInvestments,
-        WealthTypeKind.retirement => l.wealthTypeRetirement,
-        WealthTypeKind.car => l.wealthTypeCar,
-        WealthTypeKind.deposits => l.wealthTypeDeposits,
-        WealthTypeKind.property => l.wealthTypeProperty,
-        WealthTypeKind.gold => l.wealthTypeGold,
-        WealthTypeKind.bonds => l.wealthTypeBonds,
-        WealthTypeKind.other =>
-          owed ? l.wealthTypeOtherOwed : l.wealthTypeOther,
-        WealthTypeKind.loan => l.wealthTypeLoan,
-        WealthTypeKind.card => l.wealthTypeCard,
-      };
+      wealthTypeLabel(l, kind, owed: owed);
 
   AppIconData _typeIcon(WealthTypeKind kind) => switch (kind) {
         WealthTypeKind.cash => AppIcons.bank,
@@ -740,3 +727,23 @@ class _X40WealthState extends State<X40Wealth> {
         WealthTypeKind.card => ChartMark.debt,
       };
 }
+
+/// The type name of a Wealth tile, shared with X40b.
+String wealthTypeLabel(
+  AppLocalizations l,
+  WealthTypeKind kind, {
+  bool owed = false,
+}) =>
+    switch (kind) {
+      WealthTypeKind.cash => l.wealthTypeCash,
+      WealthTypeKind.investments => l.wealthTypeInvestments,
+      WealthTypeKind.retirement => l.wealthTypeRetirement,
+      WealthTypeKind.car => l.wealthTypeCar,
+      WealthTypeKind.deposits => l.wealthTypeDeposits,
+      WealthTypeKind.property => l.wealthTypeProperty,
+      WealthTypeKind.gold => l.wealthTypeGold,
+      WealthTypeKind.bonds => l.wealthTypeBonds,
+      WealthTypeKind.other => owed ? l.wealthTypeOtherOwed : l.wealthTypeOther,
+      WealthTypeKind.loan => l.wealthTypeLoan,
+      WealthTypeKind.card => l.wealthTypeCard,
+    };

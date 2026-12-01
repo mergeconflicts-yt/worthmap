@@ -31,6 +31,7 @@ class X10Home extends StatefulWidget {
     this.onSubscriptions,
     this.onFirstEmpty,
     this.onAvailable,
+    this.onAbout,
     this.mainNumber = defaultHomeMainNumber,
     this.today,
     super.key,
@@ -59,6 +60,10 @@ class X10Home extends StatefulWidget {
   /// X14: opens the available breakdown from the hero when Available until is
   /// the main number.
   final VoidCallback? onAvailable;
+
+  /// X40b: opens About net worth from the hero when Net worth is the main
+  /// number.
+  final VoidCallback? onAbout;
 
   /// The date line date. Null reads the local clock at the app boundary.
   final LocalDate? today;
@@ -170,10 +175,14 @@ class _X10HomeState extends State<X10Home> {
       return _mainNumberHero(l, summary, today);
     }
     final target = _targetLine(l, summary);
+    final onAbout = widget.onAbout;
+    final hero = onAbout == null
+        ? _hero(l, summary)
+        : AppInteraction(onActivated: onAbout, child: _hero(l, summary));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        _hero(l, summary),
+        hero,
         if (target != null) ...<Widget>[
           const VSpace(Space.xs),
           target,

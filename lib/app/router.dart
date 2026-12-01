@@ -54,6 +54,7 @@ import '../features/home/home_models.dart';
 import '../features/home/x03_home_first.dart';
 import '../features/home/x13_main_number.dart';
 import '../features/home/x14_available.dart';
+import '../features/home/x40b_about.dart';
 import '../features/import/import_models.dart';
 import '../features/import/x63_import.dart';
 import '../features/inbox/inbox_models.dart';
@@ -476,6 +477,7 @@ final class ContourRouter {
                       // chooser once per app session, then reloads.
                       onFirstEmpty: () => _promptFirstItem(context),
                       onAvailable: () => _openAvailable(context),
+                      onAbout: () => _openAbout(context),
                     ),
                   ),
           ),
@@ -1240,6 +1242,27 @@ final class ContourRouter {
     }
     _homeMainNumber.value = chosen;
     await _onHomeMainNumberChanged?.call(chosen);
+  }
+
+  /// X40b: About net worth. Reads the Wealth view for the parts and the
+  /// coverage; a failed read still opens the sheet with Missing values.
+  Future<void> _openAbout(BuildContext context) async {
+    WealthView? view;
+    try {
+      view = await _wealth.load(WealthPeriod.oneMonth);
+    } on Object {
+      view = null;
+    }
+    if (!context.mounted) {
+      return;
+    }
+    await showAboutNetWorthSheet(
+      context,
+      today: paymentToday(),
+      currencyCode: _mainCurrency,
+      accountCount: view?.accountCount ?? 0,
+      view: view,
+    );
   }
 
   /// X14: the available breakdown. Reads the summary again so the sheet shows
