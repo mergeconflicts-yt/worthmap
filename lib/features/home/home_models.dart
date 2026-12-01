@@ -153,6 +153,34 @@ final class HomeSummary {
   final HomeIncomeSplit? incomeSplit;
 }
 
+/// The payment total due in the read window: the sum of the negative upcoming
+/// amounts. Null when an amount is Missing, because the total is then unknown
+/// (SPEC 4.3). A positive upcoming amount is money in and is not due.
+int? homeDueMinor(HomeSummary summary) {
+  var total = 0;
+  for (final item in summary.upcoming) {
+    final amount = item.amountMinor;
+    if (amount == null) {
+      return null;
+    }
+    if (amount < 0) {
+      total += amount;
+    }
+  }
+  return total;
+}
+
+/// SPEC 4.4: available until [date] = cash you can use less the payments due in
+/// the read window. Null when either part is Missing.
+int? homeAvailableMinor(HomeSummary summary) {
+  final cash = summary.cashMinor;
+  final due = homeDueMinor(summary);
+  if (cash == null || due == null) {
+    return null;
+  }
+  return cash + due;
+}
+
 /// The Home data port. Reads only.
 abstract interface class HomeGateway {
   Future<HomeSummary> load();

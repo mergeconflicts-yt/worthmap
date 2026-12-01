@@ -7,6 +7,7 @@ library;
 
 import 'package:flutter/widgets.dart';
 
+import 'home_main_number.dart';
 import 'home_models.dart';
 import 'x10_home.dart';
 
@@ -22,6 +23,7 @@ class HomeHost extends StatelessWidget {
     this.onInvestments,
     this.onSubscriptions,
     this.onFirstEmpty,
+    this.mainNumber = defaultHomeMainNumber,
     super.key,
   });
 
@@ -39,6 +41,9 @@ class HomeHost extends StatelessWidget {
   /// Home loaded with no record. Opens the Add chooser and reloads on return.
   final Future<void> Function()? onFirstEmpty;
 
+  /// SPEC 4.4: the Home hero number.
+  final HomeMainNumber mainNumber;
+
   @override
   Widget build(BuildContext context) {
     return X10Home(
@@ -51,6 +56,7 @@ class HomeHost extends StatelessWidget {
       onInvestments: onInvestments,
       onSubscriptions: onSubscriptions,
       onFirstEmpty: onFirstEmpty,
+      mainNumber: mainNumber,
     );
   }
 }

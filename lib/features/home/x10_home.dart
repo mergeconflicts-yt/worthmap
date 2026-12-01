@@ -15,6 +15,7 @@ import '../../core/money.dart';
 import '../../design/design.dart';
 import '../../domain/periods/period_math.dart';
 import '../../l10n/generated/app_localizations.dart';
+import 'home_main_number.dart';
 import 'home_models.dart';
 
 /// X10: Home with real records.
@@ -29,6 +30,7 @@ class X10Home extends StatefulWidget {
     this.onInvestments,
     this.onSubscriptions,
     this.onFirstEmpty,
+    this.mainNumber = defaultHomeMainNumber,
     this.today,
     super.key,
   });
@@ -49,6 +51,9 @@ class X10Home extends StatefulWidget {
   /// The load found no record. Opens the Add chooser once; a null keeps the
   /// screen quiet.
   final Future<void> Function()? onFirstEmpty;
+
+  /// SPEC 4.4, SCREENS X13: the number in the hero.
+  final HomeMainNumber mainNumber;
 
   /// The date line date. Null reads the local clock at the app boundary.
   final LocalDate? today;
@@ -105,7 +110,7 @@ class _X10HomeState extends State<X10Home> {
     final today = widget.today ?? _localToday();
     return TabRootScreen(
       header: ScreenHeader(
-        kicker: l.x10Kicker,
+        kicker: _kicker(l, today),
         actions: <Widget>[
           const HideAmountsButton(),
           AppIconButton(
@@ -130,7 +135,7 @@ class _X10HomeState extends State<X10Home> {
             ),
           )
         else ...<Widget>[
-          _topSection(l, summary),
+          _topSection(l, summary, today),
           _quickLook(l, summary),
           _upcoming(l, summary, today),
           _thisMonth(l, summary),
@@ -150,7 +155,14 @@ class _X10HomeState extends State<X10Home> {
     );
   }
 
-  Widget _topSection(AppLocalizations l, HomeSummary summary) {
+  Widget _topSection(
+    AppLocalizations l,
+    HomeSummary summary,
+    LocalDate today,
+  ) {
+    if (widget.mainNumber != HomeMainNumber.netWorth) {
+      return _mainNumberHero(l, summary, today);
+    }
     final target = _targetLine(l, summary);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -164,6 +176,55 @@ class _X10HomeState extends State<X10Home> {
         _netWorthLine(l, summary),
       ],
     );
+  }
+
+  /// SCREENS X13: the chosen main number. Only net worth carries the target
+  /// line and the 12-month chart (SPEC 5.5).
+  Widget _mainNumberHero(
+    AppLocalizations l,
+    HomeSummary summary,
+    LocalDate today,
+  ) {
+    final currency = Currency.of(summary.currencyCode);
+    final horizon = formatDate(addDays(today, 30), DateStyle.short);
+    final limit = summary.limitMinor;
+    final used = summary.used;
+    final (int? value, String? line) = switch (widget.mainNumber) {
+      HomeMainNumber.spentThisMonth => (
+          summary.spentMinor,
+          limit == null || used == null
+              ? l.x10NoLimit
+              : l.x10SpentOfLimit(
+                  formatMoney(_whole(Money.fromMinor(limit, currency))),
+                  formatPercent(used, decimals: 0),
+                ),
+        ),
+      HomeMainNumber.cash => (summary.cashMinor, l.homeCashLine),
+      HomeMainNumber.availableUntil => (
+          homeAvailableMinor(summary),
+          l.x13AvailableBasis(horizon),
+        ),
+      HomeMainNumber.netWorth => (summary.netWorthMinor, null),
+    };
+    return ObHero(
+      value: value == null
+          ? ValueSpec.missing(l.wealthMissing)
+          : ValueSpec.real(_whole(Money.fromMinor(value, currency))),
+      contextLine: line,
+      minFontSize: 28,
+    );
+  }
+
+  String _kicker(AppLocalizations l, LocalDate today) {
+    final text = switch (widget.mainNumber) {
+      HomeMainNumber.netWorth => l.x10Kicker,
+      HomeMainNumber.spentThisMonth => l.x13HeroSpent,
+      HomeMainNumber.cash => l.x13HeroCash,
+      HomeMainNumber.availableUntil => l.x13HeroAvailable(
+          formatDate(addDays(today, 30), DateStyle.short),
+        ),
+    };
+    return text.toUpperCase();
   }
 
   Widget _hero(AppLocalizations l, HomeSummary summary) {

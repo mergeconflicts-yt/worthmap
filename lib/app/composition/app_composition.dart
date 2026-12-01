@@ -42,6 +42,7 @@ import '../../data/repositories/write_plan.dart';
 import '../../domain/periods/budget_month.dart';
 import '../../domain/periods/period_math.dart';
 import '../../domain/periods/period_range.dart';
+import '../../features/home/home_main_number.dart';
 import '../../features/import/import_models.dart';
 import '../../features/wealth/wealth_models.dart';
 import '../account_detail_gateway.dart';
@@ -94,6 +95,8 @@ final class AppComposition {
     bool syntheticSamples = true,
     Widget? gallery = const DemoGallery(),
     String? initialLocation,
+    ValueNotifier<HomeMainNumber>? homeMainNumber,
+    Future<void> Function(HomeMainNumber value)? onHomeMainNumberChanged,
   }) async {
     assert(kDebugMode, 'The app composition is a debug-only path');
     final today = _localToday();
@@ -947,6 +950,8 @@ final class AppComposition {
       gallery: gallery,
       mainCurrency: mainCurrency,
       onStartFromWelcome: onStartFromWelcome,
+      homeMainNumber: homeMainNumber,
+      onHomeMainNumberChanged: onHomeMainNumberChanged,
     );
   }
 }

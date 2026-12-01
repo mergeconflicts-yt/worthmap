@@ -20,6 +20,7 @@ class X80Settings extends StatelessWidget {
   const X80Settings({
     required this.onClose,
     this.currencyCode = 'USD',
+    this.onMainNumber,
     super.key,
   });
 
@@ -28,6 +29,9 @@ class X80Settings extends StatelessWidget {
 
   /// The chosen main currency (SPEC 4.4).
   final String currencyCode;
+
+  /// Opens X13, the main number on Home.
+  final VoidCallback? onMainNumber;
 
   @override
   Widget build(BuildContext context) {
@@ -147,6 +151,8 @@ class X80Settings extends StatelessWidget {
                 icon: AppIcons.chart,
                 name: l.x80MainNumberRow,
                 value: l.x80MainNumberValue,
+                semanticLabel: l.x80MainNumberRow,
+                onTap: onMainNumber,
               ),
               row(
                 icon: AppIcons.house,

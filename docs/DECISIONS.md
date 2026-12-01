@@ -827,6 +827,35 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   cost. P4-12 stores quotes with their precision, and P4-13 to P4-17 show
   value, gains and returns from these facts.
 
+### P4-HOME-MAIN-NUMBER
+
+- Decision (2026-12-01, P4-18 first part). X13 "Main number on Home" is built
+  as a sheet over Settings. It offers the four SPEC 4.4 numbers in reference
+  order: Available until [date], Net worth (default), Spent this month, Cash
+  you can use now. It edits a copy and returns the choice; it writes nothing.
+- Storage: one local file beside the vault (`home-main-number`), one enum name,
+  no personal data. A `ValueNotifier` moves the Home hero without a router
+  rebuild, and the real app writes the file on change.
+- Values: net worth, spent and cash come from the Home read. Available is cash
+  plus the negative upcoming amounts in the read window (30 days), so it uses
+  `X10-DUE-BASIS` until the next income date exists. A Missing amount makes
+  available Missing, never a number.
+- Hero: only net worth keeps the target line and the 12-month chart (SPEC 5.5).
+  Spent shows the limit words, cash shows "available now", and available shows
+  "Cash you can use less payments due before [date]". The header kicker names
+  the chosen number.
+- Selected row: a check mark and its spoken "selected" label. The 2 pt edge in
+  the reference is not built; SelectRow is the list component.
+- Still open in P4-18: X14 available breakdown, the attention card, the
+  shortcut row, the X10b About number sheet (P4-10) and search (P4-19).
+- Goldens: `screens_x13_main_number` (light, dark, 1.0 and 2.0).
+- Files: `lib/features/home/home_main_number.dart`,
+  `lib/features/home/x13_main_number.dart`, `lib/features/home/x10_home.dart`,
+  `lib/features/home/home_models.dart`, `lib/features/home/home_host.dart`,
+  `lib/features/settings/x80_settings.dart`, `lib/app/router.dart`,
+  `lib/app/composition/app_composition.dart`, `lib/app/real/real_bootstrap.dart`,
+  the Home/X13 tests and the golden.
+
 ### P4-17-X43G
 
 - Decision (2026-12-01, P4-17 screen half). X43g Returns is built over one

@@ -49,8 +49,10 @@ import '../features/add/x29_add_chooser.dart';
 import '../features/history/c06_history.dart';
 import '../features/history/history_models.dart';
 import '../features/home/home_host.dart';
+import '../features/home/home_main_number.dart';
 import '../features/home/home_models.dart';
 import '../features/home/x03_home_first.dart';
+import '../features/home/x13_main_number.dart';
 import '../features/import/import_models.dart';
 import '../features/import/x63_import.dart';
 import '../features/inbox/inbox_models.dart';
@@ -216,9 +218,14 @@ final class ContourRouter {
     bool demoEntries = false,
     String mainCurrency = 'USD',
     Future<void> Function(String code)? onStartFromWelcome,
+    ValueNotifier<HomeMainNumber>? homeMainNumber,
+    Future<void> Function(HomeMainNumber value)? onHomeMainNumberChanged,
   })  : _initialLocation = initialLocation ?? AppRoute.welcome.path,
         _mainCurrency = mainCurrency,
         _onStartFromWelcome = onStartFromWelcome,
+        _homeMainNumber =
+            homeMainNumber ?? ValueNotifier(defaultHomeMainNumber),
+        _onHomeMainNumberChanged = onHomeMainNumberChanged,
         _demoEntries = demoEntries,
         _gallery = gallery,
         _gate = gate ?? const AlwaysOpenGate(),
@@ -253,6 +260,13 @@ final class ContourRouter {
         _importPasswords = importPasswords;
 
   final LockGate _gate;
+
+  /// SCREENS X13: the Home main number. A notifier so X13 changes the hero
+  /// without a router rebuild.
+  final ValueNotifier<HomeMainNumber> _homeMainNumber;
+
+  /// Writes the main-number choice. Null keeps the change for this session.
+  final Future<void> Function(HomeMainNumber value)? _onHomeMainNumberChanged;
 
   /// The account port for C01. The app composition injects the SQL gateway
   /// when the vault is open; the default is the factual unavailable state.
@@ -434,28 +448,33 @@ final class ContourRouter {
                     // bank account, a card or an investment.
                     onAddAccount: () => context.push(AppRoute.addAsset.path),
                   )
-                : HomeHost(
-                    gateway: _home,
-                    onInbox: () => context.push(AppRoute.inbox.path),
-                    onSettings: () => context.push(AppRoute.settings.path),
-                    onSpending: () => context.push(AppRoute.spending.path),
-                    onCash: () => selectTab(Section.wealth, context),
-                    onCard: (String? id) => unawaited(
-                      context.push(
-                        id == null
-                            ? AppRoute.owe.path
-                            : '${AppRoute.cardDetail.path}?card=$id',
+                : ValueListenableBuilder<HomeMainNumber>(
+                    valueListenable: _homeMainNumber,
+                    builder: (BuildContext context, HomeMainNumber number, _) =>
+                        HomeHost(
+                      gateway: _home,
+                      mainNumber: number,
+                      onInbox: () => context.push(AppRoute.inbox.path),
+                      onSettings: () => context.push(AppRoute.settings.path),
+                      onSpending: () => context.push(AppRoute.spending.path),
+                      onCash: () => selectTab(Section.wealth, context),
+                      onCard: (String? id) => unawaited(
+                        context.push(
+                          id == null
+                              ? AppRoute.owe.path
+                              : '${AppRoute.cardDetail.path}?card=$id',
+                        ),
                       ),
+                      onInvestments: () => unawaited(
+                        context.push(AppRoute.investments.path),
+                      ),
+                      onSubscriptions: () => unawaited(
+                        context.push(AppRoute.repeating.path),
+                      ),
+                      // DECISIONS HOME-EMPTY: an empty Home offers the Add
+                      // chooser once per app session, then reloads.
+                      onFirstEmpty: () => _promptFirstItem(context),
                     ),
-                    onInvestments: () => unawaited(
-                      context.push(AppRoute.investments.path),
-                    ),
-                    onSubscriptions: () => unawaited(
-                      context.push(AppRoute.repeating.path),
-                    ),
-                    // DECISIONS HOME-EMPTY: an empty Home offers the Add
-                    // chooser once per app session, then reloads.
-                    onFirstEmpty: () => _promptFirstItem(context),
                   ),
           ),
         ),
@@ -1073,6 +1092,7 @@ final class ContourRouter {
             X80Settings(
               onClose: () => _closeOrHome(context),
               currencyCode: _mainCurrency,
+              onMainNumber: () => _openMainNumber(context),
             ),
           ),
         ),
@@ -1193,6 +1213,31 @@ final class ContourRouter {
       return;
     }
     await _openChoice(context, choice);
+  }
+
+  /// X13: the main number on Home. The sheet shows the four current values and
+  /// returns the choice; the Home hero follows the notifier.
+  Future<void> _openMainNumber(BuildContext context) async {
+    HomeSummary? summary;
+    try {
+      summary = await _home?.load();
+    } on Object {
+      summary = null;
+    }
+    if (!context.mounted) {
+      return;
+    }
+    final chosen = await showMainNumberSheet(
+      context,
+      selected: _homeMainNumber.value,
+      summary: summary,
+      today: paymentToday(),
+    );
+    if (chosen == null || !context.mounted) {
+      return;
+    }
+    _homeMainNumber.value = chosen;
+    await _onHomeMainNumberChanged?.call(chosen);
   }
 
   /// HOME-EMPTY: the Add chooser on the first Home load with no record. It

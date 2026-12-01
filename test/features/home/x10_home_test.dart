@@ -1,5 +1,6 @@
 // X10 (SCREENS X10): Home with a summary.
 import 'package:contour/design/design.dart';
+import 'package:contour/features/home/home_main_number.dart';
 import 'package:contour/features/home/home_models.dart';
 import 'package:contour/features/home/x10_home.dart';
 import 'package:contour/l10n/generated/app_localizations.dart';
@@ -146,6 +147,53 @@ void main() {
     );
     expect(find.textContaining('target'), findsNothing);
     expect(find.text(r'$0.00'), findsNothing);
+  });
+
+  testWidgets('the spent main number replaces the hero and its lines',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 2200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      _app(
+        X10Home(
+          gateway: const FakeHomeGateway(),
+          onInbox: () {},
+          onSettings: () {},
+          onSpending: () {},
+          mainNumber: HomeMainNumber.spentThisMonth,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('SPENT THIS MONTH'), findsOneWidget);
+    expect(find.text(r'$3,940'), findsWidgets);
+    expect(find.text('of \$5,200 limit · 76%'), findsOneWidget);
+    expect(find.text('NET WORTH'), findsNothing);
+    expect(find.textContaining('target'), findsNothing);
+    expect(find.byType(AreaLineChart), findsNothing);
+  });
+
+  testWidgets('the cash main number shows cash and its line', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 2200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      _app(
+        X10Home(
+          gateway: const FakeHomeGateway(),
+          onInbox: () {},
+          onSettings: () {},
+          onSpending: () {},
+          mainNumber: HomeMainNumber.cash,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('CASH YOU CAN USE'), findsOneWidget);
+    expect(find.text(r'$21,450'), findsWidgets);
+    expect(find.text('available now'), findsWidgets);
+    expect(find.text('NET WORTH'), findsNothing);
   });
 
   testWidgets('the target line masks its amount when amounts are hidden', (

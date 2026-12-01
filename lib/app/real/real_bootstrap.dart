@@ -22,6 +22,7 @@ import '../../data/db/db.dart';
 import '../../data/keys/keys.dart';
 import '../../data/keys/secure_key_store.dart';
 import '../../design/design.dart';
+import '../../features/home/home_main_number.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../app.dart';
 import '../composition/app_composition.dart';
@@ -48,6 +49,12 @@ class _RealAppBootstrapState extends State<RealAppBootstrap> {
   String _keyHex = '';
   String _currency = 'USD';
   late MainCurrencyStore _currencyStore;
+
+  /// SCREENS X13: the Home main number. A notifier so the sheet changes the
+  /// hero without a restart; the store keeps it across restarts.
+  final ValueNotifier<HomeMainNumber> _mainNumber =
+      ValueNotifier<HomeMainNumber>(defaultHomeMainNumber);
+  HomeMainNumberStore? _mainNumberStore;
 
   @override
   Widget build(BuildContext context) {
@@ -94,6 +101,8 @@ class _RealAppBootstrapState extends State<RealAppBootstrap> {
       _currencyStore = MainCurrencyStore.at(File(path).parent.path);
       _currency =
           _currencyStore.read() ?? defaultMainCurrency(Platform.localeName);
+      _mainNumberStore = HomeMainNumberStore.at(File(path).parent.path);
+      _mainNumber.value = _mainNumberStore!.read() ?? defaultHomeMainNumber;
       await _excludeFromBackup(path);
       return await _build();
     } on Object catch (error) {
@@ -124,8 +133,21 @@ class _RealAppBootstrapState extends State<RealAppBootstrap> {
       syntheticSamples: false,
       gallery: null,
       initialLocation: initialLocation,
+      homeMainNumber: _mainNumber,
+      onHomeMainNumberChanged: _saveMainNumber,
       onVault: (Vault vault) => _vault = vault,
     );
+  }
+
+  /// Saves the X13 choice. The notifier already moved the Home hero.
+  Future<void> _saveMainNumber(HomeMainNumber value) async {
+    await _mainNumberStore?.write(value);
+  }
+
+  @override
+  void dispose() {
+    _mainNumber.dispose();
+    super.dispose();
   }
 
   /// Saves the X01 choice and rebuilds the routes with the new currency. The
