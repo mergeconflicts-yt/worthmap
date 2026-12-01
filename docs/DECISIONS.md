@@ -282,11 +282,9 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   Transfer are visible without knowing the segment inside X20.
 - The empty-Home prompt and the centre Add now do the same thing, so the first
   session and every later session have one Add path.
-- SPEC 5.3 needs its own documentation pull request (AGENTS 9). Proposed text
-  for the table row:
-  `| Home, Spending | Chooser (X29AddChooser): Account, Expense, Income, Transfer, Import a file |`
-  and keep "The expense form has a type switch: Expense, Income, Transfer."
-  The 3.1 row "Add a typical expense" needs a new count in that same change.
+- SPEC 5.3 and the 3.1 tap count changed in their own documentation pull
+  request (`docs/add-chooser-all`, merged). The table row now reads
+  `| Home, Spending | Chooser (X29AddChooser): Account, Expense, Income, Transfer, Import a file |`.
 - Files: `lib/app/router.dart`, `lib/features/add/x29_add_chooser.dart`,
   `test/app/router_test.dart`.
 
@@ -310,6 +308,28 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   migrated.
 - Files: `lib/features/home/home_host.dart`, `lib/features/home/x10_home.dart`,
   `lib/app/router.dart`, the Home tests.
+
+### X29-COMPACT
+
+- Decision (2026-12-01, owner request: "make the Add drop down list compact.
+  so much space between the items"). The Add chooser (X29) shows five dense
+  rows with a 4 pt gap.
+- `SelectRow` gets a `dense` option: it drops the 12 pt outer vertical
+  padding. The row keeps `size.rowS` (54 pt) and the 44 pt touch target
+  (DESIGN 6.3).
+- X29 passes its rows and caption as one `AppSheet` child, so the sheet adds
+  no 12 pt gap between the rows. The caption keeps a 12 pt gap.
+- The old pitch was 78 pt per row plus a 12 pt gap (about 90 pt). The new
+  pitch is 54 pt plus 4 pt (58 pt). Five rows lose about 160 pt of height.
+- SCREENS X29 now says "five compact rows ≥ 54 pt with a 4 pt gap" instead of
+  "≥ 68 pt". DESIGN_REFERENCE 6.3 lists the `dense` variant.
+- Goldens: `screens_x29_add_chooser` (light, dark, 1.0 and 2.0) and a dense
+  `SelectRow` in the extra components golden.
+- Files: `lib/design/components/rows/select_row.dart`,
+  `lib/features/add/x29_add_chooser.dart`, `test/features/add/x29_add_chooser_test.dart`,
+  `test/golden/design/add_chooser_golden_test.dart`,
+  `test/golden/design/extra_components_golden_test.dart`,
+  `docs/screens/SCREENS.md`, `docs/design/DESIGN_REFERENCE.md`.
 
 ### BROKER-FORM-VALUE
 

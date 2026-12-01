@@ -461,7 +461,7 @@ All amounts, percentages, changes and dates go through `lib/design/format/`. Nev
 | `ChipRow` / `Chip` | filter (count), choice (colour dot), dashed ("All categories") | 44 px, `radius.pill`, horizontal scroll |
 | `PeriodControl` | — | period chips inside a slab (counts as the control row) |
 | `ToggleRow` | — | name (body 500), description (caption), switch (on = `action.primary.fill`; state also by position) |
-| `SelectRow` | with or without leading badge; `stackValue` at large text | name, value (`text.secondary`), chevron, min `size.rowS` |
+| `SelectRow` | with or without leading badge; `stackValue` at large text; `dense` drops the outer padding (X29) | name, value (`text.secondary`), chevron, min `size.rowS` |
 | `IconTile` | section (section colour at 14%), neutral (`surface.tile`) | 40 pt tile, `radius.m`, 1 px `border.chip`, icon `size.iconM` in `text.primary`; decorative |
 | `Checkbox` | — | 30 × 30 visible in a 44 × 44 target, radius 10; ticked: `surface.inverse` with `text.onInverse` tick; unticked: 1.5 px `border.chip` |
 | `InfoButton` | — | (i) icon; opens GlossarySheet or AboutNumberSheet |

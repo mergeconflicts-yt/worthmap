@@ -23,6 +23,7 @@ class SelectRow extends StatelessWidget {
     this.onTap,
     this.semanticLabel,
     this.stackValue = false,
+    this.dense = false,
     super.key,
   }) : assert(onTap == null || semanticLabel != null);
 
@@ -52,6 +53,10 @@ class SelectRow extends StatelessWidget {
   /// Large text puts the value under the line instead of beside it, so the
   /// name and line keep the full width (X30 rows).
   final bool stackValue;
+
+  /// Dense: no outer vertical padding, so a list of rows reads as one block
+  /// (X29 Add chooser). The row keeps [SizeTokens.rowS] and the 44 pt target.
+  final bool dense;
 
   @override
   Widget build(BuildContext context) {
@@ -115,7 +120,7 @@ class SelectRow extends StatelessWidget {
       ),
     );
     final row = Padding(
-      padding: const EdgeInsets.symmetric(vertical: Space.m),
+      padding: EdgeInsets.symmetric(vertical: dense ? 0 : Space.m),
       child: content,
     );
     if (onTap == null) {

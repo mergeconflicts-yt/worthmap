@@ -38,6 +38,12 @@ class _NewComponentsGallery extends StatelessWidget {
                   line: l.x01ShieldRowLine,
                   chevron: false,
                 ),
+                SelectRow(
+                  name: l.x29Expense,
+                  line: l.x29ExpenseLine,
+                  chevron: false,
+                  dense: true,
+                ),
               ],
             ),
           ),
