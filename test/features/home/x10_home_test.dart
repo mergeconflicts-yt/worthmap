@@ -1,4 +1,5 @@
 // X10 (SCREENS X10): Home with a summary.
+import 'package:contour/core/dates.dart';
 import 'package:contour/design/design.dart';
 import 'package:contour/features/home/home_main_number.dart';
 import 'package:contour/features/home/home_models.dart';
@@ -219,6 +220,61 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(opened, 1);
+  });
+
+  testWidgets('needs action shows the Inbox and the next payment',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      _app(
+        X10Home(
+          gateway: const FakeHomeGateway(),
+          onInbox: () {},
+          onSettings: () {},
+          onSpending: () {},
+          today: LocalDate(2026, 10, 13),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Needs action'), findsOneWidget);
+    expect(find.text('12 items to check'), findsOneWidget);
+    expect(find.text('Netflix'), findsWidgets);
+    expect(find.text('18 Oct'), findsWidgets);
+    expect(find.text('−\$17.99'), findsWidgets);
+  });
+
+  testWidgets('needs action is absent when no fact exists', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 2200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final summary = demoSummary;
+    await tester.pumpWidget(
+      _app(
+        X10Home(
+          gateway: FakeHomeGateway(
+            summary: HomeSummary(
+              currencyCode: summary.currencyCode,
+              month: summary.month,
+              monthDay: summary.monthDay,
+              monthDays: summary.monthDays,
+              inboxCount: 0,
+              repeatingCount: 0,
+              accountCount: 1,
+              netWorthSeries: const <HomeSeriesPoint>[],
+              upcoming: const <HomeUpcomingItem>[],
+            ),
+          ),
+          onInbox: () {},
+          onSettings: () {},
+          onSpending: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Needs action'), findsNothing);
   });
 
   testWidgets('the target line masks its amount when amounts are hidden', (

@@ -141,6 +141,7 @@ class _X10HomeState extends State<X10Home> {
           )
         else ...<Widget>[
           _topSection(l, summary, today),
+          ..._attention(l, summary, today),
           _quickLook(l, summary),
           _upcoming(l, summary, today),
           _thisMonth(l, summary),
@@ -239,6 +240,61 @@ class _X10HomeState extends State<X10Home> {
         ),
     };
     return text.toUpperCase();
+  }
+
+  /// SPEC 4.6: needs action first. The facts with a date or a missing step
+  /// that the read holds: Inbox items to check and the next payment due. It
+  /// is neutral and shows only the facts that exist.
+  List<Widget> _attention(
+    AppLocalizations l,
+    HomeSummary summary,
+    LocalDate today,
+  ) {
+    HomeUpcomingItem? nextDue;
+    for (final item in summary.upcoming) {
+      if ((item.amountMinor ?? 0) < 0 && item.date.compareTo(today) >= 0) {
+        nextDue = item;
+        break;
+      }
+    }
+    final inbox = summary.inboxCount > 0;
+    if (!inbox && nextDue == null) {
+      return const <Widget>[];
+    }
+    final currency = Currency.of(summary.currencyCode);
+    final tokens = context.tokens;
+    final rows = <Widget>[
+      if (inbox)
+        SelectRow(
+          name: l.x10AttentionInbox,
+          line: l.x10AttentionToCheck(summary.inboxCount),
+          semanticLabel: l.x10SpokenInbox(summary.inboxCount),
+          onTap: widget.onInbox,
+        ),
+      if (nextDue != null)
+        SelectRow(
+          name: nextDue.name,
+          line: formatDate(nextDue.date, DateStyle.short),
+          chevron: false,
+          trailing: Text(
+            formatMoney(
+              Money.fromMinor(nextDue.amountMinor!, currency),
+              sign: SignStyle.negativeOnly,
+              trimZeroFraction: true,
+            ),
+            style: AppText.bodyS.copyWith(color: tokens.textPrimary),
+          ),
+        ),
+    ];
+    return <Widget>[
+      const VSpace(Space.m),
+      GlassCard(
+        variant: GlassCardVariant.list,
+        title: l.x10AttentionTitle,
+        meta: l.x10AttentionCount(rows.length),
+        child: Column(children: rows),
+      ),
+    ];
   }
 
   Widget _hero(AppLocalizations l, HomeSummary summary) {

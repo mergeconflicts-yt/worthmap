@@ -865,8 +865,8 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   accessibility + product and finance.
 - Status (2026-12-01): X13 main number and its Home hero switch are built
   (DECISIONS `P4-HOME-MAIN-NUMBER`). X14 available breakdown is built
-  (`P4-HOME-AVAILABLE`). The attention card, the shortcut row, X10b and search
-  stay open.
+  (`P4-HOME-AVAILABLE`). The needs-action card is built (`P4-HOME-ATTENTION`);
+  the shortcut row is the Quick look card. X10b and search stay open.
 
 ### P4-19 — Search (X15)
 

@@ -827,6 +827,20 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   cost. P4-12 stores quotes with their precision, and P4-13 to P4-17 show
   value, gains and returns from these facts.
 
+### P4-HOME-ATTENTION
+
+- Decision (2026-12-01, P4-18 third part; SPEC 4.6). SCREENS X10 has no card
+  named "Needs action", so the card is defined from SPEC 4.6 only: neutral
+  facts with a date or a missing step that the Home read holds.
+- Built facts: Inbox items to check (opens X60) and the next payment due
+  (date, name, amount; informational). The card sits after the main number,
+  before Quick look, and is absent when neither fact exists.
+- Not built: low expected balance (needs a threshold the sources do not
+  define), renewals and filing dates (not in the read).
+- The shortcut row in the P4-18 contract is the Quick look card in SCREENS X10;
+  no separate row is added.
+- Files: `lib/features/home/x10_home.dart`, the X10 test and the Home golden.
+
 ### P4-HOME-AVAILABLE
 
 - Decision (2026-12-01, P4-18 second part). X14 "How [amount] adds up" is built
