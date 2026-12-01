@@ -60,6 +60,8 @@ backup":
     open.
   - P4-14 X44 holding detail (2026-12-01): the domain lots and price series,
     the read, the screen and four goldens.
+  - P4-15 X43b/c/d allocation (2026-12-01): the grouping domain, `RingChart`,
+    the screen and four goldens.
 - Absent and needed in this phase:
   - The account detail family is complete (X41, X41b, X41c, X41d, X41e,
     X41f); X40b, X46, X47, X48, X49 and X44 are built.
@@ -828,6 +830,25 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
 - Acceptance: shares use `Percent.split`; the ring and the key agree; a
   missing value makes the group Missing; goldens.
 - Evidence: widget tests, goldens. Reviewer: product and finance + design.
+- Status (2026-12-01): built.
+  - `lib/domain/investments/allocation.dart`: one grouping function for class,
+    market, sector and currency, largest first, whole percents from
+    `Percent.split`, and one Missing value makes the total and every share
+    Missing. Tests: `test/domain/investments/allocation_test.dart` (7).
+  - `lib/features/investments/x43b_allocation.dart` (`/x43b`): the Group by
+    chips, the hero, the ring, the group rows, the sector switch, the caption
+    and the Target mix row. `allocationFor` maps the prepared investments view
+    (`test/features/investments/allocation_models_test.dart`, 3). The X43
+    "Allocation" row opens it.
+  - `RingChart` (`lib/design/charts/ring_chart.dart`) and the allocation marks
+    in `ChartMark` (DECISIONS `ALLOCATION-MARKS`, `X43B-CHART`). The charts
+    gallery gains a data and an empty ring; the charts goldens are updated.
+  - Tests: `test/features/investments/x43b_allocation_test.dart` (7) plus four
+    goldens.
+  - DECISIONS `ALLOCATION-MARKS`, `X43B-GROUPS`, `X43B-CHART`,
+    `X43B-TARGET`.
+- Remaining: the ring table (`CHART-NO-TABLE`); the fund look-through waits
+  for imported fund holdings (`X43D-LOOK-THROUGH`); the target mix is v1.1.
 
 ### P4-16 — Gains, dividends, insights and glossary (X43e, X43f, X43h, X43j)
 

@@ -47,6 +47,40 @@ enum ChartMark {
   /// The one exception to the data-mark rule: the section accent, for the X43
   /// hero line only (DECISIONS `X43-HERO-LINE`). No other chart uses it.
   section,
+
+  // DESIGN 2.4: the asset-class palette, for holding badges and allocation
+  // marks only (DECISIONS `ALLOCATION-MARKS`).
+  equityEtfs,
+  stocks,
+  bonds,
+  mutualFunds,
+  cash,
+  gold,
+}
+
+/// DESIGN 2.4: the categorical palette in reading order.
+///
+/// The allocation groups and a category list take a mark by position. Colours
+/// may repeat; the name and the position identify the group, never the colour
+/// alone.
+const List<ChartMark> categoricalMarks = <ChartMark>[
+  ChartMark.rent,
+  ChartMark.groceries,
+  ChartMark.dining,
+  ChartMark.shopping,
+  ChartMark.transport,
+  ChartMark.utilities,
+  ChartMark.subscriptions,
+  ChartMark.fun,
+  ChartMark.other,
+];
+
+/// The categorical mark at [position]; the list cycles.
+ChartMark categoricalMark(int position) {
+  if (position < 0) {
+    throw ArgumentError.value(position, 'position', 'Must be zero or more');
+  }
+  return categoricalMarks[position % categoricalMarks.length];
 }
 
 /// DESIGN 7.1: the neutral chart chrome for one [ChartTone].
@@ -157,6 +191,12 @@ final class ChartColours {
         ChartMark.inCash => ColorTokensDark.dataCategoryInCash,
         ChartMark.debt => ColorTokensDark.dataDebt,
         ChartMark.section => _section,
+        ChartMark.equityEtfs => ColorTokensDark.dataAssetClassEquityEtfs,
+        ChartMark.stocks => ColorTokensDark.dataAssetClassStocks,
+        ChartMark.bonds => ColorTokensDark.dataAssetClassBonds,
+        ChartMark.mutualFunds => ColorTokensDark.dataAssetClassMutualFunds,
+        ChartMark.cash => ColorTokensDark.dataAssetClassCash,
+        ChartMark.gold => ColorTokensDark.dataAssetClassGold,
       };
     }
     return switch (mark) {
@@ -181,6 +221,12 @@ final class ChartColours {
       ChartMark.inCash => ColorTokensLight.dataCategoryInCashMark,
       ChartMark.debt => ColorTokensLight.dataDebtMark,
       ChartMark.section => _section,
+      ChartMark.equityEtfs => ColorTokensLight.dataAssetClassEquityEtfsMark,
+      ChartMark.stocks => ColorTokensLight.dataAssetClassStocksMark,
+      ChartMark.bonds => ColorTokensLight.dataAssetClassBondsMark,
+      ChartMark.mutualFunds => ColorTokensLight.dataAssetClassMutualFundsMark,
+      ChartMark.cash => ColorTokensLight.dataAssetClassCashMark,
+      ChartMark.gold => ColorTokensLight.dataAssetClassGoldMark,
     };
   }
 }
