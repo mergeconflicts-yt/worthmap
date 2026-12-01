@@ -6,6 +6,7 @@ import '../charts/bubble_pack.dart';
 import '../charts/chart_frame.dart';
 import '../charts/chart_tone.dart';
 import '../charts/period_bar_chart.dart';
+import '../charts/ring_chart.dart';
 import '../charts/ring_meter.dart';
 import '../charts/split_bar.dart';
 import '../charts/step_chart.dart';
@@ -69,6 +70,29 @@ class ChartsGallery extends StatelessWidget {
       name: 'Wants',
       amount: _usd(1050),
       mark: ChartMark.wants,
+    ),
+  ];
+
+  static final List<RingSlice> _slices = <RingSlice>[
+    RingSlice(
+      name: 'Equity ETFs',
+      value: _usd(48200),
+      mark: ChartMark.equityEtfs,
+    ),
+    RingSlice(
+      name: 'Stocks',
+      value: _usd(47400),
+      mark: ChartMark.stocks,
+    ),
+    RingSlice(
+      name: 'Bonds',
+      value: _usd(15000),
+      mark: ChartMark.bonds,
+    ),
+    RingSlice(
+      name: 'Cash',
+      value: _usd(6000),
+      mark: ChartMark.cash,
     ),
   ];
 
@@ -197,6 +221,25 @@ class ChartsGallery extends StatelessWidget {
             const VSpace(Space.xxl),
             const _Heading('SplitBar · empty'),
             _emptySplit(),
+            const VSpace(Space.xxl),
+            const _Heading('RingChart'),
+            RingChart(
+              title: 'By class',
+              period: 'share of value',
+              slices: _slices,
+              centreValue: r'$129,800',
+              centreLabel: '4 groups',
+            ),
+            const VSpace(Space.xxl),
+            const _Heading('RingChart · empty'),
+            const RingChart(
+              title: 'By class',
+              period: 'share of value',
+              slices: <RingSlice>[],
+              centreValue: r'$0',
+              centreLabel: '0 groups',
+              emptyLabel: 'None recorded',
+            ),
             const VSpace(Space.xxl),
             const _Heading('BillingStrip'),
             BillingStrip(

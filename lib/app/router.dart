@@ -24,6 +24,7 @@ import 'package:go_router/go_router.dart';
 import '../core/money.dart';
 import '../data/speech/speech.dart';
 import '../design/design.dart';
+import '../domain/investments/allocation.dart';
 import '../domain/numbers/net_worth_bridge.dart';
 import '../features/accounts/account_detail_models.dart';
 import '../features/accounts/account_draft.dart';
@@ -62,6 +63,7 @@ import '../features/inbox/inbox_models.dart';
 import '../features/inbox/x60_inbox.dart';
 import '../features/investments/returns_models.dart';
 import '../features/investments/x43_investments.dart';
+import '../features/investments/x43b_allocation.dart';
 import '../features/investments/x43g_returns.dart';
 import '../features/investments/x44_holding.dart';
 import '../features/investments/x89_offline_prices.dart';
@@ -132,6 +134,7 @@ enum AppRoute {
   spending('/x30', 'X30'),
   wealth('/x40', 'X40'),
   investments('/x43', 'X43'),
+  allocation('/x43b', 'X43b'),
   returns('/x43g', 'X43g'),
   holdingDetail('/x44', 'X44'),
   offlinePrices('/x89', 'X89'),
@@ -186,6 +189,14 @@ enum RouterLogEvent {
   tabReselect,
   galleryOpened,
 }
+
+/// X43b: the group control from the route, Class by default.
+AllocationGrouping _allocationGrouping(String? value) => switch (value) {
+      'market' => AllocationGrouping.market,
+      'sector' => AllocationGrouping.sector,
+      'currency' => AllocationGrouping.currency,
+      _ => AllocationGrouping.assetClass,
+    };
 
 /// Builds the Phase 1 router. [screens] supplies the widget builders so the
 /// router stays free of feature imports (T10 fills them).
@@ -766,6 +777,9 @@ final class ContourRouter {
               onOpenHolding: (String id) => context.push(
                 '${AppRoute.holdingDetail.path}?holding=$id',
               ),
+              onOpenAllocation: () => context.push(
+                '${AppRoute.allocation.path}?group=class',
+              ),
             ),
           ),
         ),
@@ -777,6 +791,20 @@ final class ContourRouter {
             X44Holding(
               gateway: _holdingDetail,
               holdingId: state.uri.queryParameters['holding'] ?? '',
+              onBack: () => _closeOrHome(context),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoute.allocation.path,
+          name: AppRoute.allocation.screenId,
+          builder: (context, state) => _screenScaffold(
+            AppRoute.allocation,
+            X43bAllocation(
+              gateway: _portfolio,
+              grouping: _allocationGrouping(
+                state.uri.queryParameters['group'],
+              ),
               onBack: () => _closeOrHome(context),
             ),
           ),

@@ -558,6 +558,68 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
     grant link. The X49 grant is on the account and the security; a link from
     a holding to its grant is a specification task. Recorded as
     `X44-NEXT-VEST`.
+### ALLOCATION-MARKS
+
+- Decision (2026-12-01, P4-15; DESIGN 2.4, 7.2). The new ring needs a colour
+  per group, and the design system had no ring and no allocation marks:
+  - `ChartMark` gains the six asset-class marks (`equityEtfs`, `stocks`,
+    `bonds`, `mutualFunds`, `cash`, `gold`), mapped to the existing
+    `data.assetClass` tokens (Dark value and Light mark value). DESIGN 2.4
+    assigns that palette to "allocation marks", so no colour is invented.
+  - `categoricalMarks` and `categoricalMark(position)` expose the categorical
+    palette of DESIGN 2.4 in reading order. Market, sector and currency groups
+    take a mark by position; a colour may repeat.
+- Every group row and key row names the group, so colour is never the only
+  signal. The class grouping uses the class palette; the other groupings use
+  the categorical order.
+
+### X43B-GROUPS
+
+- Decision (2026-12-01, P4-15; SPEC 6.7; SCREENS X43b–X43d). One grouping
+  function serves the three screens:
+  - Class uses the security `assetClass`; cash is its own group.
+  - Market uses the recorded venue (`exchange`). Cash has no venue, so it is
+    the "Cash" group (SCREENS X43b).
+  - Sector keeps single stocks only and groups by the recorded sector. A stock
+    with no recorded sector joins "Not recorded". A fund, ETF, bond, gold or
+    cash row is never split into inner sectors: those holdings are not
+    recorded (SCREENS X43d). The "Include what is inside funds" switch stays
+    off; when it is on, the screen states that fund holdings are not recorded
+    and the groups do not change (DECISION-PENDING: `X43D-LOOK-THROUGH`).
+  - Currency uses the security currency; a cash row uses its account currency.
+- Ordering: largest value first; equal values by key; a Missing value last.
+  Shares come from `Percent.split` at whole percents, so the key adds to
+  exactly 100%. One Missing group makes the total and every share Missing
+  (SPEC 4.3); a group never shows 0 for an unknown value.
+- Files: `lib/domain/investments/allocation.dart`, tests in
+  `test/domain/investments/allocation_test.dart` (7) and
+  `test/features/investments/allocation_models_test.dart` (3).
+
+### X43B-CHART
+
+- Decision (2026-12-01, P4-15; SCREENS X43b; DESIGN 7.1, 7.2). No ring or
+  donut exists in the chart library, so `RingChart`
+  (`lib/design/charts/ring_chart.dart`) is added and follows DESIGN 7.1:
+  - Segments start at the top and read clockwise, largest first, with a 3 px
+    gap. The track is `surface.track`; the mark comes from the slice's
+    `ChartMark`. No glow, no gradient.
+  - The centre carries the total and the group count at normal text scale. At
+    1.3 and above the two figures move below the ring, because the opening
+    cannot hold them (DESIGN 7.1 scalable text).
+  - The key below the ring names each group and its whole-percent share.
+  - One accessible label with the exact values; `ChartFrame(preview: true)`,
+    so there is no table (`CHART-NO-TABLE`). SCREENS X43b also shows a table
+    under the ring; it is not built for the same reason.
+  - Hidden state masks the centre amount; the names and shares stay.
+- The chart is in the charts gallery with a data and an empty example, and the
+  charts goldens are regenerated.
+
+### X43B-TARGET
+
+- Decision (2026-12-01, P4-15; SCREENS X43b; `G09`). The "Target mix" row
+  shows "Not set". A target record and the per-group difference belong to
+  goals, which stay v1.1 (`CLOSED-G09-EXPECTED`). The caption states what a
+  set target would show.
 
 ### X43-VIEWS
 
