@@ -204,4 +204,41 @@ void main() {
       NetWorthPartsMissing.scope,
     );
   });
+
+  test('prepareNetWorthBridge returns the bridge when the parts add up', () {
+    final opening = _snap(<SnapshotItem>[
+      _cash(nativeMinor: 100000),
+    ]);
+    final closing = _snap(<SnapshotItem>[
+      _cash(nativeMinor: 120000),
+    ]);
+    final result = prepareNetWorthBridge(
+      opening: opening,
+      closing: closing,
+      flows: <String, ItemFlow>{
+        'cash': ItemFlow(external: _money(200), transfer: Money.zero(_usd)),
+      },
+    );
+    expect(result, isA<NetWorthBridgeAvailable>());
+    final bridge = (result as NetWorthBridgeAvailable).bridge;
+    expect(bridge.kept.minor, 20000);
+    expect(bridge.change.minor, 20000);
+    expect(bridge.addsUp, isTrue);
+  });
+
+  test('a scope gap maps to a Missing Markets part', () {
+    final result = prepareNetWorthBridge(
+      opening: _snap(<SnapshotItem>[_cash(nativeMinor: 100000)]),
+      closing: _snap(<SnapshotItem>[
+        _cash(nativeMinor: 100000),
+        _holding(quantity: '1', price: '100', mainMinor: 10000),
+      ]),
+      flows: const <String, ItemFlow>{},
+    );
+    expect(result, isA<NetWorthBridgeIsMissing>());
+    expect(
+      (result as NetWorthBridgeIsMissing).reason,
+      NetWorthBridgeMissing.markets,
+    );
+  });
 }

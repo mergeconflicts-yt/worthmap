@@ -888,8 +888,17 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   Markets and Currency. A quantity change makes Markets Missing; a change with
   no flow makes Values Missing; an item on one side only makes the scope
   Missing. Tests: `test/domain/numbers/net_worth_parts_test.dart` (7).
-- Not built: the per-item flow read (external and transfer amounts from the
-  ledger) and the X40b change card.
+- Built (2026-12-01): the flow read and the bridge preparation.
+  `lib/app/net_worth_flow_gateway.dart` sums per account the external and
+  transfer amounts in the period from the ledger (transfer, loanIn and
+  saleProceeds are transfers; income, spending, refunds and fees are external;
+  a foreign-account flow is left out so its Values stays Missing). Tests:
+  `test/app/net_worth_flow_gateway_test.dart` (3).
+  `prepareNetWorthBridge` composes two snapshots and the flows into the
+  validated bridge; tests in `test/domain/numbers/net_worth_parts_test.dart`
+  (9 now).
+- Not built: the app composition that takes the two snapshots (month start and
+  today) and the flows, and the X40b change card.
 - Files: `lib/domain/numbers/net_worth_bridge.dart`,
   `lib/domain/numbers/net_worth_snapshot.dart`,
   `lib/domain/numbers/net_worth_parts.dart`, `lib/app/net_worth_snapshot.dart`

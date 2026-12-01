@@ -226,6 +226,36 @@ NetWorthBridgeResult bridgeFromParts({
   );
 }
 
+/// The bridge from two snapshots and the per-item flows.
+NetWorthBridgeResult prepareNetWorthBridge({
+  required NetWorthSnapshot opening,
+  required NetWorthSnapshot closing,
+  required Map<String, ItemFlow> flows,
+}) {
+  final parts = calculateNetWorthParts(
+    opening: opening,
+    closing: closing,
+    flowFor: (id) => flows[id],
+  );
+  if (parts is NetWorthPartsIsMissing) {
+    return NetWorthBridgeIsMissing(
+      switch (parts.reason) {
+        NetWorthPartsMissing.kept => NetWorthBridgeMissing.kept,
+        NetWorthPartsMissing.markets ||
+        NetWorthPartsMissing.scope =>
+          NetWorthBridgeMissing.markets,
+        NetWorthPartsMissing.currency => NetWorthBridgeMissing.currency,
+        NetWorthPartsMissing.valuesPart => NetWorthBridgeMissing.valuesPart,
+      },
+    );
+  }
+  return bridgeFromParts(
+    opening: opening,
+    closing: closing,
+    parts: (parts as NetWorthPartsAvailable).parts,
+  );
+}
+
 /// The change as a share of the opening net worth, for the card.
 Percent? bridgeShare(NetWorthSnapshot opening, NetWorthSnapshot closing) {
   if (opening.totalMinor == null || closing.totalMinor == null) {
