@@ -827,6 +827,27 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   cost. P4-12 stores quotes with their precision, and P4-13 to P4-17 show
   value, gains and returns from these facts.
 
+### P4-HOME-AVAILABLE
+
+- Decision (2026-12-01, P4-18 second part). X14 "How [amount] adds up" is built
+  as a sheet over Home. It opens from the hero when Available until is the main
+  number; the hero is one tap target (no second add control).
+- Content: the available amount, the line "Cash you can use, [cash], less
+  [due] due before [date]", a SplitBar of Available and Due, a card per cash
+  account (name, institution, balance), a card of the due items (date, name,
+  amount) and the factual caption.
+- The Home read gains `cashAccounts` (the liquid accounts with their balance)
+  for the cash card. The due list uses the existing `upcoming` items; the
+  window is 30 days until the next income date exists (`X10-DUE-BASIS`).
+- Amounts in the sheet keep cents (a payment total), unlike the Home hero,
+  which shows whole amounts. Missing stays Missing, never zero.
+- The sheet writes nothing and has one filled action, Done.
+- Goldens: `screens_x14_available` (light, dark, 1.0 and 2.0).
+- Files: `lib/features/home/x14_available.dart`,
+  `lib/features/home/home_models.dart`, `lib/app/home_gateway.dart`,
+  `lib/features/home/x10_home.dart`, `lib/features/home/home_host.dart`,
+  `lib/app/router.dart`, the X10/X14 tests and the golden.
+
 ### P4-HOME-MAIN-NUMBER
 
 - Decision (2026-12-01, P4-18 first part). X13 "Main number on Home" is built

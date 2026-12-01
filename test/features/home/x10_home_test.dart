@@ -196,6 +196,31 @@ void main() {
     expect(find.text('NET WORTH'), findsNothing);
   });
 
+  testWidgets('the available hero opens X14', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 2200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    var opened = 0;
+    await tester.pumpWidget(
+      _app(
+        X10Home(
+          gateway: const FakeHomeGateway(),
+          onInbox: () {},
+          onSettings: () {},
+          onSpending: () {},
+          mainNumber: HomeMainNumber.availableUntil,
+          onAvailable: () => opened += 1,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('AVAILABLE UNTIL'), findsOneWidget);
+    await tester.tap(find.textContaining('19,017'));
+    await tester.pumpAndSettle();
+
+    expect(opened, 1);
+  });
+
   testWidgets('the target line masks its amount when amounts are hidden', (
     tester,
   ) async {

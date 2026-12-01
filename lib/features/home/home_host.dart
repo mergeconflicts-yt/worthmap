@@ -23,6 +23,7 @@ class HomeHost extends StatelessWidget {
     this.onInvestments,
     this.onSubscriptions,
     this.onFirstEmpty,
+    this.onAvailable,
     this.mainNumber = defaultHomeMainNumber,
     super.key,
   });
@@ -44,6 +45,9 @@ class HomeHost extends StatelessWidget {
   /// SPEC 4.4: the Home hero number.
   final HomeMainNumber mainNumber;
 
+  /// X14: opens the available breakdown from the hero.
+  final VoidCallback? onAvailable;
+
   @override
   Widget build(BuildContext context) {
     return X10Home(
@@ -56,6 +60,7 @@ class HomeHost extends StatelessWidget {
       onInvestments: onInvestments,
       onSubscriptions: onSubscriptions,
       onFirstEmpty: onFirstEmpty,
+      onAvailable: onAvailable,
       mainNumber: mainNumber,
     );
   }

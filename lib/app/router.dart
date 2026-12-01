@@ -53,6 +53,7 @@ import '../features/home/home_main_number.dart';
 import '../features/home/home_models.dart';
 import '../features/home/x03_home_first.dart';
 import '../features/home/x13_main_number.dart';
+import '../features/home/x14_available.dart';
 import '../features/import/import_models.dart';
 import '../features/import/x63_import.dart';
 import '../features/inbox/inbox_models.dart';
@@ -474,6 +475,7 @@ final class ContourRouter {
                       // DECISIONS HOME-EMPTY: an empty Home offers the Add
                       // chooser once per app session, then reloads.
                       onFirstEmpty: () => _promptFirstItem(context),
+                      onAvailable: () => _openAvailable(context),
                     ),
                   ),
           ),
@@ -1238,6 +1240,25 @@ final class ContourRouter {
     }
     _homeMainNumber.value = chosen;
     await _onHomeMainNumberChanged?.call(chosen);
+  }
+
+  /// X14: the available breakdown. Reads the summary again so the sheet shows
+  /// the same numbers as the current Home.
+  Future<void> _openAvailable(BuildContext context) async {
+    HomeSummary? summary;
+    try {
+      summary = await _home?.load();
+    } on Object {
+      summary = null;
+    }
+    if (summary == null || !context.mounted) {
+      return;
+    }
+    await showAvailableSheet(
+      context,
+      summary: summary,
+      today: paymentToday(),
+    );
   }
 
   /// HOME-EMPTY: the Add chooser on the first Home load with no record. It

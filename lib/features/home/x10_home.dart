@@ -30,6 +30,7 @@ class X10Home extends StatefulWidget {
     this.onInvestments,
     this.onSubscriptions,
     this.onFirstEmpty,
+    this.onAvailable,
     this.mainNumber = defaultHomeMainNumber,
     this.today,
     super.key,
@@ -54,6 +55,10 @@ class X10Home extends StatefulWidget {
 
   /// SPEC 4.4, SCREENS X13: the number in the hero.
   final HomeMainNumber mainNumber;
+
+  /// X14: opens the available breakdown from the hero when Available until is
+  /// the main number.
+  final VoidCallback? onAvailable;
 
   /// The date line date. Null reads the local clock at the app boundary.
   final LocalDate? today;
@@ -206,13 +211,22 @@ class _X10HomeState extends State<X10Home> {
         ),
       HomeMainNumber.netWorth => (summary.netWorthMinor, null),
     };
-    return ObHero(
+    final hero = ObHero(
       value: value == null
           ? ValueSpec.missing(l.wealthMissing)
           : ValueSpec.real(_whole(Money.fromMinor(value, currency))),
       contextLine: line,
       minFontSize: 28,
     );
+    final onAvailable = widget.onAvailable;
+    if (widget.mainNumber == HomeMainNumber.availableUntil &&
+        onAvailable != null) {
+      return AppInteraction(
+        onActivated: onAvailable,
+        child: hero,
+      );
+    }
+    return hero;
   }
 
   String _kicker(AppLocalizations l, LocalDate today) {

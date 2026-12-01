@@ -51,6 +51,20 @@ final HomeSummary demoSummary = HomeSummary(
   inboxCount: 12,
   repeatingCount: 7,
   accountCount: 4,
+  cashAccounts: const <HomeCashAccount>[
+    HomeCashAccount(
+      id: 'account-1',
+      name: 'Checking',
+      institution: 'First Bank',
+      balanceMinor: 645000,
+    ),
+    HomeCashAccount(
+      id: 'account-2',
+      name: 'Savings',
+      institution: 'Harbor Bank',
+      balanceMinor: 1500000,
+    ),
+  ],
   upcoming: <HomeUpcomingItem>[
     HomeUpcomingItem(
       date: LocalDate(2026, 10, 18),

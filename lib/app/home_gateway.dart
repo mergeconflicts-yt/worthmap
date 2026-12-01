@@ -73,6 +73,7 @@ final class SqlHomeGateway implements HomeGateway {
     var cardCount = 0;
     String? cardName;
     String? cardAccountId;
+    final cashAccounts = <HomeCashAccount>[];
     for (final account in accountRows) {
       final balance = await accounts.balanceAt(
         accountId: account.id,
@@ -95,6 +96,14 @@ final class SqlHomeGateway implements HomeGateway {
         } else {
           cash += minor;
         }
+        cashAccounts.add(
+          HomeCashAccount(
+            id: account.id,
+            name: account.name,
+            institution: account.institution,
+            balanceMinor: minor,
+          ),
+        );
       }
       if (account.isLiability) {
         cardCount++;
@@ -250,6 +259,7 @@ final class SqlHomeGateway implements HomeGateway {
             kind: row.kind,
           ),
       ],
+      cashAccounts: cashAccounts,
       incomeSplit: moneyIn == null || spent == null || invested == null
           ? null
           : HomeIncomeSplit(

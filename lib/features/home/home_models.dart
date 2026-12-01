@@ -35,6 +35,23 @@ final class HomeUpcomingItem {
   final String kind;
 }
 
+/// One cash account in the available breakdown (SCREENS X14).
+final class HomeCashAccount {
+  const HomeCashAccount({
+    required this.id,
+    required this.name,
+    this.institution,
+    this.balanceMinor,
+  });
+
+  final String id;
+  final String name;
+  final String? institution;
+
+  /// The balance in the main currency, or null when Missing.
+  final int? balanceMinor;
+}
+
 /// The parts of this month's money that can be read today.
 ///
 /// Needs and Wants need the category tag, which the schema does not store yet
@@ -105,6 +122,7 @@ final class HomeSummary {
     this.used,
     this.monthGone,
     this.incomeSplit,
+    this.cashAccounts = const <HomeCashAccount>[],
   });
 
   final String currencyCode;
@@ -151,6 +169,9 @@ final class HomeSummary {
   final int accountCount;
   final List<HomeUpcomingItem> upcoming;
   final HomeIncomeSplit? incomeSplit;
+
+  /// SCREENS X14: the accounts marked as cash you can use.
+  final List<HomeCashAccount> cashAccounts;
 }
 
 /// The payment total due in the read window: the sum of the negative upcoming
