@@ -102,7 +102,7 @@ These goals come before every other feature. If a feature makes use or input har
 
 | TASK | MAXIMUM |
 |---|---|
-| Add a typical expense (amount, category, today) | 3 taps or 1 voice sentence, under 5 seconds |
+| Add a typical expense (amount, category, today) | 4 taps or 1 voice sentence, under 5 seconds |
 | Add an expense from a QR receipt | 2 taps |
 | Import a monthly bank file the second time (saved layout) | 4 taps from the share sheet to "Sent to the Inbox" |
 | Confirm a vest event | 2 taps |
@@ -332,7 +332,7 @@ Order on Home and at the top of each category screen: consequence first, then fr
 
 | CURRENT TAB | TAP ON ADD |
 |---|---|
-| Home, Spending | Expense form (X20AddExpense) |
+| Home, Spending | Chooser (X29AddChooser): Account, Expense, Income, Transfer, Import a file |
 | Wealth | Chooser (X29AddChooser): Something you own or owe first, then Expense, Income, Transfer, Import a file |
 | Plan > Goals | Chooser, A goal first |
 | Plan > Protect | Chooser, A policy first |
@@ -366,7 +366,7 @@ Order on Home and at the top of each category screen: consequence first, then fr
 - Add context. The tab bar Add follows 5.3. A screen that knows a narrower context overrides its tab default for its own Add:
   - Repeating (X34) and a repeating detail (X35): the schedule editor (C02).
   - A calendar day sheet (X51): a payment form dated to that day; the repeating choice inside the form is explicit and opens C02 only after that choice.
-  - Home and the Spending root: the expense form. Wealth, Goals and Protect: the chooser with the context option first (5.3). Plan > Tax (v1.2): the repeating option first.
+  - Wealth, Goals and Protect: the chooser with the context option first (5.3). Plan > Tax (v1.2): the repeating option first.
   - A screen without the tab bar has at most one header add action, with the same context rule. No screen shows two add controls.
 - Long-press Add starts voice input in the payment form on every screen that shows the Add control, including Repeating. The override changes the tap only.
 - Disabled entries. A feature that is not released, not available on the platform or not permitted is absent from navigation, the Add chooser, deep links and shortcuts. A direct link to an unavailable target returns to the nearest available parent with a factual status; it never enables the feature (shared contract 6).
@@ -439,7 +439,7 @@ All sources feed the Inbox (voice and manual: the form). Use the highest availab
 | 1. Automatic (0 taps) | Repeating payments, vests, value methods, public symbols/prices/details; Android notifications (8.13), FinanceKit (8.14), watched folder (8.15) | v1: first four. v1.1: rest |
 | 2. One tap (1–2) | Shared statement (PDF, CSV, Excel, bank formats), QR receipt, receipt photo, holdings screenshot; payslip, loan statement, policy | v1; last three v1.1 |
 | 3. One sentence | Voice (8.10), quick add (8.3) | v1 |
-| 4. Form (~3 taps) | Amount-first form, smart defaults | v1 |
+| 4. Form (~4 taps) | Amount-first form, smart defaults | v1 |
 
 ### 8.2 Enter once, use everywhere
 
