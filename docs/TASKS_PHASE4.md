@@ -864,8 +864,8 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
 - Acceptance: dividend totals equal the recorded and expected rows; the
   glossary labels match SPEC 4.5; goldens.
 - Evidence: widget tests, goldens. Reviewer: product and finance + design.
-- Status (2026-12-01, first part): X43e and X43j are built; X43f and X43h
-  stay open (DECISIONS `P4-16-SLICE`).
+- Status (2026-12-02, second part): X43e, X43f and X43j are built; X43h
+  stays open (DECISIONS `P4-16-SLICE`).
   - Domain: `investedInMain` returns one `SaleGain` per sale;
     `investmentFlowTotals` gives dividends and fees for the year and all
     time. Tests: `test/domain/investments/sale_ledger_test.dart` (5).
@@ -880,9 +880,17 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
     with the open period (one X43e widget test).
   - `GainBars` in the charts gallery; the charts goldens are updated.
   - DECISIONS `X43E-GAINS`, `X43J-GLOSSARY`, `P4-16-SLICE`.
-- Remaining: X43f needs the expected-dividend rule (`X43F-DIVIDEND-EXPECTED`)
-  and a dividend calendar chart; X43h needs the currency-effect and
-  money-added reads (`X43H-CURRENCY-EFFECT`, `X43H-MONEY-ADDED`).
+  - X43f (`lib/features/investments/x43f_dividends.dart`, `/x43f`): the hero,
+    the eighteen-month calendar, the holdings with the yield on cost and the
+    estimate caption. The expected month repeats last year's amount
+    (`X43F-DIVIDEND-EXPECTED`). `DividendCalendar` in the charts gallery.
+    Tests: `test/domain/investments/dividends_test.dart` (6),
+    `test/features/investments/dividends_gateway_test.dart` (3),
+    `test/features/investments/x43f_dividends_test.dart` (5) plus four
+    goldens. DECISIONS `X43F-DIVIDENDS`.
+- Remaining: X43h needs the currency-effect and money-added reads
+  (`X43H-CURRENCY-EFFECT`, `X43H-MONEY-ADDED`); a dividend schedule and the
+  tax table (X58) stay v1.1 and v1.2.
 
 ### P4-17 — Returns (X43g)
 

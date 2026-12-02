@@ -27,6 +27,7 @@ Section sectionForRoute(AppRoute route) {
     AppRoute.holdingDetail ||
     AppRoute.allocation ||
     AppRoute.gains ||
+    AppRoute.dividends ||
     AppRoute.addAsset ||
     AppRoute.accountEditor ||
     AppRoute.accountDetail ||

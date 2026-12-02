@@ -913,6 +913,10 @@ final class AppComposition {
       today: () => today,
       portfolioValue: () async => (await portfolioGateway.load())?.value,
     );
+    final dividendsGateway = SqlDividendsGateway(
+      portfolio: PortfolioRepository(db: db, clockUtc: clockUtc),
+      today: () => today,
+    );
     final cashFlowGateway = SqlCashFlowGateway(
       accounts: accounts,
       occurrences: occurrences,
@@ -957,6 +961,7 @@ final class AppComposition {
       portfolio: portfolioGateway,
       holdingDetail: holdingDetailGateway,
       gains: gainsGateway,
+      dividends: dividendsGateway,
       equity: equityGateway,
       accountDrafts: SqlAccountDraftStore(drafts: drafts, newId: nextId),
       payments: paymentsGateway,

@@ -670,16 +670,53 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 - Decision (2026-12-01). P4-16 lands in parts on `main` (owner's instruction
   for this session). First part: X43e and X43j, above.
 - Still open and recorded, not invented:
-  - **X43f Dividends.** It needs a dividend calendar chart and the
-    expected-dividend rule. SCREENS defines the estimate ("repeat last year's
-    dates and amounts"), but SPEC has no dividend-schedule rule. The screen
-    stays unbuilt until a decision records the estimate basis
-    (`X43F-DIVIDEND-EXPECTED`).
+  - **X43f Dividends.** Built on 2026-12-02 (`X43F-DIVIDENDS`,
+    `X43F-DIVIDEND-EXPECTED`).
   - **X43h Investment insights.** Top movers, largest holding, fees and lots
     are available. The currency effect, the money added each month and the
     corporate-action totals need their own reads (`X43H-CURRENCY-EFFECT`,
     `X43H-MONEY-ADDED`). The screen stays unbuilt until those reads have a
     definition.
+
+### X43F-DIVIDEND-EXPECTED
+
+- Decision (2026-12-02, P4-16; SCREENS X43f). An expected dividend repeats
+  the recorded dividend of the same month one year earlier, at that amount.
+  SCREENS X43f states this rule; SPEC 4.5 defines a dividend but no forecast.
+  The screen marks every expected month and total "Expected, Est." and says
+  the estimate is an estimate.
+- Consequences. The calendar shows twelve received months and six expected
+  months. An expected month with no earlier dividend carries no amount; it is
+  not a zero. A recorded dividend in another currency without a dated rate
+  makes the totals Missing (SPEC 4.3). Dividends are after withholding tax
+  (SPEC 4.5); the withholding itself is stored separately and is not shown.
+- The rule changes only when a dividend schedule exists. Then the expected
+  months come from the schedule, and this decision is replaced.
+- Open: `X43F-DIVIDEND-EXPECTED` is closed by this rule for v1.
+
+### X43F-DIVIDENDS
+
+- Decision (2026-12-02, P4-16; SPEC 4.5; SCREENS X43f). X43f is built:
+  - Hero: the recorded dividends of the year; the line names the holdings,
+    the last twelve months and the next six months (Expected, Est.).
+  - Dividend calendar: one cell a month, solid bar when received, dashed when
+    expected, the amount under the bar and an en dash for a month with none.
+    The component is `DividendCalendar` (`lib/design/charts/`), with one
+    spoken label and no table (`CHART-NO-TABLE`).
+  - By holding: the recorded dividends of the year and the yield on cost
+    (dividends ÷ invested, SPEC 4.5).
+  - Caption: the estimate rule, and "Dividends are after withholding tax."
+- Domain: `dividendsSummary` and `yieldOnCost` in
+  `lib/domain/investments/dividends.dart`; tests
+  `test/domain/investments/dividends_test.dart` (6). The rate lookup takes the
+  security id, because each holding has its own FX history.
+- Read: `prepareDividends` and `SqlDividendsGateway` in
+  `lib/app/portfolio_gateway.dart`; tests
+  `test/features/investments/dividends_gateway_test.dart` (3).
+- Screen: `lib/features/investments/x43f_dividends.dart`, route `/x43f`, the
+  X43 "Dividends" row, four goldens.
+- Not built: a dividend schedule and its Inbox items (v1.1); the tax table
+  (X58, v1.2); a per-holding calendar.
 
 ### X43-VIEWS
 

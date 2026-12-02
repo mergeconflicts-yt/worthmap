@@ -1,3 +1,4 @@
+import 'package:contour/core/dates.dart';
 import 'package:contour/core/money.dart';
 import 'package:flutter/widgets.dart';
 
@@ -5,6 +6,7 @@ import '../charts/billing_strip.dart';
 import '../charts/bubble_pack.dart';
 import '../charts/chart_frame.dart';
 import '../charts/chart_tone.dart';
+import '../charts/dividend_calendar.dart';
 import '../charts/gain_bars.dart';
 import '../charts/period_bar_chart.dart';
 import '../charts/ring_chart.dart';
@@ -102,6 +104,39 @@ class ChartsGallery extends StatelessWidget {
     GainBar(label: 'NVDA', amount: _usd(9300)),
     GainBar(label: 'AAPL', amount: _usd(3100)),
     GainBar(label: 'BND', amount: _usd(-600)),
+  ];
+
+  static final List<DividendCell> _dividendCells = <DividendCell>[
+    DividendCell(
+      month: LocalDate(2026, 11, 1),
+      amount: null,
+      expected: false,
+    ),
+    DividendCell(
+      month: LocalDate(2026, 12, 1),
+      amount: _usd(170),
+      expected: false,
+    ),
+    DividendCell(
+      month: LocalDate(2027, 1, 1),
+      amount: null,
+      expected: true,
+    ),
+    DividendCell(
+      month: LocalDate(2027, 2, 1),
+      amount: _usd(95),
+      expected: true,
+    ),
+    DividendCell(
+      month: LocalDate(2027, 3, 1),
+      amount: _usd(45),
+      expected: true,
+    ),
+    DividendCell(
+      month: LocalDate(2027, 4, 1),
+      amount: null,
+      expected: true,
+    ),
   ];
 
   static final List<BillingMark> _billing = <BillingMark>[
@@ -261,6 +296,21 @@ class ChartsGallery extends StatelessWidget {
               title: 'Unrealised, by holding',
               period: 'in 2026',
               bars: <GainBar>[],
+              emptyLabel: 'None recorded',
+            ),
+            const VSpace(Space.xxl),
+            const _Heading('DividendCalendar'),
+            DividendCalendar(
+              title: 'Dividend calendar',
+              period: '18 months',
+              cells: _dividendCells,
+            ),
+            const VSpace(Space.xxl),
+            const _Heading('DividendCalendar · empty'),
+            const DividendCalendar(
+              title: 'Dividend calendar',
+              period: '18 months',
+              cells: <DividendCell>[],
               emptyLabel: 'None recorded',
             ),
             const VSpace(Space.xxl),

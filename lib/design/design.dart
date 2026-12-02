@@ -8,6 +8,7 @@ export 'charts/bubble_pack.dart';
 export 'charts/chart_frame.dart';
 export 'charts/chart_tone.dart';
 export 'charts/chart_values.dart';
+export 'charts/dividend_calendar.dart';
 export 'charts/gain_bars.dart';
 export 'charts/glyph_timeline.dart';
 export 'charts/multi_line_chart.dart';

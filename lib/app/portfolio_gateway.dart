@@ -24,6 +24,7 @@ import '../data/repositories/occurrences.dart';
 import '../data/repositories/portfolio.dart';
 import '../data/repositories/prices.dart';
 import '../data/repositories/schedules.dart';
+import '../domain/investments/dividends.dart';
 import '../domain/investments/holding_detail.dart';
 import '../domain/investments/invested.dart';
 import '../domain/investments/position.dart';
@@ -31,6 +32,7 @@ import '../domain/investments/valuation.dart';
 import '../domain/periods/period_math.dart';
 import '../domain/periods/period_range.dart';
 import '../domain/prices/exchange_rate.dart';
+import '../features/investments/dividend_models.dart';
 import '../features/investments/gains_models.dart';
 import '../features/investments/holding_detail_models.dart';
 import '../features/investments/portfolio_models.dart';
@@ -1079,6 +1081,111 @@ final class SqlGainsGateway implements GainsGateway {
       today: today,
       rows: rows,
       portfolioValue: await _portfolioValue(),
+    );
+  }
+}
+
+/// X43f (SPEC 4.5; SCREENS X43f): the dividends read, or null when it is not
+/// available.
+abstract interface class DividendsGateway {
+  Future<DividendsView?> load();
+}
+
+/// The release default until the vault composition supplies the read.
+final class UnavailableDividendsGateway implements DividendsGateway {
+  const UnavailableDividendsGateway();
+
+  @override
+  Future<DividendsView?> load() async => null;
+}
+
+/// X43f: builds the dividends view from the holding rows.
+///
+/// The monthly totals and the estimate come from `dividendsSummary`; the
+/// holdings keep their recorded dividends and their yield on cost. A holding
+/// with no recorded dividend in the year is not listed.
+DividendsView prepareDividends({
+  required Currency mainCurrency,
+  required LocalDate today,
+  required List<PortfolioHoldingRead> rows,
+}) {
+  final transactions = <InvestmentTransaction>[];
+  final investedBySecurity = <String, Money?>{};
+  final fxBySecurity = <String, List<FxRateRow>>{};
+  final securityBySymbol = <String, ({String symbol, String name})>{};
+  for (final row in rows) {
+    final rowTransactions = investmentTransactionsFor(row);
+    transactions.addAll(rowTransactions);
+    if (rowTransactions.isNotEmpty) {
+      final invested = investedInMain(
+        transactions: rowTransactions,
+        mainCurrency: mainCurrency,
+        year: today.year,
+        rateOn: (Currency code, LocalDate date) =>
+            _rateOn(row.fxHistory, code, date),
+      );
+      investedBySecurity[row.security.id] = invested.invested;
+      fxBySecurity[row.security.id] = row.fxHistory;
+      securityBySymbol[row.security.id] = (
+        symbol: row.security.symbol,
+        name: row.security.name,
+      );
+    }
+  }
+
+  final summary = dividendsSummary(
+    transactions: transactions,
+    mainCurrency: mainCurrency,
+    today: today,
+    rateOn: (String securityId, Currency code, LocalDate date) =>
+        _rateOn(fxBySecurity[securityId] ?? const <FxRateRow>[], code, date),
+  );
+
+  final holdings = <HoldingDividend>[
+    for (final entry in summary.bySecurity.entries)
+      if (securityBySymbol[entry.key] case final security?)
+        HoldingDividend(
+          symbol: security.symbol,
+          name: security.name,
+          dividends: entry.value,
+          invested: investedBySecurity[entry.key],
+          yieldOnCost: yieldOnCost(entry.value, investedBySecurity[entry.key]),
+        ),
+  ]..sort((a, b) => b.dividends!.minor.compareTo(a.dividends!.minor));
+
+  return DividendsView(
+    currency: mainCurrency,
+    year: today.year,
+    months: summary.months,
+    receivedThisYear: summary.receivedThisYear,
+    last12Months: summary.last12Months,
+    expectedNext6Months: summary.expectedNext6Months,
+    holdings: holdings,
+  );
+}
+
+/// The vault-backed X43f read.
+final class SqlDividendsGateway implements DividendsGateway {
+  SqlDividendsGateway({
+    required PortfolioRepository portfolio,
+    required LocalDate Function() today,
+  })  : _portfolio = portfolio,
+        _today = today;
+
+  final PortfolioRepository _portfolio;
+  final LocalDate Function() _today;
+
+  @override
+  Future<DividendsView?> load() async {
+    final today = _today();
+    final rows = await _portfolio.holdings(
+      mainCurrency: portfolioMainCurrency.code,
+      asOf: today,
+    );
+    return prepareDividends(
+      mainCurrency: portfolioMainCurrency,
+      today: today,
+      rows: rows,
     );
   }
 }
