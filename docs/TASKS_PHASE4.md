@@ -1046,8 +1046,11 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   `CLOSE-COVERAGE-SOURCES` closed, `CLOSE-OPEN-ITEMS` open. The close writer
   is built (`lib/data/repositories/month_close.dart`: one immutable revision
   per save, sequence and previous link, totals and value state; 7 tests;
-  DECISIONS `CLOSE-REVISIONS`). Remaining: the evidence pins (`CLOSE-PINS`),
-  the summary read and the X70/X71 screens.
+  DECISIONS `CLOSE-REVISIONS`). The summary value is built
+  (`lib/features/plan/close_summary.dart`: kept, share, six-month trend, net
+  worth change, limit, largest category, fees; 6 tests; DECISIONS
+  `CLOSE-SUMMARY`). Remaining: the read that fills it from the vault, the
+  evidence pins (`CLOSE-PINS`) and the X70/X71 screens.
 
 ### P4-22 — Private recovery (X83)
 

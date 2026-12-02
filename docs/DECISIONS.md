@@ -1120,6 +1120,25 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   Preferred option: pin in the same write when the summary read supplies its
   input ids; a pin failure fails the whole close.
 
+### CLOSE-SUMMARY
+
+- Decision (2026-12-02, P4-21; SPEC 6.9; SCREENS X71; `CLOSED-G10`). The
+  month summary is one prepared value:
+  - Kept is money in less spending, and its share is kept over money in
+    (SPEC 4.5). A zero or missing money in leaves the share Missing.
+  - The trend holds the six months up to the close, oldest first; a month
+    with no record keeps a null and shows Missing.
+  - The summary also carries net worth and its change in the month, spending
+    against the limit, the largest category (money only; no advice) and fees
+    and interest. Each fact is available or Missing on its own (SPEC 4.3).
+- The model formats nothing. The screen builds the words and uses the shared
+  money and percent formatters.
+- Files: `lib/features/plan/close_summary.dart`, tests
+  `test/features/plan/close_summary_test.dart` (6).
+- Still open: the read that fills the summary from the vault (spending, money
+  in, net worth, limits, categories), the evidence pins (`CLOSE-PINS`) and the
+  X70/X71 screens. The summary write uses this value once the read lands.
+
 ### CLOSED-G09-EXPECTED
 
 - Decision (2026-11-29, prerequisite documentation work; TASKS_PHASE4
