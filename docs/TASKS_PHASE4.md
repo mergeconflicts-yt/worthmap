@@ -1091,6 +1091,19 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   and tax reduce the proceeds; the realised gain is fixed at the sale; a
   repeated Save returns the first receipt; a missing rate is Missing, never 0;
   goldens at 1.0 and 2.0, light and dark.
+- Status (2026-12-02): built.
+  - `lib/domain/investments/event_draft.dart` holds the rules and the cash
+    amounts (19 tests). `lib/data/repositories/investments.dart` gains
+    `planRecordEvent`, one command that writes the event, the cash posting, the
+    investment transaction and a new holding (5 vault tests).
+  - `lib/app/investment_event_gateway.dart` maps a draft to that write and
+    reads the options and the held quantity. `lib/features/investments/
+    c04_event_editor.dart` is the form: Purchase · Sale · Dividend, account,
+    security, date, the numbers and the factual problem lines. The X43 and X44
+    rows open it (`/c04`). Tests: the widget (4), the gateway (3) and four
+    goldens.
+  - Remaining: the new-security path (`C04-NEW-SECURITY`) and the X44 preset
+    (`C04-PRESET`).
 - Evidence: domain tests, repository tests with Appendix A data, widget tests,
   goldens. Reviewer: product and finance + privacy and security.
 

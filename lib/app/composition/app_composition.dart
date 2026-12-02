@@ -59,6 +59,7 @@ import '../home_gateway.dart';
 import '../import_gateway.dart';
 import '../import_intake.dart';
 import '../inbox_gateway.dart';
+import '../investment_event_gateway.dart';
 import '../net_worth_bridge_gateway.dart';
 import '../net_worth_flow_gateway.dart';
 import '../net_worth_snapshot.dart';
@@ -953,6 +954,15 @@ final class AppComposition {
       newId: nextId,
     );
 
+    final eventGateway = SqlInvestmentEventGateway(
+      accounts: accounts,
+      investments: investments,
+      commands: commands,
+      today: () => today,
+      newId: nextId,
+      newOperationId: nextId,
+    );
+
     return ContourRouter(
       accounts: accountsGateway,
       deposits: accountsGateway,
@@ -965,6 +975,7 @@ final class AppComposition {
       owe: oweGateway,
       portfolio: portfolioGateway,
       holdingDetail: holdingDetailGateway,
+      events: eventGateway,
       gains: gainsGateway,
       dividends: dividendsGateway,
       insights: insightsGateway,

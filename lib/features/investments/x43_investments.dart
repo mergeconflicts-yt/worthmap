@@ -27,6 +27,7 @@ class X43Investments extends StatefulWidget {
     this.onOpenGains,
     this.onOpenDividends,
     this.onOpenInsights,
+    this.onAddEvent,
     this.view,
     super.key,
   });
@@ -54,6 +55,9 @@ class X43Investments extends StatefulWidget {
 
   /// Opens X43h, the insights screen.
   final VoidCallback? onOpenInsights;
+
+  /// Opens C04, the recorded-event form (DECISIONS `C04-SCOPE`).
+  final VoidCallback? onAddEvent;
 
   /// Test and golden seam: a prepared view.
   final PortfolioView? view;
@@ -193,6 +197,10 @@ class _X43InvestmentsState extends State<X43Investments> {
         if (widget.onReturns != null) ...<Widget>[
           const VSpace(Space.card),
           _returnsRow(l),
+        ],
+        if (widget.onAddEvent != null) ...<Widget>[
+          const VSpace(Space.card),
+          _addEventRow(l),
         ],
         if (widget.onOpenPrices != null) ...<Widget>[
           const VSpace(Space.card),
@@ -1035,6 +1043,18 @@ class _X43InvestmentsState extends State<X43Investments> {
                   ),
               ],
             ),
+    );
+  }
+
+  Widget _addEventRow(AppLocalizations l) {
+    return GlassCard(
+      variant: GlassCardVariant.list,
+      child: SelectRow(
+        name: l.c04RowName,
+        line: l.c04RowLine,
+        semanticLabel: '${l.c04RowName}. ${l.c04RowLine}',
+        onTap: widget.onAddEvent,
+      ),
     );
   }
 

@@ -159,6 +159,7 @@ void main() {
             gateway: const UnavailablePortfolioGateway(),
             onBack: () {},
             onOpenPrices: () {},
+            onAddEvent: () {},
             view: portfolioGoldenView(),
           ),
           height: scale == 1.0 ? 2100 : 4400,

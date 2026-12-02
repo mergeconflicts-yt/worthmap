@@ -61,6 +61,8 @@ import '../features/import/import_models.dart';
 import '../features/import/x63_import.dart';
 import '../features/inbox/inbox_models.dart';
 import '../features/inbox/x60_inbox.dart';
+import '../features/investments/c04_event_editor.dart';
+import '../features/investments/c04_event_models.dart';
 import '../features/investments/returns_models.dart';
 import '../features/investments/x43_investments.dart';
 import '../features/investments/x43b_allocation.dart';
@@ -143,6 +145,7 @@ enum AppRoute {
   insights('/x43h', 'X43h'),
   returns('/x43g', 'X43g'),
   holdingDetail('/x44', 'X44'),
+  investmentEvent('/c04', 'C04'),
   offlinePrices('/x89', 'X89'),
   plan('/x50', 'X50'),
   whereItGoes('/x30c', 'X30c'),
@@ -238,6 +241,7 @@ final class ContourRouter {
     DividendsGateway? dividends,
     InsightsGateway? insights,
     HoldingDetailGateway? holdingDetail,
+    InvestmentEventGateway? events,
     EquityGateway? equity,
     ImportGateway? imports,
     ImportFileIntake? importFiles,
@@ -290,6 +294,7 @@ final class ContourRouter {
         _insights = insights ?? const UnavailableInsightsGateway(),
         _holdingDetail =
             holdingDetail ?? const UnavailableHoldingDetailGateway(),
+        _events = events ?? const UnavailableEventGateway(),
         _equity = equity ?? const UnavailableEquityGateway(),
         _imports = imports ?? const UnavailableImportGateway(),
         _importFiles = importFiles ?? const PlatformImportFileIntake(),
@@ -347,6 +352,7 @@ final class ContourRouter {
 
   /// X44: the holding detail read.
   final HoldingDetailGateway _holdingDetail;
+  final InvestmentEventGateway _events;
 
   /// The X49 port. The default is the unavailable state.
   final EquityGateway _equity;
@@ -804,6 +810,7 @@ final class ContourRouter {
               onOpenGains: () => context.push(AppRoute.gains.path),
               onOpenDividends: () => context.push(AppRoute.dividends.path),
               onOpenInsights: () => context.push(AppRoute.insights.path),
+              onAddEvent: () => context.push(AppRoute.investmentEvent.path),
             ),
           ),
         ),
@@ -816,6 +823,19 @@ final class ContourRouter {
               gateway: _holdingDetail,
               holdingId: state.uri.queryParameters['holding'] ?? '',
               onBack: () => _closeOrHome(context),
+              onAddEvent: () => context.push(AppRoute.investmentEvent.path),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoute.investmentEvent.path,
+          name: AppRoute.investmentEvent.screenId,
+          builder: (context, state) => _screenScaffold(
+            AppRoute.investmentEvent,
+            C04EventEditor(
+              gateway: _events,
+              onClose: () => _closeOrHome(context),
+              onSaved: () => _closeOrHome(context),
             ),
           ),
         ),

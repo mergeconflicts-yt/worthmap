@@ -138,6 +138,7 @@ void main() {
             gateway: const UnavailablePortfolioGateway(),
             onBack: () {},
             onOpenPrices: () {},
+            onAddEvent: () {},
             view: portfolioGoldenView(),
           ),
     ),

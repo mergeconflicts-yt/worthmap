@@ -4135,6 +4135,174 @@
   "@x29CaptionRepeating": {
     "description": "X29 sheet caption when the repeating entry is first (Plan)."
   },
+  "c04RowName": "Add a transaction",
+  "@c04RowName": {
+    "description": "X43 and X44 row that opens C04 (DECISIONS C04-SCOPE)."
+  },
+  "c04RowLine": "Purchase, sale or dividend",
+  "@c04RowLine": {
+    "description": "X43 and X44 row line."
+  },
+  "c04Title": "Investment event",
+  "@c04Title": {
+    "description": "C04 form title (SPEC 6.7, DECISIONS C04-SCOPE)."
+  },
+  "c04Close": "Close",
+  "@c04Close": {
+    "description": "C04 Close spoken name."
+  },
+  "c04TypeLabel": "Type",
+  "@c04TypeLabel": {
+    "description": "C04 type switch spoken group name."
+  },
+  "c04Purchase": "Purchase",
+  "@c04Purchase": {
+    "description": "C04 first segment. A record of shares bought; never an instruction (SPEC 16.3)."
+  },
+  "c04Sale": "Sale",
+  "@c04Sale": {
+    "description": "C04 second segment. A record of shares sold; never an instruction (SPEC 16.3)."
+  },
+  "c04Dividend": "Dividend",
+  "@c04Dividend": {
+    "description": "C04 third segment."
+  },
+  "c04Account": "Account",
+  "@c04Account": {
+    "description": "C04 account row."
+  },
+  "c04Security": "Security",
+  "@c04Security": {
+    "description": "C04 security row."
+  },
+  "c04Date": "Date",
+  "@c04Date": {
+    "description": "C04 date row."
+  },
+  "c04Currency": "Currency",
+  "@c04Currency": {
+    "description": "C04 currency row, read from the security."
+  },
+  "c04Quantity": "Shares",
+  "@c04Quantity": {
+    "description": "C04 quantity field."
+  },
+  "c04QuantityHint": "For example 10",
+  "@c04QuantityHint": {
+    "description": "C04 quantity hint."
+  },
+  "c04Price": "Price a share",
+  "@c04Price": {
+    "description": "C04 price field."
+  },
+  "c04PriceHint": "For example 197.47",
+  "@c04PriceHint": {
+    "description": "C04 price hint."
+  },
+  "c04Amount": "Amount",
+  "@c04Amount": {
+    "description": "C04 dividend amount field."
+  },
+  "c04AmountHint": "For example 24.00",
+  "@c04AmountHint": {
+    "description": "C04 money hint."
+  },
+  "c04ZeroHint": "Blank is zero",
+  "@c04ZeroHint": {
+    "description": "C04 fee and tax hint: an empty field stores zero."
+  },
+  "c04Fee": "Fee",
+  "@c04Fee": {
+    "description": "C04 fee field."
+  },
+  "c04Tax": "Tax",
+  "@c04Tax": {
+    "description": "C04 tax field."
+  },
+  "c04SavePurchase": "Save purchase",
+  "@c04SavePurchase": {
+    "description": "C04 primary action for a purchase."
+  },
+  "c04SaveSale": "Save sale",
+  "@c04SaveSale": {
+    "description": "C04 primary action for a sale."
+  },
+  "c04SaveDividend": "Save dividend",
+  "@c04SaveDividend": {
+    "description": "C04 primary action for a dividend."
+  },
+  "c04Loading": "Loading.",
+  "@c04Loading": {
+    "description": "C04 load state."
+  },
+  "c04NoAccount": "No investment account yet",
+  "@c04NoAccount": {
+    "description": "C04 empty account."
+  },
+  "c04NoSecurity": "No security recorded yet",
+  "@c04NoSecurity": {
+    "description": "C04 empty security."
+  },
+  "c04SaveFailed": "The event was not saved.",
+  "@c04SaveFailed": {
+    "description": "C04 save failure."
+  },
+  "c04Held": "You hold {shares} shares on {date}.",
+  "@c04Held": {
+    "description": "C04 held quantity line for a sale.",
+    "placeholders": {
+      "shares": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "c04ProblemAccount": "Choose an account.",
+  "@c04ProblemAccount": {
+    "description": "C04 validation."
+  },
+  "c04ProblemSecurity": "Choose a security.",
+  "@c04ProblemSecurity": {
+    "description": "C04 validation."
+  },
+  "c04ProblemFuture": "The date is after today.",
+  "@c04ProblemFuture": {
+    "description": "C04 validation."
+  },
+  "c04ProblemQuantity": "Enter the shares, above zero.",
+  "@c04ProblemQuantity": {
+    "description": "C04 validation."
+  },
+  "c04ProblemPrice": "Enter the price a share, above zero.",
+  "@c04ProblemPrice": {
+    "description": "C04 validation."
+  },
+  "c04ProblemAmount": "Enter the amount, above zero.",
+  "@c04ProblemAmount": {
+    "description": "C04 validation."
+  },
+  "c04ProblemFee": "The fee cannot be negative.",
+  "@c04ProblemFee": {
+    "description": "C04 validation."
+  },
+  "c04ProblemTax": "The tax cannot be negative.",
+  "@c04ProblemTax": {
+    "description": "C04 validation."
+  },
+  "c04ProblemFeesAbove": "The fee and tax are above the proceeds.",
+  "@c04ProblemFeesAbove": {
+    "description": "C04 validation."
+  },
+  "c04ProblemTaxAbove": "The tax is above the amount.",
+  "@c04ProblemTaxAbove": {
+    "description": "C04 validation."
+  },
+  "c04ProblemHeld": "Enter no more shares than you hold on that date.",
+  "@c04ProblemHeld": {
+    "description": "C04 validation."
+  },
   "x29Caption": "The first choice is something you own or owe.",
   "@x29Caption": {
     "description": "X29 sheet caption."

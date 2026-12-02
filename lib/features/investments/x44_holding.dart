@@ -24,6 +24,7 @@ class X44Holding extends StatefulWidget {
     required this.gateway,
     required this.holdingId,
     required this.onBack,
+    this.onAddEvent,
     this.view,
     super.key,
   });
@@ -31,6 +32,9 @@ class X44Holding extends StatefulWidget {
   final HoldingDetailGateway gateway;
   final String holdingId;
   final VoidCallback onBack;
+
+  /// Opens C04 with this holding (DECISIONS `C04-SCOPE`).
+  final VoidCallback? onAddEvent;
 
   /// Test and golden seam: a prepared view.
   final HoldingDetailView? view;
@@ -113,6 +117,10 @@ class _X44HoldingState extends State<X44Holding> {
       ],
       const VSpace(Space.card),
       _facts(l, view),
+      if (widget.onAddEvent != null) ...<Widget>[
+        const VSpace(Space.card),
+        _addEventRow(l),
+      ],
       if (view.value == null) ...<Widget>[
         const VSpace(Space.s),
         Text(
@@ -397,6 +405,18 @@ class _X44HoldingState extends State<X44Holding> {
         ),
         Text(changeText, style: AppText.numberXS.copyWith(color: colour)),
       ],
+    );
+  }
+
+  Widget _addEventRow(AppLocalizations l) {
+    return GlassCard(
+      variant: GlassCardVariant.list,
+      child: SelectRow(
+        name: l.c04RowName,
+        line: l.c04RowLine,
+        semanticLabel: '${l.c04RowName}. ${l.c04RowLine}',
+        onTap: widget.onAddEvent,
+      ),
     );
   }
 

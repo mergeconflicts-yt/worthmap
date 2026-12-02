@@ -274,6 +274,34 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   and the row keeps the label "Category".
 - `DECISION-PENDING: X35-CATEGORY`.
 
+### C04-NEW-SECURITY
+
+- Finding (2026-12-02, P4-24). C04 lists the recorded securities only. No
+  screen creates a security: `planCreateSecurity` is used by the demo seed
+  alone. A fresh vault therefore has no security to choose, and the form
+  cannot record a purchase there.
+- Options. (a) Add a "New security" sheet inside C04 with symbol, exchange,
+  name, currency, type and asset class. (b) Build a separate security form
+  (an X42b sibling) and open it from C04 and from the import preview. (c) Keep
+  the list read-only and rely on imports to create securities.
+- Preferred: (b). `securities.type` and `assetClass` are authored facts
+  (SPEC 9.4), and a dedicated form keeps one place that writes them. C04 then
+  opens it when the list is empty. (a) would put a second form family inside
+  one screen; (c) makes C04 unusable in a fresh vault.
+- `DECISION-PENDING: C04-NEW-SECURITY`.
+
+### C04-PRESET
+
+- Finding (2026-12-02, P4-24). `HoldingDetailView` carries no account or
+  security id, so X44 opens C04 without a preset; the form starts on the first
+  account and the first security. The C04-SCOPE text says "with this holding".
+- Options. (a) Add `accountId` and `securityId` to `HoldingDetailView` and pass
+  them as route parameters. (b) Resolve the holding in the gateway from the
+  holding id. (c) Keep the first-choice default.
+- Preferred: (a). The view already reads the holding row, so two more fields
+  cost one mapping and no query. (c) is what ships until (a) lands.
+- `DECISION-PENDING: C04-PRESET`.
+
 ## Decided
 
 ### C04-SCOPE
