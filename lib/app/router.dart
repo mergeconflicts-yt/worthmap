@@ -67,6 +67,7 @@ import '../features/investments/x43b_allocation.dart';
 import '../features/investments/x43e_gains.dart';
 import '../features/investments/x43f_dividends.dart';
 import '../features/investments/x43g_returns.dart';
+import '../features/investments/x43h_insights.dart';
 import '../features/investments/x44_holding.dart';
 import '../features/investments/x89_offline_prices.dart';
 import '../features/plan/cash_flow_models.dart';
@@ -139,6 +140,7 @@ enum AppRoute {
   allocation('/x43b', 'X43b'),
   gains('/x43e', 'X43e'),
   dividends('/x43f', 'X43f'),
+  insights('/x43h', 'X43h'),
   returns('/x43g', 'X43g'),
   holdingDetail('/x44', 'X44'),
   offlinePrices('/x89', 'X89'),
@@ -234,6 +236,7 @@ final class ContourRouter {
     PortfolioGateway? portfolio,
     GainsGateway? gains,
     DividendsGateway? dividends,
+    InsightsGateway? insights,
     HoldingDetailGateway? holdingDetail,
     EquityGateway? equity,
     ImportGateway? imports,
@@ -284,6 +287,7 @@ final class ContourRouter {
         _portfolio = portfolio ?? const UnavailablePortfolioGateway(),
         _gains = gains ?? const UnavailableGainsGateway(),
         _dividends = dividends ?? const UnavailableDividendsGateway(),
+        _insights = insights ?? const UnavailableInsightsGateway(),
         _holdingDetail =
             holdingDetail ?? const UnavailableHoldingDetailGateway(),
         _equity = equity ?? const UnavailableEquityGateway(),
@@ -337,6 +341,9 @@ final class ContourRouter {
 
   /// X43f: the dividends read.
   final DividendsGateway _dividends;
+
+  /// X43h: the insights read.
+  final InsightsGateway _insights;
 
   /// X44: the holding detail read.
   final HoldingDetailGateway _holdingDetail;
@@ -796,6 +803,7 @@ final class ContourRouter {
               ),
               onOpenGains: () => context.push(AppRoute.gains.path),
               onOpenDividends: () => context.push(AppRoute.dividends.path),
+              onOpenInsights: () => context.push(AppRoute.insights.path),
             ),
           ),
         ),
@@ -821,6 +829,17 @@ final class ContourRouter {
               grouping: _allocationGrouping(
                 state.uri.queryParameters['group'],
               ),
+              onBack: () => _closeOrHome(context),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoute.insights.path,
+          name: AppRoute.insights.screenId,
+          builder: (context, state) => _screenScaffold(
+            AppRoute.insights,
+            X43hInsights(
+              gateway: _insights,
               onBack: () => _closeOrHome(context),
             ),
           ),

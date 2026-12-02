@@ -718,6 +718,56 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 - Not built: a dividend schedule and its Inbox items (v1.1); the tax table
   (X58, v1.2); a per-holding calendar.
 
+### X43H-CURRENCY-EFFECT
+
+- Decision (2026-12-02, P4-16; SPEC 4.5; SCREENS X43h). The currency effect is
+  the local value of a foreign holding converted at today's rate, less the
+  same local value converted at the purchase-date rate:
+  `qty × price × (today's rate − purchase rate)`.
+- The purchase date is the first acquisition of the shares held now (the
+  earliest buy, vest, share-plan purchase or transfer in). Options:
+  (a) the first purchase rate (built); (b) the weighted average of every
+  purchase rate, which needs a local cost per share that average cost does not
+  keep. Preferred: (a) for v1; it is one dated fact and it is easy to undo.
+  A later change to (b) is a specification task.
+- A holding in the main currency has a zero effect and is not counted in the
+  caption. A missing price, quantity, purchase rate or today's rate makes the
+  effect Missing, never zero (SPEC 4.3). The caption names the currencies the
+  effect covers.
+- Recorded as `X43H-CURRENCY-EFFECT`; closed by this rule for v1.
+
+### X43H-MONEY-ADDED
+
+- Decision (2026-12-02, P4-16; SCREENS X43h). "Money added each month" is the
+  sum of the recorded regular investment rules in the main currency, with the
+  rule names under the row. A rule in another currency is not converted: the
+  amount stays out and the row shows what it can.
+- No rule gives Missing, not $0. A vest adds shares, not money, so it is not
+  part of this figure; the caption says "Regular investment into [names]".
+  Recorded as `X43H-MONEY-ADDED`; closed by this rule for v1.
+
+### X43H-INSIGHTS
+
+- Decision (2026-12-02, P4-16; SPEC 4.5; SCREENS X43h). X43h is built with
+  facts only:
+  - Today: the two holdings with the largest move today (absolute percent),
+    then the largest holding and its share of the investments.
+  - Currency you hold: the currency split from the allocation grouping, then
+    the currency effect and the currencies it covers.
+  - Costs and history: money added each month, cost basis and lots, holding
+    periods, fees, corporate actions (share splits in the year) and
+    "Target mix vs now: Not set" (goals are v1.1).
+- Every figure comes from recorded transactions, local quotes and FX, or the
+  prepared portfolio. Missing is shown in words, never zero. The screen writes
+  nothing and gives no advice.
+- Read: `prepareInsights` and `SqlInsightsGateway` in
+  `lib/app/portfolio_gateway.dart`; tests
+  `test/features/investments/insights_gateway_test.dart` (2). Domain:
+  `currencyEffectOf` in `lib/domain/investments/currency_effect.dart`; tests
+  `test/domain/investments/currency_effect_test.dart` (5).
+- Screen: `lib/features/investments/x43h_insights.dart`, route `/x43h`, the
+  X43 "Investment insights" row, four goldens.
+
 ### X43-VIEWS
 
 - Decision (2026-11-30, updated). The holdings card has Bubbles, List and

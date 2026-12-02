@@ -77,6 +77,7 @@ final class GainsView {
     required this.lots,
     required this.lotsOverOneYear,
     required this.cash,
+    this.splitsThisYear = 0,
   });
 
   final Currency currency;
@@ -100,6 +101,9 @@ final class GainsView {
   /// The recorded acquisition lots and those held over one year.
   final int lots;
   final int lotsOverOneYear;
+
+  /// The recorded share splits in the year.
+  final int splitsThisYear;
 
   /// Cash in the investment accounts, or null when Missing.
   final Money? cash;

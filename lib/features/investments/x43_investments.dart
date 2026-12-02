@@ -26,6 +26,7 @@ class X43Investments extends StatefulWidget {
     this.onOpenAllocation,
     this.onOpenGains,
     this.onOpenDividends,
+    this.onOpenInsights,
     this.view,
     super.key,
   });
@@ -50,6 +51,9 @@ class X43Investments extends StatefulWidget {
 
   /// Opens X43f, the dividends screen.
   final VoidCallback? onOpenDividends;
+
+  /// Opens X43h, the insights screen.
+  final VoidCallback? onOpenInsights;
 
   /// Test and golden seam: a prepared view.
   final PortfolioView? view;
@@ -177,6 +181,10 @@ class _X43InvestmentsState extends State<X43Investments> {
         if (widget.onOpenDividends != null) ...<Widget>[
           const VSpace(Space.card),
           _dividendsRow(l),
+        ],
+        if (widget.onOpenInsights != null) ...<Widget>[
+          const VSpace(Space.card),
+          _insightsRow(l),
         ],
         if (widget.onOpenAllocation != null) ...<Widget>[
           const VSpace(Space.card),
@@ -1050,6 +1058,18 @@ class _X43InvestmentsState extends State<X43Investments> {
         line: l.x43DividendsLine,
         semanticLabel: '${l.x43Dividends}. ${l.x43DividendsLine}',
         onTap: widget.onOpenDividends,
+      ),
+    );
+  }
+
+  Widget _insightsRow(AppLocalizations l) {
+    return GlassCard(
+      variant: GlassCardVariant.list,
+      child: SelectRow(
+        name: l.x43Insights,
+        line: l.x43InsightsLine,
+        semanticLabel: '${l.x43Insights}. ${l.x43InsightsLine}',
+        onTap: widget.onOpenInsights,
       ),
     );
   }

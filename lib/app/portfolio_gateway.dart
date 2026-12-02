@@ -24,6 +24,8 @@ import '../data/repositories/occurrences.dart';
 import '../data/repositories/portfolio.dart';
 import '../data/repositories/prices.dart';
 import '../data/repositories/schedules.dart';
+import '../domain/investments/allocation.dart';
+import '../domain/investments/currency_effect.dart';
 import '../domain/investments/dividends.dart';
 import '../domain/investments/holding_detail.dart';
 import '../domain/investments/invested.dart';
@@ -32,9 +34,11 @@ import '../domain/investments/valuation.dart';
 import '../domain/periods/period_math.dart';
 import '../domain/periods/period_range.dart';
 import '../domain/prices/exchange_rate.dart';
+import '../features/investments/allocation_models.dart';
 import '../features/investments/dividend_models.dart';
 import '../features/investments/gains_models.dart';
 import '../features/investments/holding_detail_models.dart';
+import '../features/investments/insights_models.dart';
 import '../features/investments/portfolio_models.dart';
 
 /// X43: the prepared investments hub, or null when it is unavailable.
@@ -882,6 +886,7 @@ GainsView prepareGains({
   var feesMissing = false;
   var lots = 0;
   var lotsOverYear = 0;
+  var splitsThisYear = 0;
   final oneYearAgo = _yearsBefore(today, 1);
 
   for (final row in rows) {
@@ -935,6 +940,13 @@ GainsView prepareGains({
       salesAll.add(view);
       if (sale.date.year == today.year) {
         salesYear.add(view);
+      }
+    }
+
+    for (final transaction in transactions) {
+      if (transaction.type == InvestmentTransactionType.split &&
+          transaction.date.year == today.year) {
+        splitsThisYear++;
       }
     }
 
@@ -1044,6 +1056,7 @@ GainsView prepareGains({
     lots: lots,
     lotsOverOneYear: lotsOverYear,
     cash: cash,
+    splitsThisYear: splitsThisYear,
   );
 }
 
@@ -1186,6 +1199,165 @@ final class SqlDividendsGateway implements DividendsGateway {
       mainCurrency: portfolioMainCurrency,
       today: today,
       rows: rows,
+    );
+  }
+}
+
+/// X43h (SPEC 4.5, 6.7; SCREENS X43h): the insights read, or null when it is
+/// not available.
+abstract interface class InsightsGateway {
+  Future<InsightsView?> load();
+}
+
+/// The release default until the vault composition supplies the read.
+final class UnavailableInsightsGateway implements InsightsGateway {
+  const UnavailableInsightsGateway();
+
+  @override
+  Future<InsightsView?> load() async => null;
+}
+
+/// X43h: builds the insights from the holding rows and the prepared portfolio.
+///
+/// The currency effect uses the first purchase rate of the shares held now
+/// (DECISIONS `X43H-CURRENCY-EFFECT`). The money added each month is the sum
+/// of the recorded regular investment rules (DECISIONS `X43H-MONEY-ADDED`).
+InsightsView prepareInsights({
+  required Currency mainCurrency,
+  required LocalDate today,
+  required List<PortfolioHoldingRead> rows,
+  required PortfolioView portfolio,
+}) {
+  final gains = prepareGains(
+    mainCurrency: mainCurrency,
+    today: today,
+    rows: rows,
+    portfolioValue: portfolio.value,
+  );
+
+  final movers = <InsightMover>[
+    for (final holding in portfolio.holdings)
+      if (holding.assetClass != 'cash' &&
+          holding.value != null &&
+          holding.todayPercent != null)
+        InsightMover(
+          symbol: holding.symbol,
+          todayPercent: holding.todayPercent,
+        ),
+  ]..sort(
+      (a, b) => b.todayPercent!.value.abs().compareTo(
+            a.todayPercent!.value.abs(),
+          ),
+    );
+
+  final largest = portfolio.largestSymbol;
+  final largestShare = portfolio.largestShare;
+
+  final currencies = allocationFor(
+    portfolio,
+    AllocationGrouping.currency,
+  ).groups;
+
+  var effectMissing = false;
+  var effectMinor = 0;
+  final effectCurrencies = <String>[];
+  for (final row in rows) {
+    final securityCurrency = Currency.of(row.security.currency);
+    if (securityCurrency == mainCurrency) {
+      continue;
+    }
+    final transactions = investmentTransactionsFor(row);
+    final book = buildPositions(
+      transactions: transactions,
+      currency: securityCurrency,
+    );
+    final quantity = book.positions[row.security.id]?.quantity ?? Decimal.zero;
+    if (quantity <= Decimal.zero) {
+      continue;
+    }
+    effectCurrencies.add(securityCurrency.code);
+    final price =
+        row.quote == null ? null : Decimal.tryParse(row.quote!.priceDecimal);
+    final effect = currencyEffectOf(
+      transactions: transactions,
+      quantity: quantity,
+      price: price,
+      securityCurrency: securityCurrency,
+      mainCurrency: mainCurrency,
+      rateOn: (Currency code, LocalDate date) =>
+          _rateOn(row.fxHistory, code, date),
+      rateToday: _rate(row.fx, today)?.rate,
+    );
+    if (effect.amount == null) {
+      effectMissing = true;
+    } else {
+      effectMinor += effect.amount!.minor;
+    }
+  }
+
+  var monthlyMinor = 0;
+  var monthlyFound = false;
+  final monthlyNames = <String>[];
+  for (final rule in portfolio.regularInvestments) {
+    final amount = rule.amountMinor;
+    if (amount == null || rule.currency != mainCurrency.code) {
+      continue;
+    }
+    monthlyMinor += amount;
+    monthlyFound = true;
+    monthlyNames.add(rule.name);
+  }
+
+  return InsightsView(
+    currency: mainCurrency,
+    year: today.year,
+    movers: movers.take(2).toList(),
+    largestSymbol: largest,
+    largestShare: largestShare,
+    currencies: currencies,
+    currencyEffect:
+        effectMissing ? null : Money.fromMinor(effectMinor, mainCurrency),
+    effectCurrencies: effectCurrencies,
+    monthlyAdded:
+        monthlyFound ? Money.fromMinor(monthlyMinor, mainCurrency) : null,
+    monthlyNames: monthlyNames,
+    lots: gains.lots,
+    lotsOverOneYear: gains.lotsOverOneYear,
+    feesThisYear: gains.feesThisYear,
+    splitsThisYear: gains.splitsThisYear,
+  );
+}
+
+/// The vault-backed X43h read.
+final class SqlInsightsGateway implements InsightsGateway {
+  SqlInsightsGateway({
+    required PortfolioRepository portfolio,
+    required PortfolioGateway portfolioView,
+    required LocalDate Function() today,
+  })  : _portfolio = portfolio,
+        _portfolioView = portfolioView,
+        _today = today;
+
+  final PortfolioRepository _portfolio;
+  final PortfolioGateway _portfolioView;
+  final LocalDate Function() _today;
+
+  @override
+  Future<InsightsView?> load() async {
+    final today = _today();
+    final portfolio = await _portfolioView.load();
+    if (portfolio == null) {
+      return null;
+    }
+    final rows = await _portfolio.holdings(
+      mainCurrency: portfolioMainCurrency.code,
+      asOf: today,
+    );
+    return prepareInsights(
+      mainCurrency: portfolioMainCurrency,
+      today: today,
+      rows: rows,
+      portfolio: portfolio,
     );
   }
 }

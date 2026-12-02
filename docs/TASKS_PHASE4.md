@@ -864,8 +864,9 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
 - Acceptance: dividend totals equal the recorded and expected rows; the
   glossary labels match SPEC 4.5; goldens.
 - Evidence: widget tests, goldens. Reviewer: product and finance + design.
-- Status (2026-12-02, second part): X43e, X43f and X43j are built; X43h
-  stays open (DECISIONS `P4-16-SLICE`).
+- Status (2026-12-02, complete): X43e, X43f, X43h and X43j are built
+  (DECISIONS `X43E-GAINS`, `X43F-DIVIDENDS`, `X43H-INSIGHTS`,
+  `X43J-GLOSSARY`).
   - Domain: `investedInMain` returns one `SaleGain` per sale;
     `investmentFlowTotals` gives dividends and fees for the year and all
     time. Tests: `test/domain/investments/sale_ledger_test.dart` (5).
@@ -888,9 +889,17 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
     `test/features/investments/dividends_gateway_test.dart` (3),
     `test/features/investments/x43f_dividends_test.dart` (5) plus four
     goldens. DECISIONS `X43F-DIVIDENDS`.
-- Remaining: X43h needs the currency-effect and money-added reads
-  (`X43H-CURRENCY-EFFECT`, `X43H-MONEY-ADDED`); a dividend schedule and the
-  tax table (X58) stay v1.1 and v1.2.
+  - X43h (`lib/features/investments/x43h_insights.dart`, `/x43h`): today's
+    movers and the largest holding, the currency split and effect, and the
+    costs and history. The currency effect uses the first purchase rate
+    (`X43H-CURRENCY-EFFECT`); money added is the regular-investment total
+    (`X43H-MONEY-ADDED`). Tests:
+    `test/domain/investments/currency_effect_test.dart` (5),
+    `test/features/investments/insights_gateway_test.dart` (2),
+    `test/features/investments/x43h_insights_test.dart` (5) plus four goldens.
+  - DECISIONS `X43H-INSIGHTS`.
+- Remaining: a dividend schedule and the tax table (X58) stay v1.1 and v1.2;
+  the weighted-average currency effect is a later specification task.
 
 ### P4-17 — Returns (X43g)
 

@@ -28,6 +28,7 @@ Section sectionForRoute(AppRoute route) {
     AppRoute.allocation ||
     AppRoute.gains ||
     AppRoute.dividends ||
+    AppRoute.insights ||
     AppRoute.addAsset ||
     AppRoute.accountEditor ||
     AppRoute.accountDetail ||
