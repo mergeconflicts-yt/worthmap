@@ -92,8 +92,8 @@ MonthClosePlan planMonthClose({
   required int statementsTotal,
   required int inboxCount,
   required List<String> staleValues,
-  required int openReimbursements,
-  required int openTransfers,
+  required int? openReimbursements,
+  required int? openTransfers,
   required bool saved,
   Set<CloseStepKind> skipped = const <CloseStepKind>{},
 }) {
@@ -137,6 +137,7 @@ MonthClosePlan planMonthClose({
       ),
       step(
         CloseStepKind.openItems,
+        // An open item with no recorded read stays open: unknown is not zero.
         done: openReimbursements == 0 && openTransfers == 0,
         count: openReimbursements,
         secondCount: openTransfers,

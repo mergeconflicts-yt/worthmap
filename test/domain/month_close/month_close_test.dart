@@ -14,8 +14,8 @@ MonthClosePlan plan({
   int statementsTotal = 4,
   int inboxCount = 0,
   List<String> staleValues = const <String>[],
-  int openReimbursements = 0,
-  int openTransfers = 0,
+  int? openReimbursements = 0,
+  int? openTransfers = 0,
   bool saved = false,
   Set<CloseStepKind> skipped = const <CloseStepKind>{},
 }) =>
@@ -90,6 +90,13 @@ void main() {
     expect(value.isClosed, isTrue);
     expect(value.steps.last.done, isTrue);
     expect(value.currentIndex, 4);
+  });
+
+  test('an unrecorded open item keeps the step open', () {
+    final value = plan(openReimbursements: null, openTransfers: null);
+    expect(value.steps[3].done, isFalse);
+    expect(value.steps[3].count, isNull);
+    expect(value.canSave, isFalse);
   });
 
   test('open items keep the step open', () {

@@ -1039,10 +1039,13 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
 - Evidence: widget tests, repository tests, timing note, goldens. Reviewer:
   product and finance + design.
 - Status (2026-12-02): the `G10` gate is closed (`CLOSED-G10`). The five-step
-  plan is built (`lib/domain/month_close/month_close.dart`, 8 tests;
-  DECISIONS `CLOSE-STEPS`). Remaining: the coverage read
-  (`CLOSE-COVERAGE-SOURCES`), the close writer with its revision and pins,
-  and the X70/X71 screens. No close is written yet.
+  plan is built (`lib/domain/month_close/month_close.dart`, 9 tests;
+  DECISIONS `CLOSE-STEPS`). The coverage read is built:
+  `lib/app/close_gateway.dart` (anchors for statements and values, the Inbox
+  count, and the open-items step kept open; 6 tests). DECISIONS
+  `CLOSE-COVERAGE-SOURCES` closed, `CLOSE-OPEN-ITEMS` open. Remaining: the
+  close writer with its revision and pins, the summary read and the X70/X71
+  screens. No close is written yet.
 
 ### P4-22 — Private recovery (X83)
 

@@ -1071,11 +1071,31 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   words through l10n, so no user text is built in the domain.
 - Files: `lib/domain/month_close/month_close.dart`, tests
   `test/domain/month_close/month_close_test.dart` (8).
-- Open before the screen: the coverage read. The sources name "import
-  statements" and "update values" but no per-account statement read exists.
-  Recorded as `CLOSE-COVERAGE-SOURCES`; preferred option: statements come from
-  the import records of the month per account, values from the balance anchors
-  older than the month end. The read is the next task.
+- Coverage read (2026-12-02). Statements and values come from the recorded
+  balance anchors, which are what an imported statement leaves behind
+  (DECISIONS `P3-PDF-SUBSET`):
+  - An account with an anchor in the close month has its statement and its
+    value for the month.
+  - An account whose newest anchor is older than the month has a stale value
+    and a missing statement.
+  - An account with no anchor has a missing statement and no stale value: it
+    is unknown, never a zero.
+  Files: `lib/app/close_gateway.dart` (`CloseCoverage`, `planClose`,
+  `SqlCloseCoverageGateway`), tests `test/app/close_gateway_test.dart` (6).
+  `CLOSE-COVERAGE-SOURCES` is closed on this rule for v1.
+
+### CLOSE-OPEN-ITEMS
+
+- Decision (2026-12-02, P4-21; SCREENS X70 step 4). The open-item step needs
+  the number of open reimbursements and transfers. No persisted expectation
+  or open-transfer read exists yet, so both counts are null and the step stays
+  open. Unknown is not zero: the step never shows "0 open items" without a
+  record. The person can skip the step (`CLOSED-G10`), and the saved revision
+  records it as skipped.
+- Options: (a) keep the step open and skippable (built); (b) add a persisted
+  expectation read before the screen ships. Preferred: (a) now, (b) when the
+  expectation records land with the correction flow. Recorded as
+  `CLOSE-OPEN-ITEMS`.
 
 ### CLOSED-G09-EXPECTED
 
