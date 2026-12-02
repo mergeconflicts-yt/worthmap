@@ -30,10 +30,21 @@ final class SearchPayment {
 
 /// One merchant result.
 final class SearchMerchant {
-  const SearchMerchant({required this.name, required this.count});
+  const SearchMerchant({
+    required this.name,
+    required this.count,
+    this.categoryId,
+    this.categoryName,
+  });
 
   final String name;
+
+  /// The number of recorded payments to this merchant.
   final int count;
+
+  /// The most used category of the merchant's payments, or null.
+  final String? categoryId;
+  final String? categoryName;
 }
 
 /// One account result.

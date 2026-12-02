@@ -33,7 +33,12 @@ final class _FakeSearch implements SearchGateway {
           ),
         ],
         merchants: const <SearchMerchant>[
-          SearchMerchant(name: 'Starbucks', count: 3),
+          SearchMerchant(
+            name: 'Starbucks',
+            count: 3,
+            categoryId: 'c-dining',
+            categoryName: 'Dining',
+          ),
         ],
         accounts: const <SearchAccountRow>[
           SearchAccountRow(id: 'a1', name: 'Coffee fund'),

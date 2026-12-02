@@ -21,6 +21,7 @@ class X37AllPayments extends StatefulWidget {
     required this.gateway,
     required this.onClose,
     required this.onOpenPayment,
+    this.onSearch,
     this.initialFilter,
     this.controller,
     this.today,
@@ -30,6 +31,9 @@ class X37AllPayments extends StatefulWidget {
   final PaymentsReadGateway gateway;
   final VoidCallback onClose;
   final Future<DeletedPayment?> Function(String) onOpenPayment;
+
+  /// Opens X15, the local search.
+  final VoidCallback? onSearch;
   final PaymentFilter? initialFilter;
 
   /// Test and golden seam: the local date the day labels compare with. The
@@ -106,6 +110,12 @@ class _X37AllPaymentsState extends State<X37AllPayments> {
               onPressed: widget.onClose,
             ),
             actions: <Widget>[
+              if (widget.onSearch != null)
+                AppIconButton(
+                  icon: AppIcons.search,
+                  semanticLabel: l.x15Title,
+                  onPressed: widget.onSearch,
+                ),
               const HideAmountsButton(),
               AppIconButton(
                 icon: AppIcons.filter,

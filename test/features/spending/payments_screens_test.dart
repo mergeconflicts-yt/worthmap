@@ -53,6 +53,27 @@ void main() {
     expect(opened, <String>['p1']);
   });
 
+  testWidgets('X37 opens the search from its header', (tester) async {
+    await _size(tester, height: 3000);
+    var opened = false;
+    await tester.pumpWidget(
+      _wrap(
+        X37AllPayments(
+          gateway: FakePaymentsReadGateway(),
+          today: FakePaymentsReadGateway.defaultToday,
+          onClose: () {},
+          onSearch: () => opened = true,
+          onOpenPayment: (String id) async => null,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('Search'));
+    await tester.pumpAndSettle();
+    expect(opened, isTrue);
+  });
+
   testWidgets('X37 keeps the list when the filter is dismissed (F08-A)',
       (tester) async {
     await _size(tester, height: 3200);

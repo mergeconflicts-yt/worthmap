@@ -46,9 +46,9 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   (b) Build a Phase 2 list filter as the only search and add X15 later.
 - Preferred. (a). Filters (X38) already cover the Phase 2 use, and one  search entry point with one behaviour avoids a second, incompatible
   search in Phase 4.
-
-- Preferred. (a). Filters (X38) already cover the Phase 2 use, and one  search entry point with one behaviour avoids a second, incompatible
-  search in Phase 4.
+- Closed (2026-12-02, P4-19). X15 ships with one search over payments,
+  merchants and accounts. The Search control is on Home, X30 and X37; there is
+  no second search.
 
 - `GL-TIMELINE-HEIGHT`. DESIGN_REFERENCE 6.7 gives the `GlyphTimeline`
   sideways scroll region as 104 high. The reference photo of X10 (owner

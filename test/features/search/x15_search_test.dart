@@ -40,7 +40,12 @@ final SearchResults _results = SearchResults(
     ),
   ],
   merchants: <SearchMerchant>[
-    const SearchMerchant(name: 'Starbucks', count: 3),
+    const SearchMerchant(
+      name: 'Starbucks',
+      count: 3,
+      categoryId: 'c-dining',
+      categoryName: 'Dining',
+    ),
   ],
   accounts: <SearchAccountRow>[
     const SearchAccountRow(id: 'a1', name: 'Coffee fund'),
@@ -66,6 +71,39 @@ void main() {
     expect(find.textContaining('13 Oct · Visa card'), findsOneWidget);
     expect(find.text('Coffee fund'), findsOneWidget);
     expect(find.text('Search runs on this phone only.'), findsOneWidget);
+  });
+
+  testWidgets('a merchant opens its category and an account opens X41',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final merchants = <String>[];
+    final accounts = <String>[];
+    final payments = <String>[];
+    await tester.pumpWidget(
+      _app(
+        X15Search(
+          gateway: _FakeSearch(_results),
+          onBack: () {},
+          onOpenPayment: payments.add,
+          onOpenMerchant: merchants.add,
+          onOpenAccount: accounts.add,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Starbucks').first);
+    await tester.pumpAndSettle();
+    expect(merchants, <String>['c-dining']);
+
+    await tester.tap(find.text('Coffee fund'));
+    await tester.pumpAndSettle();
+    expect(accounts, <String>['a1']);
+
+    await tester.tap(find.textContaining('13 Oct · Visa card'));
+    await tester.pumpAndSettle();
+    expect(payments, <String>['p1']);
   });
 
   testWidgets('a typed query reaches the gateway', (tester) async {

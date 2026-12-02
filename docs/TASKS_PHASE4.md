@@ -952,9 +952,9 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   (DECISIONS `P4-HOME-MAIN-NUMBER`). X14 available breakdown is built
   (`P4-HOME-AVAILABLE`). The needs-action card is built (`P4-HOME-ATTENTION`);
   the shortcut row is the Quick look card. X40b is built without the change
-  card (`P4-HOME-ABOUT`); the bridge blocks P4-10. X15 search and the Home
-  search row are built (`P4-HOME-SEARCH`); result navigation and the Spending
-  search entry stay open.
+  card (`P4-HOME-ABOUT`); the bridge blocks P4-10. X15 search, the Home search
+  row (`P4-HOME-SEARCH`), result navigation and the Spending search entry are
+  built (P4-19).
 
 ### P4-19 — Search (X15)
 
@@ -971,6 +971,17 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   Missing; no result is written; goldens.
 - Evidence: widget tests, goldens. Reviewer: design and accessibility +
   privacy and security.
+- Status (2026-12-02): built.
+  - A merchant result carries its most used category (from the payment rows)
+    and opens X36; an account result opens X41; a payment result opens X39.
+    The payment push now passes the id as the route value, which X39 reads.
+  - The merchant read groups every recorded payment by merchant and category,
+    so the visit count is the whole history and not only the visible rows.
+  - The Search control is on X30 and on X37 (header icon).
+  - DECISIONS `P2-SEARCH-ENTRY` is closed. Tests:
+    `test/features/search/x15_search_test.dart` (5),
+    `test/features/spending/payments_screens_test.dart` (X37 header test),
+    the X15 and X37 goldens.
 
 ### P4-20 — Cash flow forecast (X50b, X51)
 

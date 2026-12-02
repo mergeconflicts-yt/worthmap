@@ -28,7 +28,7 @@ final class SqlSearchGateway implements SearchGateway {
     return SearchResults(
       query: text,
       payments: payments,
-      merchants: _merchants(payments),
+      merchants: await _merchants(text),
       accounts: await _accounts(text),
     );
   }
@@ -82,23 +82,57 @@ final class SqlSearchGateway implements SearchGateway {
     return row.readNullable<String>('category_name') ?? '';
   }
 
-  List<SearchMerchant> _merchants(List<SearchPayment> payments) {
-    final counts = <String, int>{};
+  /// The merchants of the query, with their most used category (SCREENS X15).
+  ///
+  /// The count covers every recorded payment to the merchant, not only the
+  /// list above. A merchant with no category keeps a null category.
+  Future<List<SearchMerchant>> _merchants(String text) async {
+    final like = '%${text.toLowerCase()}%';
+    final rows = await _db.customSelect(
+      'SELECT trim(t.merchant_name) AS name, t.category_id AS category_id, '
+      'c.name AS category_name, COUNT(*) AS count '
+      'FROM transactions t '
+      'JOIN accounts a ON a.id = t.account_id '
+      'LEFT JOIN categories c ON c.id = t.category_id '
+      'WHERE t.deleted_at IS NULL '
+      'AND trim(coalesce(t.merchant_name, \'\')) <> \'\' '
+      'AND lower(t.merchant_name) LIKE ? '
+      'GROUP BY lower(trim(t.merchant_name)), t.category_id '
+      'ORDER BY count DESC, lower(trim(t.merchant_name))',
+      variables: <Variable<Object>>[Variable<String>(like)],
+    ).get();
     final names = <String, String>{};
-    for (final payment in payments) {
-      final name = payment.name.trim();
-      if (name.isEmpty) {
+    final counts = <String, int>{};
+    final categories = <String, ({String? id, String? name, int count})>{};
+    for (final row in rows) {
+      final name = row.read<String>('name');
+      final key = name.toLowerCase();
+      final count = row.read<int>('count');
+      names.putIfAbsent(key, () => name);
+      counts[key] = (counts[key] ?? 0) + count;
+      final categoryId = row.readNullable<String>('category_id');
+      final categoryName = row.readNullable<String>('category_name');
+      if (categoryId == null) {
         continue;
       }
-      final key = name.toLowerCase();
-      counts[key] = (counts[key] ?? 0) + 1;
-      names.putIfAbsent(key, () => name);
+      final current = categories[key];
+      if (current == null || count > current.count) {
+        categories[key] = (id: categoryId, name: categoryName, count: count);
+      }
     }
-    final rows = <SearchMerchant>[
+    final merchants = <SearchMerchant>[
       for (final entry in counts.entries)
-        SearchMerchant(name: names[entry.key]!, count: entry.value),
-    ]..sort((a, b) => b.count.compareTo(a.count));
-    return rows.take(5).toList(growable: false);
+        SearchMerchant(
+          name: names[entry.key]!,
+          count: entry.value,
+          categoryId: categories[entry.key]?.id,
+          categoryName: categories[entry.key]?.name,
+        ),
+    ]..sort((a, b) {
+        final byCount = b.count.compareTo(a.count);
+        return byCount != 0 ? byCount : a.name.compareTo(b.name);
+      });
+    return merchants.take(5).toList(growable: false);
   }
 
   Future<List<SearchAccountRow>> _accounts(String text) async {

@@ -19,6 +19,8 @@ class X15Search extends StatefulWidget {
     required this.onBack,
     this.initialQuery = '',
     this.onOpenPayment,
+    this.onOpenMerchant,
+    this.onOpenAccount,
     super.key,
   });
 
@@ -26,6 +28,12 @@ class X15Search extends StatefulWidget {
   final VoidCallback onBack;
   final String initialQuery;
   final ValueChanged<String>? onOpenPayment;
+
+  /// Opens X36 for the category of a merchant result.
+  final ValueChanged<String>? onOpenMerchant;
+
+  /// Opens X41 for an account result.
+  final ValueChanged<String>? onOpenAccount;
 
   @override
   State<X15Search> createState() => _X15SearchState();
@@ -154,8 +162,18 @@ class _X15SearchState extends State<X15Search> {
               for (final merchant in _results.merchants)
                 SelectRow(
                   name: merchant.name,
-                  line: l.x15MerchantLine(merchant.count),
-                  chevron: false,
+                  line: merchant.categoryName == null
+                      ? l.x15MerchantLine(merchant.count)
+                      : '${merchant.categoryName} · '
+                          '${l.x15MerchantLine(merchant.count)}',
+                  chevron: widget.onOpenMerchant != null &&
+                      merchant.categoryId != null,
+                  semanticLabel: '${merchant.name}. '
+                      '${merchant.categoryName ?? ''}',
+                  onTap: widget.onOpenMerchant == null ||
+                          merchant.categoryId == null
+                      ? null
+                      : () => widget.onOpenMerchant!(merchant.categoryId!),
                 ),
             ],
           ),
@@ -207,7 +225,14 @@ class _X15SearchState extends State<X15Search> {
           child: Column(
             children: <Widget>[
               for (final account in _results.accounts)
-                SelectRow(name: account.name, chevron: false),
+                SelectRow(
+                  name: account.name,
+                  chevron: widget.onOpenAccount != null,
+                  semanticLabel: account.name,
+                  onTap: widget.onOpenAccount == null
+                      ? null
+                      : () => widget.onOpenAccount!(account.id),
+                ),
             ],
           ),
         ),

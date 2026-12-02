@@ -1077,6 +1077,7 @@ final class ContourRouter {
                   ? state.extra! as PaymentFilter
                   : null,
               onClose: () => _closeOrHome(context),
+              onSearch: () => context.push(AppRoute.search.path),
               onOpenPayment: (String id) => context.push<DeletedPayment>(
                 AppRoute.paymentDetail.path,
                 extra: id,
@@ -1223,7 +1224,15 @@ final class ContourRouter {
               gateway: _search,
               onBack: () => _closeOrHome(context),
               onOpenPayment: (String id) => context.push(
-                '${AppRoute.paymentDetail.path}?payment=$id',
+                AppRoute.paymentDetail.path,
+                extra: id,
+              ),
+              onOpenMerchant: (String id) => context.push(
+                AppRoute.category.path,
+                extra: id,
+              ),
+              onOpenAccount: (String id) => context.push(
+                '${AppRoute.accountDetail.path}?account=$id',
               ),
             ),
           ),
