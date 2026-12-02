@@ -157,12 +157,16 @@ class _X10HomeState extends State<X10Home> {
             _searchRow(l),
             const VSpace(Space.m),
           ],
-          _topSection(l, summary, today),
+          if (summary.firstDays && summary.monthSummary != null)
+            _firstDays(l, summary)
+          else
+            _topSection(l, summary, today),
           ..._attention(l, summary, today),
           _quickLook(l, summary),
           _upcoming(l, summary, today),
           _thisMonth(l, summary),
-          if (summary.closeMonth != null &&
+          if (!summary.firstDays &&
+              summary.closeMonth != null &&
               !summary.closeSaved &&
               widget.onClose != null) ...<Widget>[
             const VSpace(Space.card),
@@ -180,6 +184,82 @@ class _X10HomeState extends State<X10Home> {
                 AppText.caption.copyWith(color: context.tokens.textSecondary),
           ),
         ],
+      ],
+    );
+  }
+
+  /// X11: the close month first, in the first seven days of a month.
+  Widget _firstDays(AppLocalizations l, HomeSummary summary) {
+    final month = summary.monthSummary!;
+    final monthName = formatMonthLongYear(month.month);
+    final percent = month.keptPercent;
+    final previous = month.previousKeptPercent;
+    final line = percent == null
+        ? l.x11LineNoShare(monthName)
+        : summary.closeSaved
+            ? l.x11LineClosed(
+                monthName,
+                formatPercent(percent),
+                previous == null ? l.wealthMissing : formatPercent(previous),
+              )
+            : l.x11LineOpen(
+                monthName,
+                formatPercent(percent),
+                previous == null ? l.wealthMissing : formatPercent(previous),
+              );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        ObHero(
+          kicker: l.x11Kicker(monthName),
+          value: month.kept == null
+              ? ValueSpec.missing(l.wealthMissing)
+              : ValueSpec.real(wholeMoney(month.kept!)),
+          contextLine: line,
+          minFontSize: 28,
+        ),
+        if (month.spent != null && month.kept != null) ...<Widget>[
+          const VSpace(Space.s),
+          ExcludeSemantics(
+            child: SplitBar(
+              title: l.x11SplitKept,
+              period: monthName,
+              parts: <SplitBarPart>[
+                SplitBarPart(
+                  name: l.x11SplitOut,
+                  amount: month.spent!,
+                  mark: ChartMark.spending,
+                ),
+                SplitBarPart(
+                  name: l.x11SplitKept,
+                  amount: month.kept!,
+                  mark: ChartMark.moneyIn,
+                ),
+              ],
+              columns: <String>[l.x11SplitOut, l.x11SplitKept],
+            ),
+          ),
+        ],
+        if (month.netWorth != null) ...<Widget>[
+          const VSpace(Space.card),
+          GlassCard(
+            variant: GlassCardVariant.list,
+            child: SelectRow(
+              name: l.x11NetWorth,
+              value: formatMoney(month.netWorth!),
+              chevron: false,
+              semanticLabel:
+                  '${l.x11NetWorth}. ${formatMoney(month.netWorth!)}',
+            ),
+          ),
+        ],
+        if (summary.closeMonth != null &&
+            !summary.closeSaved &&
+            widget.onClose != null) ...<Widget>[
+          const VSpace(Space.card),
+          _closeRow(l, summary.closeMonth!),
+        ],
+        const VSpace(Space.card),
       ],
     );
   }

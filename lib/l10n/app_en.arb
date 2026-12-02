@@ -4135,6 +4135,40 @@
   "@x29CaptionRepeating": {
     "description": "X29 sheet caption when the repeating entry is first (Plan)."
   },
+  "x11Kicker": "Kept · {month}",
+  "@x11Kicker": {
+    "description": "X11 hero kicker with the close month.",
+    "placeholders": { "month": { "type": "String" } }
+  },
+  "x11LineOpen": "{month} is not closed yet. Kept {percent} of money in. Earlier month: {previous}.",
+  "@x11LineOpen": {
+    "description": "X11 hero line before the month is closed.",
+    "placeholders": {
+      "month": { "type": "String" },
+      "percent": { "type": "String" },
+      "previous": { "type": "String" }
+    }
+  },
+  "x11LineClosed": "{month} closed. Kept {percent} of money in. Earlier month: {previous}.",
+  "@x11LineClosed": {
+    "description": "X11 hero line after the close is saved.",
+    "placeholders": {
+      "month": { "type": "String" },
+      "percent": { "type": "String" },
+      "previous": { "type": "String" }
+    }
+  },
+  "x11LineNoShare": "{month}. Kept: Missing.",
+  "@x11LineNoShare": {
+    "description": "X11 hero line when the share is Missing.",
+    "placeholders": { "month": { "type": "String" } }
+  },
+  "x11SplitOut": "Out",
+  "@x11SplitOut": { "description": "X11 split bar, spending." },
+  "x11SplitKept": "Kept",
+  "@x11SplitKept": { "description": "X11 split bar, kept." },
+  "x11NetWorth": "Net worth",
+  "@x11NetWorth": { "description": "X11 close-month net worth row." },
   "x10CloseRow": "Close {month}",
   "@x10CloseRow": {
     "description": "Home close row name (SCREENS X10 card 3).",

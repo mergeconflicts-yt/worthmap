@@ -391,4 +391,27 @@ void main() {
     expect(investments, 1);
     expect(subscriptions, 1);
   });
+
+  testWidgets('the first days of a month show the close month first',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 3200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      _app(
+        X10Home(
+          gateway: FakeHomeGateway(summary: demoFirstDaysSummary),
+          onInbox: () {},
+          onSettings: () {},
+          onSpending: () {},
+          onClose: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('KEPT · SEPTEMBER 2026'), findsOneWidget);
+    expect(find.textContaining('Kept 47.3% of money in'), findsOneWidget);
+    // The close month's summary takes the headline, and the row is drawn once.
+    expect(find.textContaining('Close September 2026'), findsOneWidget);
+  });
 }

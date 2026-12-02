@@ -7,6 +7,7 @@ library;
 
 import '../../core/dates.dart';
 import '../../core/percent.dart';
+import '../plan/close_summary.dart';
 
 /// One month-end net worth point. A null amount is a gap.
 final class HomeSeriesPoint {
@@ -125,6 +126,7 @@ final class HomeSummary {
     this.cashAccounts = const <HomeCashAccount>[],
     this.closeMonth,
     this.closeSaved = false,
+    this.monthSummary,
   });
 
   final String currencyCode;
@@ -181,6 +183,14 @@ final class HomeSummary {
   /// True when a saved close revision exists for [closeMonth]. The row then
   /// names the private snapshot instead (DECISIONS `CLOSE-HOME-ROW`).
   final bool closeSaved;
+
+  /// X11: the close month's summary, read only in the first days of a month.
+  /// Null outside that window or when the read is unavailable.
+  final MonthSummary? monthSummary;
+
+  /// X11: true in the first seven days of a month, when Home shows the close
+  /// month first (SCREENS X11).
+  bool get firstDays => monthDay <= 7;
 }
 
 /// The payment total due in the read window: the sum of the negative upcoming

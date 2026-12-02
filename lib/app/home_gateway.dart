@@ -69,6 +69,9 @@ final class SqlHomeGateway implements HomeGateway {
     final accountRows = await accounts.list();
     final portfolioView = await portfolio.load();
     final closeView = close == null ? null : await close!.load();
+    // X11: the first days of a month show the close month's summary.
+    final monthSummary =
+        close != null && date.day <= 7 ? await close!.summary() : null;
 
     var netWorth = 0;
     var netWorthMissing = accountRows.isEmpty;
@@ -268,6 +271,7 @@ final class SqlHomeGateway implements HomeGateway {
       cashAccounts: cashAccounts,
       closeMonth: closeView?.plan.month,
       closeSaved: closeView?.saved ?? false,
+      monthSummary: monthSummary,
       incomeSplit: moneyIn == null || spent == null || invested == null
           ? null
           : HomeIncomeSplit(

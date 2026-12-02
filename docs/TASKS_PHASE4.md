@@ -959,6 +959,11 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   1.0 and 2.0.
 - Evidence: widget tests, user-test note, goldens. Reviewer: design and
   accessibility + product and finance.
+- Status (2026-12-02): X11, the first days of a month, is built: in the first
+  seven days Home shows the close month first (kept hero, its split, the net
+  worth at the close and the close row) and the rest of Home after it. The Home
+  read carries the close month's summary only inside that window. Tests: the
+  Home read and the screen (1), plus four goldens.
 - Status (2026-12-01): X13 main number and its Home hero switch are built
   (DECISIONS `P4-HOME-MAIN-NUMBER`). X14 available breakdown is built
   (`P4-HOME-AVAILABLE`). The needs-action card is built (`P4-HOME-ATTENTION`);

@@ -1,7 +1,9 @@
 // X10 test double: one fixed summary.
 import 'package:contour/core/dates.dart';
+import 'package:contour/core/money.dart';
 import 'package:contour/core/percent.dart';
 import 'package:contour/features/home/home_models.dart';
+import 'package:contour/features/plan/close_summary.dart';
 import 'package:decimal/decimal.dart';
 
 final class FakeHomeGateway implements HomeGateway {
@@ -119,5 +121,56 @@ final HomeSummary demoSummary = HomeSummary(
     investedMinor: 0,
     inCashMinor: 426000,
     currencyCode: 'USD',
+  ),
+);
+
+/// X11: the first days of October 2026, with the September close month.
+final HomeSummary demoFirstDaysSummary = HomeSummary(
+  currencyCode: 'USD',
+  month: LocalDate(2026, 10, 1),
+  monthDay: 2,
+  monthDays: 31,
+  inboxCount: 4,
+  repeatingCount: 7,
+  accountCount: 9,
+  netWorthMinor: 18233200,
+  netWorthSeries: const <HomeSeriesPoint>[],
+  cashMinor: 2619000,
+  moneyInMinor: 820000,
+  spentMinor: 190000,
+  limitMinor: 520000,
+  used: Percent.fromPoints(Decimal.fromInt(37)),
+  monthGone: Percent.fromPoints(Decimal.fromInt(6)),
+  closeMonth: LocalDate(2026, 9, 1),
+  upcoming: <HomeUpcomingItem>[
+    HomeUpcomingItem(
+      date: LocalDate(2026, 10, 9),
+      name: 'Spotify',
+      amountMinor: -1099,
+      currencyCode: 'USD',
+      kind: 'subscription',
+    ),
+    HomeUpcomingItem(
+      date: LocalDate(2026, 10, 18),
+      name: 'Netflix',
+      amountMinor: -1799,
+      currencyCode: 'USD',
+      kind: 'subscription',
+    ),
+  ],
+  monthSummary: MonthSummary(
+    month: LocalDate(2026, 9, 1),
+    currency: Currency.usd,
+    moneyIn: Money.fromMinor(820000, Currency.usd),
+    spent: Money.fromMinor(432000, Currency.usd),
+    kept: Money.fromMinor(388000, Currency.usd),
+    keptPercent: Percent.fromPoints(Decimal.parse('47.3')),
+    previousKeptPercent: Percent.fromPoints(Decimal.fromInt(41)),
+    trend: const <KeptMonth>[],
+    netWorth: Money.fromMinor(18233200, Currency.usd),
+    netWorthChange: null,
+    limit: Money.fromMinor(520000, Currency.usd),
+    largestCategory: null,
+    feesAndInterest: null,
   ),
 );
