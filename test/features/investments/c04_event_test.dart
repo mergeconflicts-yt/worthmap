@@ -14,27 +14,47 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final class FakeEventGateway implements InvestmentEventGateway {
-  FakeEventGateway({Decimal? held}) : _held = held;
+  FakeEventGateway({Decimal? held, bool emptySecurities = false})
+      : _held = held,
+        _securities = emptySecurities
+            ? <EventSecurity>[]
+            : <EventSecurity>[
+                const EventSecurity(
+                  id: 's1',
+                  symbol: 'NVDA',
+                  name: 'NVIDIA',
+                  exchange: 'Nasdaq',
+                  currencyCode: 'USD',
+                ),
+              ];
 
   final Decimal? _held;
+  final List<EventSecurity> _securities;
   final List<InvestmentEventDraft> saved = <InvestmentEventDraft>[];
+  final List<NewSecurityDraft> created = <NewSecurityDraft>[];
 
   @override
   Future<EventOptions> loadOptions() async => EventOptions(
         accounts: const <EventAccount>[
           EventAccount(id: 'a1', name: 'Brokerage', currencyCode: 'USD'),
         ],
-        securities: const <EventSecurity>[
-          EventSecurity(
-            id: 's1',
-            symbol: 'NVDA',
-            name: 'NVIDIA',
-            exchange: 'Nasdaq',
-            currencyCode: 'USD',
-          ),
-        ],
+        securities: List<EventSecurity>.unmodifiable(_securities),
         today: LocalDate(2026, 12, 2),
       );
+
+  @override
+  Future<EventSecurity> createSecurity(NewSecurityDraft draft) async {
+    created.add(draft);
+    final security = EventSecurity(
+      id: 's${_securities.length + 1}',
+      symbol: draft.symbol,
+      name: draft.name,
+      exchange: draft.exchange,
+      currencyCode: draft.currencyCode,
+    );
+    _securities.add(security);
+    return security;
+  }
 
   @override
   Future<Decimal> heldQuantity({
@@ -182,5 +202,72 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('You hold 5 shares'), findsOneWidget);
+  });
+
+  testWidgets('an empty vault creates a security from the form',
+      (tester) async {
+    await _size(tester);
+    final gateway = FakeEventGateway(emptySecurities: true);
+    await tester.pumpWidget(
+      _app(
+        C04EventEditor(
+          gateway: gateway,
+          onClose: () {},
+          onSaved: () {},
+          today: LocalDate(2026, 12, 2),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('No security recorded yet'), findsOneWidget);
+
+    await tester.tap(find.text('Security'));
+    await tester.pumpAndSettle();
+
+    // The empty row opens the new-security sheet.
+    await tester.enterText(
+      find.widgetWithText(TextField, 'For example NVDA'),
+      'NVDA',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'For example NVIDIA'),
+      'NVIDIA',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'For example Nasdaq'),
+      'Nasdaq',
+    );
+    await tester.ensureVisible(find.text('Save security'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save security'));
+    await tester.pumpAndSettle();
+
+    expect(gateway.created, hasLength(1));
+    expect(gateway.created.single.symbol, 'NVDA');
+    expect(gateway.created.single.type, 'stock');
+    expect(gateway.created.single.assetClass, 'stocks');
+    expect(find.text('NVDA · NVIDIA'), findsOneWidget);
+  });
+
+  testWidgets('the security picker offers the new-security row',
+      (tester) async {
+    await _size(tester);
+    await tester.pumpWidget(
+      _app(
+        C04EventEditor(
+          gateway: FakeEventGateway(),
+          onClose: () {},
+          onSaved: () {},
+          today: LocalDate(2026, 12, 2),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Security'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('New security'), findsOneWidget);
   });
 }

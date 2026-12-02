@@ -16,6 +16,7 @@ import '../../domain/investments/event_draft.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../accounts/account_date_sheet.dart';
 import 'c04_event_models.dart';
+import 'c04_new_security_sheet.dart';
 
 /// C04: the event form.
 class C04EventEditor extends StatefulWidget {
@@ -290,7 +291,11 @@ class _C04EventEditorState extends State<C04EventEditor> {
             value: _security == null
                 ? l.c04NoSecurity
                 : '${_security!.symbol} · ${_security!.name}',
-            onTap: _security == null ? null : () => _pickSecurity(l),
+            // SPEC 9.4, DECISIONS `C04-NEW-SECURITY`: with no security the row
+            // opens the new-security sheet, so a fresh vault can start.
+            onTap: _security == null
+                ? () => _createSecurity(l)
+                : () => _pickSecurity(l),
             semanticLabel: l.c04Security,
           ),
           SelectRow(
@@ -430,7 +435,7 @@ class _C04EventEditorState extends State<C04EventEditor> {
     if (options == null) {
       return;
     }
-    final chosen = await showAppSheet<EventSecurity>(
+    final chosen = await showAppSheet<Object>(
       context,
       title: l.c04Security,
       semanticLabel: l.c04Security,
@@ -443,14 +448,55 @@ class _C04EventEditorState extends State<C04EventEditor> {
             onTap: () => Navigator.of(context).pop(security),
             semanticLabel: '${security.symbol}. ${security.name}',
           ),
+        SelectRow(
+          name: l.c04NewSecurityRow,
+          onTap: () => Navigator.of(context).pop(_newSecurityMarker),
+          semanticLabel: l.c04NewSecurityRow,
+        ),
       ],
     );
-    if (chosen != null && mounted) {
+    if (chosen == null || !mounted) {
+      return;
+    }
+    if (chosen == _newSecurityMarker) {
+      await _createSecurity(l);
+      return;
+    }
+    if (chosen is EventSecurity) {
       setState(() {
         _security = chosen;
         _problem = null;
       });
       await _refreshHeld();
+    }
+  }
+
+  /// Writes one security through the gateway, then reloads the options and
+  /// selects it. Cancel writes nothing.
+  Future<void> _createSecurity(AppLocalizations l) async {
+    final draft = await showC04NewSecurity(
+      context,
+      currencyCode: _currency.code,
+    );
+    if (draft == null || !mounted) {
+      return;
+    }
+    try {
+      final created = await widget.gateway.createSecurity(draft);
+      final options = await widget.gateway.loadOptions();
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _options = options;
+        _security = created;
+        _problem = null;
+      });
+      await _refreshHeld();
+    } on Object {
+      if (mounted) {
+        setState(() => _failed = true);
+      }
     }
   }
 
@@ -474,3 +520,6 @@ LocalDate _localToday() {
   final now = DateTime.now();
   return LocalDate(now.year, now.month, now.day);
 }
+
+/// A sheet result that asks for the new-security sheet.
+const Object _newSecurityMarker = Object();

@@ -11,7 +11,9 @@ import 'package:contour/data/db/db.dart';
 import 'package:contour/data/repositories/accounts.dart';
 import 'package:contour/data/repositories/investments.dart';
 import 'package:contour/domain/investments/event_draft.dart';
+import 'package:contour/features/investments/c04_event_models.dart';
 import 'package:decimal/decimal.dart';
+import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:flutter_test/flutter_test.dart';
 
 const String _account = '00000000-0000-7000-8000-0000000000a1';
@@ -205,6 +207,58 @@ void main() {
     expect(investment.data['quantity_decimal'], isNull);
     expect(investment.data['amount_minor'], 5000);
     expect(investment.data['tax_minor'], 750);
+  });
+
+  test('a new security is written and offered', () async {
+    final created = await gateway.createSecurity(
+      const NewSecurityDraft(
+        symbol: 'AAPL',
+        name: 'Apple',
+        exchange: 'Nasdaq',
+        currencyCode: 'USD',
+        type: 'stock',
+        assetClass: 'stocks',
+      ),
+    );
+
+    final row = await vault.database.customSelect(
+      'SELECT symbol, exchange, name, currency, type, asset_class '
+      'FROM securities WHERE id = ?',
+      variables: [Variable(created.id)],
+    ).getSingle();
+    expect(row.data['symbol'], 'AAPL');
+    expect(row.data['exchange'], 'Nasdaq');
+    expect(row.data['name'], 'Apple');
+    expect(row.data['type'], 'stock');
+    expect(row.data['asset_class'], 'stocks');
+
+    final options = await gateway.loadOptions();
+    expect(
+      options.securities.map((EventSecurity s) => s.symbol),
+      contains('AAPL'),
+    );
+  });
+
+  test('an incomplete new security writes nothing', () async {
+    await expectLater(
+      gateway.createSecurity(
+        const NewSecurityDraft(
+          symbol: 'AAPL',
+          name: '',
+          exchange: 'Nasdaq',
+          currencyCode: 'USD',
+          type: 'stock',
+          assetClass: 'stocks',
+        ),
+      ),
+      throwsA(isA<EventError>()),
+    );
+    final count = await vault.database
+        .customSelect(
+          'SELECT count(*) AS n FROM securities',
+        )
+        .getSingle();
+    expect(count.data['n'], 1);
   });
 }
 

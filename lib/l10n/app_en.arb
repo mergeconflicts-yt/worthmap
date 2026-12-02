@@ -4207,6 +4207,118 @@
   "@c04AmountHint": {
     "description": "C04 money hint."
   },
+  "c04NewSecurityTitle": "New security",
+  "@c04NewSecurityTitle": {
+    "description": "C04 new-security sheet title."
+  },
+  "c04NewSecurityRow": "New security",
+  "@c04NewSecurityRow": {
+    "description": "C04 security picker row that opens the new-security sheet."
+  },
+  "c04NewSecuritySave": "Save security",
+  "@c04NewSecuritySave": {
+    "description": "C04 new-security primary action."
+  },
+  "c04NewSecurityInvalid": "Enter the symbol, the name and the exchange.",
+  "@c04NewSecurityInvalid": {
+    "description": "C04 new-security validation."
+  },
+  "c04Cancel": "Cancel",
+  "@c04Cancel": {
+    "description": "C04 new-security Cancel action."
+  },
+  "c04Symbol": "Symbol",
+  "@c04Symbol": {
+    "description": "C04 new-security symbol field."
+  },
+  "c04SymbolHint": "For example NVDA",
+  "@c04SymbolHint": {
+    "description": "C04 new-security symbol hint."
+  },
+  "c04Name": "Name",
+  "@c04Name": {
+    "description": "C04 new-security name field."
+  },
+  "c04NameHint": "For example NVIDIA",
+  "@c04NameHint": {
+    "description": "C04 new-security name hint."
+  },
+  "c04Exchange": "Exchange",
+  "@c04Exchange": {
+    "description": "C04 new-security exchange field."
+  },
+  "c04ExchangeHint": "For example Nasdaq",
+  "@c04ExchangeHint": {
+    "description": "C04 new-security exchange hint."
+  },
+  "c04SecurityType": "Security type",
+  "@c04SecurityType": {
+    "description": "C04 new-security type row."
+  },
+  "c04AssetClass": "Asset class",
+  "@c04AssetClass": {
+    "description": "C04 new-security asset class row."
+  },
+  "c04TypeStock": "Stock",
+  "@c04TypeStock": {
+    "description": "SPEC 9.4 security type."
+  },
+  "c04TypeEtf": "ETF",
+  "@c04TypeEtf": {
+    "description": "SPEC 9.4 security type."
+  },
+  "c04TypeFund": "Fund",
+  "@c04TypeFund": {
+    "description": "SPEC 9.4 security type."
+  },
+  "c04TypeBond": "Bond",
+  "@c04TypeBond": {
+    "description": "SPEC 9.4 security type."
+  },
+  "c04TypeGold": "Gold",
+  "@c04TypeGold": {
+    "description": "SPEC 9.4 security type."
+  },
+  "c04TypeCrypto": "Crypto",
+  "@c04TypeCrypto": {
+    "description": "SPEC 9.4 security type."
+  },
+  "c04TypeCash": "Cash",
+  "@c04TypeCash": {
+    "description": "SPEC 9.4 security type."
+  },
+  "c04TypeOther": "Other",
+  "@c04TypeOther": {
+    "description": "SPEC 9.4 security type."
+  },
+  "c04ClassStocks": "Stocks",
+  "@c04ClassStocks": {
+    "description": "SPEC 9.4 asset class."
+  },
+  "c04ClassEquityEtfs": "Equity ETFs",
+  "@c04ClassEquityEtfs": {
+    "description": "SPEC 9.4 asset class."
+  },
+  "c04ClassMutualFunds": "Mutual funds",
+  "@c04ClassMutualFunds": {
+    "description": "SPEC 9.4 asset class."
+  },
+  "c04ClassBonds": "Bonds",
+  "@c04ClassBonds": {
+    "description": "SPEC 9.4 asset class."
+  },
+  "c04ClassGold": "Gold",
+  "@c04ClassGold": {
+    "description": "SPEC 9.4 asset class."
+  },
+  "c04ClassCash": "Cash",
+  "@c04ClassCash": {
+    "description": "SPEC 9.4 asset class."
+  },
+  "c04ClassOther": "Other",
+  "@c04ClassOther": {
+    "description": "SPEC 9.4 asset class."
+  },
   "c04ZeroHint": "Blank is zero",
   "@c04ZeroHint": {
     "description": "C04 fee and tax hint: an empty field stores zero."

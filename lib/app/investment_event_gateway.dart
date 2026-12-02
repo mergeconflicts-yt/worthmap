@@ -14,6 +14,7 @@ import '../core/money.dart';
 import '../data/db/command_repository.dart';
 import '../data/repositories/accounts.dart';
 import '../data/repositories/investments.dart';
+import '../data/repositories/write_plan.dart';
 import '../domain/investments/event_draft.dart';
 import '../domain/investments/position.dart';
 import '../features/investments/c04_event_models.dart';
@@ -164,12 +165,56 @@ final class SqlInvestmentEventGateway implements InvestmentEventGateway {
           draft.type == InvestmentEventType.dividend ? 'income' : 'investment',
       createsHolding: holding == null,
     );
+    await _run(
+      commandType: 'investment.event.record',
+      formType: 'investmentEvent',
+      plan: plan,
+      resultJson: '{"event":"${draft.type.databaseValue}"}',
+    );
+  }
+
+  @override
+  Future<EventSecurity> createSecurity(NewSecurityDraft draft) async {
+    if (!draft.isValid) {
+      throw const EventError(EventErrorCode.saveFailed);
+    }
+    final id = newId();
+    final plan = investments.planCreateSecurity(
+      id: id,
+      symbol: draft.symbol,
+      exchange: draft.exchange,
+      name: draft.name,
+      currency: draft.currencyCode,
+      type: draft.type,
+      assetClass: draft.assetClass,
+    );
+    await _run(
+      commandType: 'investment.security.create',
+      formType: 'security',
+      plan: plan,
+      resultJson: '{"security":"${draft.symbol}"}',
+    );
+    return EventSecurity(
+      id: id,
+      symbol: draft.symbol,
+      name: draft.name,
+      exchange: draft.exchange,
+      currencyCode: draft.currencyCode,
+    );
+  }
+
+  Future<void> _run({
+    required String commandType,
+    required String formType,
+    required WritePlan plan,
+    required String resultJson,
+  }) async {
     final operationId = newOperationId();
     await commands.prepare(
       operationId: operationId,
-      commandType: 'investment.event.record',
+      commandType: commandType,
       draftId: newId(),
-      formType: 'investmentEvent',
+      formType: formType,
       payloadJson: '{"v":1}',
       payloadVersion: 1,
       codecVersion: 1,
@@ -180,7 +225,7 @@ final class SqlInvestmentEventGateway implements InvestmentEventGateway {
         operationId: operationId,
         changes: plan.changes,
         effects: plan.apply,
-        resultJson: '{"event":"${draft.type.databaseValue}"}',
+        resultJson: resultJson,
       );
     } on Object {
       final receipt = await commands.receiptOf(operationId);

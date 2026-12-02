@@ -1102,8 +1102,11 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
     security, date, the numbers and the factual problem lines. The X43 and X44
     rows open it (`/c04`). Tests: the widget (4), the gateway (3) and four
     goldens.
-  - Remaining: the new-security path (`C04-NEW-SECURITY`) and the X44 preset
-    (`C04-PRESET`).
+  - The new-security sheet is built (`c04_new_security_sheet.dart`,
+    `C04-NEW-SECURITY`): symbol, name, exchange, currency, type and asset
+    class, opened from the Security row when the list is empty and from the
+    picker. Tests: the sheet path (2), the write (2) and four goldens.
+  - Remaining: the X44 preset (`C04-PRESET`).
 - Evidence: domain tests, repository tests with Appendix A data, widget tests,
   goldens. Reviewer: product and finance + privacy and security.
 

@@ -276,19 +276,27 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 
 ### C04-NEW-SECURITY
 
-- Finding (2026-12-02, P4-24). C04 lists the recorded securities only. No
-  screen creates a security: `planCreateSecurity` is used by the demo seed
-  alone. A fresh vault therefore has no security to choose, and the form
-  cannot record a purchase there.
-- Options. (a) Add a "New security" sheet inside C04 with symbol, exchange,
-  name, currency, type and asset class. (b) Build a separate security form
-  (an X42b sibling) and open it from C04 and from the import preview. (c) Keep
-  the list read-only and rely on imports to create securities.
-- Preferred: (b). `securities.type` and `assetClass` are authored facts
-  (SPEC 9.4), and a dedicated form keeps one place that writes them. C04 then
-  opens it when the list is empty. (a) would put a second form family inside
-  one screen; (c) makes C04 unusable in a fresh vault.
-- `DECISION-PENDING: C04-NEW-SECURITY`.
+- Decision (2026-12-02, P4-24). No screen created a security, so a fresh vault
+  had none to choose and C04 could not record a purchase.
+- A sheet inside C04 writes one security. It is not a second screens; it opens
+  from the Security row when the list is empty, and from a "New security" row
+  in the picker.
+- Fields (SPEC 9.4): symbol, name and exchange are typed; currency, type and
+  asset class are chosen. All six are required, so `symbol`, `exchange` and the
+  rest always satisfy the schema.
+- A chosen type moves the asset class to its default, and the person can then
+  change the class: stock → stocks, etf → equityEtfs, fund → mutualFunds,
+  bond → bonds, gold → gold, cash → cash, every other type → other. The mapping
+  is a form default, never a silent write: the row shows the class before Save.
+- The options offered are the SPEC 9.4 words. No network request: the type and
+  the class are the person's records.
+- Files: `lib/features/investments/c04_new_security_sheet.dart`, the
+  `createSecurity` write in `lib/app/investment_event_gateway.dart`, l10n, the
+  C04 widget tests and four goldens.
+- Why not the separate form the earlier note preferred: it needs its own screen
+  id, route and SCREENS row, which belongs in its own documentation pull
+  request. The sheet keeps one form family per event and adds no navigation.
+  A separate security editor can still replace it later without a data change.
 
 ### C04-PRESET
 
