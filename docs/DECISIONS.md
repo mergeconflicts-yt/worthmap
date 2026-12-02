@@ -1097,6 +1097,29 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   expectation records land with the correction flow. Recorded as
   `CLOSE-OPEN-ITEMS`.
 
+### CLOSE-REVISIONS
+
+- Decision (2026-12-02, P4-21; SPEC 6.9; `CLOSED-G10`). The saved close is one
+  write through the single command writer:
+  - `month_closes` holds the progress: one row a month, its steps and its
+    entity revision.
+  - `close_revisions` holds the saved result: sequence, the revision before
+    it, cut-off date, saved time, source commit sequence, method version, the
+    operation receipt, currency, totals, value state, coverage and result.
+  - The first save writes sequence 1 with no previous revision. A later save
+    adds the next sequence and links the revision before it. The older row is
+    never updated; the schema forbids it.
+  - The totals are null exactly when the value state is missing; a missing
+    close keeps its coverage and result. An unknown state or a mismatched
+    total set is a programmer error and throws before any write.
+- Files: `lib/data/repositories/month_close.dart`, tests
+  `test/data/month_close_test.dart` (7).
+- Open: **evidence pins** (`CLOSE-PINS`). `CLOSE-G10` requires the exact input
+  rows (quotes, FX, balances) to be pinned to the revision. The read that
+  names those inputs does not exist yet, so this write pins the revision only.
+  Preferred option: pin in the same write when the summary read supplies its
+  input ids; a pin failure fails the whole close.
+
 ### CLOSED-G09-EXPECTED
 
 - Decision (2026-11-29, prerequisite documentation work; TASKS_PHASE4

@@ -1043,9 +1043,11 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   DECISIONS `CLOSE-STEPS`). The coverage read is built:
   `lib/app/close_gateway.dart` (anchors for statements and values, the Inbox
   count, and the open-items step kept open; 6 tests). DECISIONS
-  `CLOSE-COVERAGE-SOURCES` closed, `CLOSE-OPEN-ITEMS` open. Remaining: the
-  close writer with its revision and pins, the summary read and the X70/X71
-  screens. No close is written yet.
+  `CLOSE-COVERAGE-SOURCES` closed, `CLOSE-OPEN-ITEMS` open. The close writer
+  is built (`lib/data/repositories/month_close.dart`: one immutable revision
+  per save, sequence and previous link, totals and value state; 7 tests;
+  DECISIONS `CLOSE-REVISIONS`). Remaining: the evidence pins (`CLOSE-PINS`),
+  the summary read and the X70/X71 screens.
 
 ### P4-22 — Private recovery (X83)
 
