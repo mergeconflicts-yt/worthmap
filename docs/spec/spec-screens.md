@@ -306,7 +306,22 @@
 
 **What the numbers mean (`X43jGlossary`)**, sheet: Invested $98,200; Unrealised +$31,600; Realised +$2,140 in 2026, +$6,880 all time; Total gain +$40,430 = $31,600 + $6,880 + $1,950 (each counted once); TWR +18.6% (1 year); XIRR +16.9% (1 year; under 1 year shows the period return, not a rate per year); CAGR = multi-year TWR as one rate per year; Missing = records absent, never 0%. Each screen names its measure. → `X43gReturns`.
 
-**Holding detail (`X44HoldingDetail`)**: value and price line (no price chart in the v1 hero); invested, unrealised, realised, dividends, share of investments and of net worth; share sources (vests, purchase plan, bought); lots (date, source, shares, cost per share, gain; "All 9"); next vest; sector. History: later (not in v1).
+**Holding detail (`X44HoldingDetail`)**: value and price line (no price chart in the v1 hero); invested, unrealised, realised, dividends, share of investments and of net worth; share sources (vests, purchase plan, bought); lots (date, source, shares, cost per share, gain; "All 9"); next vest; sector. History: later (not in v1). One text action **Add a transaction** opens C04 with this holding, account and security.
+
+**Manual investment events (`C04InvestmentEvent`)**, FormScreen with Close; from X44 and from X43
+
+- One type switch (control row): **Buy · Sell · Dividend**. One event a save. Cancel writes nothing; a repeated Save returns the first result.
+- Fields, from SPEC 9.4:
+    - Account: one investment account. Security: symbol or name from the local records; a new security needs symbol, exchange and currency.
+    - Date: one local date, not in the future.
+    - Buy and Sell: quantity (Decimal > 0) and price (exact quote precision). Sell: the quantity on that date must be held; a larger quantity blocks Save with "[n] shares on [date]".
+    - Dividend: amount in the security currency, and withholding tax.
+    - Fee and tax: money, 0 or more. Buy fees and taxes stay in the cost basis (4.5). A sale's fees and tax reduce the proceeds (4.5).
+    - Currency: the security currency, shown read-only. A foreign currency reads the dated local rate (10.5); a missing rate leaves the value and that gain Missing, never 0.
+- **One cash link.** Save writes one FinancialEvent: the investment transaction, one cash posting on the account, the ChangeLog and the revision bumps, in one command. A dividend is one income posting, not a second external deposit (F12).
+- **Same-day order stays unknown.** A buy and a sell for one security on one date carry no order evidence, so that sale's cost basis and realised gain show Missing until an order exists (`G03`). The form never guesses an order.
+- **Absent.** Split, transfer in or out, vest, ESPP, DRIP, fee-only and return-of-capital events keep their own paths (X49, F12 import). The form never contacts a broker, and it never buys, sells or moves money (1.3).
+- Result: the form returns to its caller (X44 or X43), which reloads. The saved event appears in the holding's lots and in Gains and tax; a dividend also appears in Dividends.
 
 **Allocation, by class (`X43cAllocationClass`); Allocation, by market (`X43bAllocationMarket`); Allocation, by sector (`X43dAllocationSector`)**
 

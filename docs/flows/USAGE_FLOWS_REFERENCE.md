@@ -359,11 +359,11 @@ flowchart LR
 1. Import positions → `X63ImportHub` filtered to position sources → local file/photo picker. Screenshot → parsed positions → `X45UpdatePositions` with differences and source dates. CSV → `X67CsvMapping` if needed → position preview. Resolve account/security matches explicitly. The HTML shortcut to X45 does not replace source selection and parsing.
 2. Apply selected differences records a confirmed position observation. Never invent purchase dates, cost, lots, sale proceeds, contributions or returns. Quantity/value can be known while cost and history stay Missing.
 3. Broker transaction files use F06/F07. Confirm links cash, quantity, lots, fees, tax and income as one event. Keep basis on internal/in-kind transfers.
-4. Manual entry via C04. Reinvested income links one income event and one acquisition; no second external deposit.
+4. Manual entry via C04 (`X44HoldingDetail` or `X43Investments` → "Add a transaction"). One event a save: Buy, Sell or Dividend. Buy and sell carry quantity, price, fee and tax; a dividend carries amount and withholding tax. Buy fees and taxes stay in cost; a sale's fees and tax reduce the proceeds; the realised gain is fixed at the sale (4.5). Reinvested income links one income event and one acquisition; no second external deposit. A buy and a sell for one security on one date carry no order evidence, so that sale's cost shows Missing until an order exists (`G03`); the form never guesses.
 
 **Recovery:** a ledger disagreement needs reconciliation; never overwrite it silently with a screenshot. Reapplying an observation is idempotent.
 
-**Checks:** F12-A screenshot changes position, unsupported return stays Missing; F12-B duplicate source observation; F12-C dividend/reinvestment counted once; F12-D disposal and Undo restore linked lots/cash; F12-E incomplete broker rows stay drafts.
+**Checks:** F12-A screenshot changes position, unsupported return stays Missing; F12-B duplicate source observation; F12-C dividend/reinvestment counted once; F12-D disposal and Undo restore linked lots/cash; F12-E incomplete broker rows stay drafts; F12-F a manual buy, sell and dividend reproduce the Appendix A cost basis, realised gain and dividend totals; a sell above the held quantity writes nothing.
 
 ### F13 Shares from work
 
@@ -498,7 +498,7 @@ These are implementation contracts, not screenshot IDs. Use existing templates a
 | C01 Account or asset editor | First-run/account picker or X42 type chooser → validated account, observation and type details → caller. Type/currency/account ID are explicit arguments. | FormScreen; deposit reference X42b; SPEC 6.6 required fields; `G01`. |
 | C02 Scheduled payment editor | Explicit repeating choice from Calendar/day/Repeating Add → schedule draft → Save schedule → caller. A one-off future payment uses the shared payment form with recurrence off and an Expected state. | FormScreen; X20 form and X35 detail content; SPEC 8.17, 5.5. |
 | C03 Category or rule editor | X21 or X84 → category/rule draft → Save → caller. Retrospective application is a separate reviewed batch. | FormScreen or AppSheet; SPEC 9.3. |
-| C04 Investment event editor and reconciliation | Holding/account/import discrepancy → dated event draft and linked effects → confirm → originating account/holding. | FormScreen plus reviewed difference list; `G03`. Define every supported transaction type before exposing it. |
+| C04 Investment event editor and reconciliation | X44 holding detail or X43 Investments → one dated event (buy, sell or dividend) with its linked cash → one command → caller, which reloads. A discrepancy from an import uses the reviewed difference list instead of the form. | FormScreen; SPEC 6.7, 9.4, 4.5; v1 types are Buy, Sell and Dividend (DECISIONS `C04-SCOPE`); `G03`. Define every supported transaction type before exposing it. |
 | C05 Policy and claim editors | Protect/detail/Add → structured draft → Save linked records → caller. | FormScreen; X69b gives policy fields; SPEC 9.6. |
 | C06 Activity history and Undo resolution | Success toast/history → inspect event/batch → Undo or resolve dependencies → refreshed caller. | DetailScreen with AppSheet for conflict detail; SPEC 8.18. No arbitrary overwrite. |
 | C07 Generic selectors and metric tables | Account/date/period/benchmark/group selection or Show as table → selected value/view state → caller. | AppSheet/AppTable with existing controls. Currency allocation is a state, not a screenshot ID. |

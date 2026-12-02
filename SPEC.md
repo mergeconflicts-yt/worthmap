@@ -176,7 +176,7 @@ Wrong numbers destroy trust. Everything in this section is required.
 | 6.4 Inbox and import | Confirm every capture; read files on the phone | X60–X69b, X88 |
 | 6.5 Spending | Spent for the period against the limit, by category, repeating, money in | X30–X39b |
 | 6.6 Wealth | Net worth, what you own and owe, Expected items | X40, X41–X42b, X46–X49 |
-| 6.7 Investments | Value, gains, holdings, allocation, dividends, basic returns (TWR and XIRR) | X43–X45, X89 |
+| 6.7 Investments | Value, gains, holdings, allocation, dividends, basic returns (TWR and XIRR); record a buy, a sell or a dividend by hand | X43–X45, X89 |
 | 6.8 Plan | Calendar, cash flow, goals, protection, tax, calculators | X50–X59b |
 | 6.9 Month close and Settings | Monthly close; settings, recovery, privacy | X70, X71, X80–X86 |
 
@@ -292,7 +292,7 @@ Every phase passes the usability checks (3.4) and the automated checks (16.3).
 | v1 Phase 1 — Base | Project, tokens, themes, encrypted database, ChangeLog, app lock, Welcome, first-run Home, Privacy screen, component gallery |
 | v1 Phase 2 — Capture, Inbox, Spending | Add expense/income/transfer, quick add, voice, rules, repeating, Inbox, all Spending screens, accuracy rules, undo, hide amounts |
 | v1 Phase 3 — One-tap imports | Share into the app, CSV/Excel, bank formats, PDF with Teach once, QR, receipt photo, holdings screenshot, batch undo |
-| v1 Phase 4 — Position | Accounts and assets, Wealth, Investments (basic Returns), Home final, Calendar and cash flow, Monthly close, local recovery |
+| v1 Phase 4 — Position | Accounts and assets, Wealth, Investments (basic Returns, manual buy, sell and dividend events), Home final, Calendar and cash flow, Monthly close, local recovery |
 | v1.1 | Local capture sources, payslip/loan/policy imports, benchmark, sector allocation, currency transfers, Protect, Goals and net worth target |
 | v1.2 | Tax and year, Emergency sheet, Tools and calculators, money lent and borrowed, contribution limits, target mix |
 | v2 (off by default) | Time machine, joint accounts, custom budget periods, money flow, report builder, withdrawal simulations, family view; tablets, Mac and Windows |

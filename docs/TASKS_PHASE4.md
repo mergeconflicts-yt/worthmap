@@ -22,8 +22,9 @@ backup":
 - Investments (X43), Holding detail (X44), Allocation by class, market,
   currency (X43b, X43c), Gains and tax (X43e), Dividends (X43f), Investment
   insights (X43h), glossary (X43j), basic Returns (X43g: XIRR, cumulative and
-  annualised TWR; PERF-001), public market data (off by default), local and
-  manual FX, offline state (X89).
+  annualised TWR; PERF-001), manual buy, sell and dividend events (C04),
+  public market data (off by default), local and manual FX, offline state
+  (X89).
 - Home final (X10) and sheets (X11–X15), Calendar and Cash flow forecast
   (X50, X50b, X51), Monthly close and Month summary (X70, X71), Backup (X83).
 - Accept when: users understand Home in 3–5 seconds (user test); every
@@ -150,8 +151,8 @@ task starts:
 
 - Track A — accounts and wealth: P4-01, P4-01b, P4-02, P4-02b, then P4-03 to
   P4-08. P4-09 follows P4-11; P4-10 follows P4-18.
-- Track B — investments: P4-11 to P4-17. Starts with the P4-11 domain model.
-  P4-09 needs P4-11.
+- Track B — investments: P4-11 to P4-17, then P4-24. Starts with the P4-11
+  domain model. P4-09 needs P4-11.
 - Track C — forecast and Home: P4-20 (needs P4-04), then P4-18 (needs
   P4-20), then P4-19 and P4-10.
 - Track D — close and recovery: P4-21 (needs P4-18 and P4-20), then P4-22
@@ -1071,20 +1072,43 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
 - Evidence: repository tests with a damaged and a valid snapshot; interruption
   fixture; goldens. Reviewer: privacy and security + product and finance.
 
+### P4-24 — Manual investment events (C04)
+
+- Objective: record a buy, a sell and a dividend by hand, with one cash link.
+- Refs: SPEC 6.7, 9.4, 4.5; SCREENS X43, X44; flows F12 step 4; `C04-SCOPE`;
+  `CLOSED-G03`.
+- Depends on: P4-11 (the model and the repositories). Blocks P4-23.
+- Owner: Feature builder with Data builder for the write command.
+- Contract: one form with the Buy, Sell and Dividend switch. Buy and sell take
+  quantity and price; a dividend takes amount and withholding tax; fee and tax
+  are money and zero or more. A sell above the held quantity blocks Save and
+  names the held quantity. Save writes the transaction, one cash posting, the
+  ChangeLog and the revisions in one command. A foreign currency uses the dated
+  local rate; a missing rate leaves that value Missing. A buy and a sell on one
+  date leave the order unknown, so that sale's cost is Missing. No broker
+  connection, no execution, no network.
+- Acceptance: F12-F passes; buy fees and taxes stay in the cost; a sale's fees
+  and tax reduce the proceeds; the realised gain is fixed at the sale; a
+  repeated Save returns the first receipt; a missing rate is Missing, never 0;
+  goldens at 1.0 and 2.0, light and dark.
+- Evidence: domain tests, repository tests with Appendix A data, widget tests,
+  goldens. Reviewer: product and finance + privacy and security.
+
 ### P4-23 — Phase 4 acceptance
 
 - Objective: run the SPEC 17.1 acceptance and write the report.
 - Refs: SPEC 17.1; AGENTS 7; `docs/PHASE3_ACCEPTANCE.md` as the shape.
-- Depends on: P4-01 to P4-22. Blocks v1 release planning.
+- Depends on: P4-01 to P4-24. Blocks v1 release planning.
 - Owner: Feature builder with all reviewers. Files allowed:
   `docs/PHASE4_ACCEPTANCE.md`, `integration_test/phase4_*.dart`,
   `docs/TASKS_PHASE4.md` (status only), `docs/DECISIONS.md`.
 - Contract: every accept item with evidence, or a stated not-met item.
 - Acceptance: the 3–5 second Home user test; every section 4 number against
-  Appendix A; attribution adds up; interest and contribution projections;
-  13.12 TWR and XIRR; a snapshot restore with identical totals; an
-  interrupted restore keeps a valid generation; a close under 10 minutes;
-  all AGENTS 4 commands pass.
+  Appendix A; a recorded buy, sell and dividend match the Appendix A cost
+  basis, realised gain and dividend totals; attribution adds up; interest and
+  contribution projections; 13.12 TWR and XIRR; a snapshot restore with
+  identical totals; an interrupted restore keeps a valid generation; a close
+  under 10 minutes; all AGENTS 4 commands pass.
 - Evidence: the report with command logs and the device note. Reviewer:
   product and finance + design and accessibility + privacy and security.
 

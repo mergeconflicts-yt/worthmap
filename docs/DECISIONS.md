@@ -276,6 +276,60 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 
 ## Decided
 
+### C04-SCOPE
+
+- Decision (2026-12-02, owner request: "fix the adding new items (... stocks,
+  buy/sell of stocks)"). A holding and a trade could not be recorded by hand:
+  X42 created the brokerage account only, and the position path was X45
+  (screenshot import), which Phase 3 deferred.
+- **Scope.** SPEC 17.1 Phase 4 now lists "manual buy, sell and dividend
+  events". The rest of the Phase 4 scope is unchanged. This is the owner's
+  release call, recorded here; the alternative (v1.1) was declined.
+- **Types.** C04 writes three types in v1: `buy`, `sell` and `dividend`. The
+  list follows SPEC 9.4. The other types keep their own path, because each
+  needs evidence a single form cannot take:
+  - `vest`, `esppPurchase` — the grant and vest evidence of SPEC 9.5 and X49.
+  - `split`, `transferIn`, `transferOut` — an import (F12) that names the
+    source rows.
+  - `fee`, `returnOfCapital`, `stakingReward`, `interest`, `drip` — not in the
+    v1 release; a dividend is the only income event the form writes.
+- **Fields** (SPEC 9.4; no new column):
+  - Account and security. A new security needs symbol, exchange and currency;
+    the schema already requires the exchange.
+  - Date: one local date, not in the future.
+  - Buy and sell: quantity (Decimal, above zero) and price (the exact quote
+    precision). Sell blocks Save when the quantity is above the shares held
+    on that date, and names the held quantity.
+  - Dividend: amount and withholding tax, both money in the security currency.
+  - Fee and tax: money, zero or more. Buy fees and taxes stay in the cost
+    basis; a sale's fees and tax reduce the proceeds; the realised gain is
+    fixed at the sale (SPEC 4.5).
+- **One command, one cash link.** Save writes the investment transaction, one
+  cash posting on the account, the ChangeLog and the revision bumps in one
+  transaction (AGENTS 6.5). A dividend is one income posting, never a second
+  external deposit (F12 step 4).
+- **A foreign currency.** The transaction stores the dated local rate from the
+  local FX records (SPEC 10.5). A missing rate leaves that value and gain
+  Missing; the form never asks for a rate in v1 and never becomes zero.
+- **Same-day order stays unknown.** A buy and a sell for one security on one
+  date carry no `orderSequence`. That sale's cost basis and realised gain show
+  Missing until order evidence exists (`CLOSED-G03`, SPEC 9.4). The form does
+  not guess an order and does not block the event.
+- **Entry.** X44 "Add a transaction" (holding preset) and X43 "Add a
+  transaction" (account preset; this is also the first-holding path). The
+  X29 chooser keeps its five SPEC 5.3 entries, so SPEC 5.3 is unchanged.
+- **Not included.** No broker connection, no credentials, no network request,
+  no trade execution (SPEC 1.3), no history list on X44 (SCREENS X44 keeps
+  "History: later"), no lot or cost-method editor.
+- Files that the build may use: `lib/features/investments/c04_event_editor.dart`,
+  a controller beside it, `lib/app/portfolio_gateway.dart` or a new write
+  gateway, `lib/data/repositories/investments.dart`, l10n, one route group,
+  `test/feature/investments/*` and goldens. A schema change needs its own
+  migration and test.
+- Documentation changed: `SPEC.md` 6.7 and 17, `docs/spec/SPEC_REFERENCE.md`
+  17.1, `docs/spec/spec-screens.md` 6.7, `docs/screens/SCREENS.md` (X43, X44),
+  `docs/flows/USAGE_FLOWS_REFERENCE.md` (F12, C04).
+
 ### C02-KIND
 
 - Decision (2026-12-02, owner request: "fix the adding new items (expense,
