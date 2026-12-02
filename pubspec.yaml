@@ -23,6 +23,10 @@ dependencies:
   sqlite3: ^3.9.1
   sqlite3_flutter_libs: ^0.6.0+eol
   crypto: ^3.0.8
+  # P4-22: authenticated encryption for a private recovery snapshot
+  # (AES-GCM, SYSTEM_DESIGN 13.1). Apache-2.0, on-device only, no network.
+  # See docs/DECISIONS.md (DEP-CRYPTOGRAPHY).
+  cryptography: ^2.9.0
   go_router: ^18.1.4
   # T08 platform auth binding (CR-19). BSD-3-Clause, on-device only, no
   # network. Requires FlutterFragmentActivity on Android + USE_BIOMETRIC.

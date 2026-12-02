@@ -1070,6 +1070,13 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
 
 - Objective: the local snapshot list, a new snapshot and restore.
 - Refs: SPEC 14; SCREENS X83; flows F20; SYSTEM_DESIGN 12–13; `G11`.
+- Status (2026-12-02, first part): the encrypted container is built
+  (`lib/data/backup/snapshot_container.dart`): AES-GCM with a 256-bit key, the
+  header authenticated as additional data, the size cap, and typed outcomes for
+  a wrong key, damage, a cut file and an unknown version. Tests:
+  `test/data/snapshot_container_test.dart` (9). The dependency is recorded
+  (`DEP-CRYPTOGRAPHY`). Remaining: the recovery key slot, the writer with its
+  manifest and validation, retention, restore and the X83 screen.
 - Depends on: P4-21, `G11`. Blocks P4-23.
 - Owner: Data builder + Feature builder.
 - Contract: encrypted snapshot in app-private storage, excluded from OS

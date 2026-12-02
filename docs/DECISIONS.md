@@ -427,6 +427,24 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   17.1, `docs/spec/spec-screens.md` 6.7, `docs/screens/SCREENS.md` (X43, X44),
   `docs/flows/USAGE_FLOWS_REFERENCE.md` (F12, C04).
 
+### DEP-CRYPTOGRAPHY
+
+- Decision (2026-12-02, P4-22; AGENTS 6.8). The private recovery snapshot needs
+  authenticated encryption (SYSTEM_DESIGN 13.1). `package:crypto` holds hashes
+  and HMAC only, so it cannot seal a file.
+- Added: `cryptography` 2.9.0 (Apache-2.0, published 12 months ago, maintained
+  by dint.dev). It runs fully on the device, makes no network call and needs no
+  platform channel. AES-GCM with a 256-bit key encrypts and authenticates the
+  container; the header is additional authenticated data.
+- Not added: `cryptography_flutter`. It is a plug-in with extra native surface
+  for speed this app does not need: a snapshot is a few MB and runs after a
+  close or weekly, not in a loop.
+- The key is independent of the database key (SYSTEM_DESIGN 12.1) and never
+  leaves protected storage. Nothing in this path logs a key, a plaintext or a
+  size with content.
+- `T07-CIPHER-BUILD` and PF-01 stay open: this dependency does not ship a
+  SQLCipher build and does not prove phone confinement.
+
 ### CLOSED-G11
 
 - Decision (2026-12-02, prerequisite documentation; TASKS_PHASE4 "Correction
