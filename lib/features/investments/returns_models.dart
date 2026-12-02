@@ -72,6 +72,19 @@ final class ReturnsView {
   }
 }
 
+/// The X43g data port: one prepared view of the five periods.
+abstract interface class ReturnsGateway {
+  Future<ReturnsView> load();
+}
+
+/// The release default until the vault composition supplies the read.
+final class UnavailableReturnsGateway implements ReturnsGateway {
+  const UnavailableReturnsGateway();
+
+  @override
+  Future<ReturnsView> load() async => ReturnsView.empty(Currency.usd);
+}
+
 /// Builds the view from one request per period. A period with no request
 /// stays in the table as Missing, never as a zero (SPEC 4.3).
 ReturnsView prepareReturnsView({

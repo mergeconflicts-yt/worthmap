@@ -21,24 +21,81 @@ import 'x43j_glossary.dart';
 /// X43g: the period chips, the hero return and the two-measure table.
 class X43gReturns extends StatefulWidget {
   const X43gReturns({
-    required this.view,
+    required this.gateway,
     required this.onBack,
+    this.view,
     super.key,
   });
 
-  final ReturnsView view;
+  final ReturnsGateway gateway;
   final VoidCallback onBack;
+
+  /// Test and golden seam: a prepared view.
+  final ReturnsView? view;
 
   @override
   State<X43gReturns> createState() => _X43gReturnsState();
 }
 
 class _X43gReturnsState extends State<X43gReturns> {
-  late ReturnsPeriod _period = widget.view.selected;
+  ReturnsView? _loaded;
+  late ReturnsPeriod _period;
+  bool _loading = false;
+
+  ReturnsView get _view => widget.view ?? _loaded!;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.view != null) {
+      _loaded = widget.view;
+      _period = widget.view!.selected;
+    } else {
+      _period = ReturnsPeriod.oneYear;
+      _load();
+    }
+  }
+
+  Future<void> _load() async {
+    setState(() => _loading = true);
+    try {
+      final view = await widget.gateway.load();
+      if (mounted) {
+        setState(() {
+          _loaded = view;
+          _period = view.selected;
+          _loading = false;
+        });
+      }
+    } on Object {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    if (_loaded == null && widget.view == null) {
+      return DetailScreen(
+        header: ScreenHeader(
+          leading: AppIconButton(
+            icon: AppIcons.back,
+            semanticLabel: l.paymentsBack,
+            onPressed: widget.onBack,
+          ),
+          title: l.x43gTitle,
+          dateLine: l.x43gSubline,
+        ),
+        children: <Widget>[
+          Text(
+            _loading ? l.spendingLoading : l.spendingLoadFailed,
+            style: AppText.caption,
+          ),
+        ],
+      );
+    }
     return DetailScreen(
       header: ScreenHeader(
         leading: AppIconButton(
@@ -55,7 +112,7 @@ class _X43gReturnsState extends State<X43gReturns> {
         _chips(l),
         const VSpace(Space.card),
         _table(l),
-        if (widget.view.hasMissing) ...<Widget>[
+        if (_view.hasMissing) ...<Widget>[
           const VSpace(Space.s),
           Text(
             l.x43gMissingNote,
@@ -72,7 +129,7 @@ class _X43gReturnsState extends State<X43gReturns> {
 
   Widget _hero(AppLocalizations l) {
     final tokens = context.tokens;
-    final result = widget.view.rowFor(_period).result;
+    final result = _view.rowFor(_period).result;
     final value = result?.moneyWeighted;
     final basis =
         result != null && result.moneyWeightedBasis == MoneyWeightedBasis.xirr
@@ -186,7 +243,7 @@ class _X43gReturnsState extends State<X43gReturns> {
     ReturnsPeriod period,
     TextStyle cell,
   ) {
-    final result = widget.view.rowFor(period).result;
+    final result = _view.rowFor(period).result;
     final value = result?.moneyWeighted;
     if (value is AvailableReturn) {
       final text = result!.moneyWeightedBasis == MoneyWeightedBasis.xirr
@@ -203,7 +260,7 @@ class _X43gReturnsState extends State<X43gReturns> {
     TextStyle cell,
     TextStyle small,
   ) {
-    final result = widget.view.rowFor(period).result;
+    final result = _view.rowFor(period).result;
     if (result == null) {
       return _stateText(l, null, cell);
     }
@@ -257,7 +314,7 @@ class _X43gReturnsState extends State<X43gReturns> {
       title: l.x43gMeaningTitle,
       onTap: () => showGlossarySheet(
         context,
-        returns: widget.view.rowFor(_period),
+        returns: _view.rowFor(_period),
       ),
       semanticLabel: '${l.x43gMeaningTitle}. ${l.x43jTitle}',
       child: Column(

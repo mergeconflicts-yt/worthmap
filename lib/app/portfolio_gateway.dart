@@ -420,7 +420,8 @@ final class SqlPortfolioGateway implements PortfolioGateway {
 /// The history dates: the last 12 month ends plus today, oldest first.
 List<LocalDate> portfolioHistoryDates(LocalDate today) {
   final dates = <LocalDate>[];
-  for (var back = 12; back >= 1; back -= 1) {
+  // Five years of month ends: X43 needs one year and X43g reaches back five.
+  for (var back = 60; back >= 1; back -= 1) {
     final month = DateTime(today.year, today.month - back + 1, 1);
     final end = DateTime(month.year, month.month + 1, 0);
     dates.add(LocalDate(end.year, end.month, end.day));

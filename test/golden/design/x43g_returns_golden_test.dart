@@ -80,7 +80,11 @@ void main() {
             theme: theme.$2,
             section: Section.wealth,
             textScale: scale,
-            child: X43gReturns(view: _view(), onBack: () {}),
+            child: X43gReturns(
+              gateway: const UnavailableReturnsGateway(),
+              view: _view(),
+              onBack: () {},
+            ),
           ),
         );
         await tester.pumpAndSettle();

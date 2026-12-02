@@ -782,9 +782,10 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
     (`lib/app/portfolio_history.dart`, 4 tests) and `PortfolioRepository`
     gains `quotesFor` and `externalFlows`. The gateway records 12 month ends
     plus today, and `PortfolioView.changeFor` answers 1M, 1Y and All with the
-    change less money put in and the TWR percent (3 tests). Remaining: the
-    X43g feed, the period hero line, the Sold read, per-holding invested and
-    the total gain parts.
+    change less money put in and the TWR percent (3 tests). X43g now reads the
+    same history: one request per period, a point on every flow date, and All
+    opening at the first recorded value (5 tests). Remaining: the period hero
+    line, the Sold read, per-holding invested and the total gain parts.
 
 ### P4-14 — Holding detail (X44)
 

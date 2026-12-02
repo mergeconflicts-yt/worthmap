@@ -76,7 +76,13 @@ Future<void> _pump(WidgetTester tester, ReturnsView view) async {
   await tester.binding.setSurfaceSize(const Size(420, 1600));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(
-    _app(X43gReturns(view: view, onBack: () {})),
+    _app(
+      X43gReturns(
+        gateway: const UnavailableReturnsGateway(),
+        view: view,
+        onBack: () {},
+      ),
+    ),
   );
   await tester.pumpAndSettle();
 }
@@ -126,7 +132,13 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     var back = 0;
     await tester.pumpWidget(
-      _app(X43gReturns(view: _view(), onBack: () => back += 1)),
+      _app(
+        X43gReturns(
+          gateway: const UnavailableReturnsGateway(),
+          view: _view(),
+          onBack: () => back += 1,
+        ),
+      ),
     );
     await tester.pumpAndSettle();
 

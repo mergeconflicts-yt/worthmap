@@ -73,7 +73,9 @@ import '../payments_gateway.dart';
 import '../payments_read_gateway.dart';
 import '../plan_gateway.dart';
 import '../portfolio_gateway.dart';
+import '../portfolio_history_source.dart';
 import '../repeating_gateway.dart';
+import '../returns_screen_gateway.dart';
 import '../router.dart';
 import '../search_gateway.dart';
 import '../spending_gateway.dart';
@@ -989,6 +991,17 @@ final class AppComposition {
       newId: nextId,
     );
 
+    final historySource = PortfolioHistorySource(
+      portfolio: PortfolioRepository(db: db, clockUtc: clockUtc),
+      accounts: accounts,
+      mainCurrency: Currency.of(mainCurrency),
+    );
+    final returnsGateway = SqlReturnsScreenGateway(
+      history: historySource,
+      today: () => today,
+      currency: Currency.of(mainCurrency),
+    );
+
     final eventGateway = SqlInvestmentEventGateway(
       accounts: accounts,
       investments: investments,
@@ -1012,6 +1025,7 @@ final class AppComposition {
       holdingDetail: holdingDetailGateway,
       events: eventGateway,
       close: closeScreenGateway,
+      returns: returnsGateway,
       gains: gainsGateway,
       dividends: dividendsGateway,
       insights: insightsGateway,

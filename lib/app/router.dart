@@ -21,7 +21,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../core/money.dart';
 import '../data/speech/speech.dart';
 import '../design/design.dart';
 import '../domain/investments/allocation.dart';
@@ -247,6 +246,7 @@ final class ContourRouter {
     HoldingDetailGateway? holdingDetail,
     InvestmentEventGateway? events,
     CloseScreenGateway? close,
+    ReturnsGateway? returns,
     EquityGateway? equity,
     ImportGateway? imports,
     ImportFileIntake? importFiles,
@@ -301,6 +301,7 @@ final class ContourRouter {
             holdingDetail ?? const UnavailableHoldingDetailGateway(),
         _events = events ?? const UnavailableEventGateway(),
         _close = close ?? const UnavailableCloseScreenGateway(),
+        _returns = returns ?? const UnavailableReturnsGateway(),
         _equity = equity ?? const UnavailableEquityGateway(),
         _imports = imports ?? const UnavailableImportGateway(),
         _importFiles = importFiles ?? const PlatformImportFileIntake(),
@@ -360,6 +361,7 @@ final class ContourRouter {
   final HoldingDetailGateway _holdingDetail;
   final InvestmentEventGateway _events;
   final CloseScreenGateway _close;
+  final ReturnsGateway _returns;
 
   /// The X49 port. The default is the unavailable state.
   final EquityGateway _equity;
@@ -906,9 +908,7 @@ final class ContourRouter {
           builder: (context, state) => _screenScaffold(
             AppRoute.returns,
             X43gReturns(
-              // X43-PERIOD-HISTORY: no value history yet, so every period is
-              // Missing (SPEC 4.3). Tests and the golden supply prepared rows.
-              view: ReturnsView.empty(Currency.of(_mainCurrency)),
+              gateway: _returns,
               onBack: () => _closeOrHome(context),
             ),
           ),

@@ -824,8 +824,13 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   both its cash and its shares are in the portfolio. A deposit is negative for
   the investor (SPEC 13.12).
 - The hero chart stays the 1D session. A period line needs its own chart work.
-- Remaining: the X43g Returns feed from the same history, and the period hero
-  line. `DECISION-PENDING: X43-PERIOD-HISTORY`.
+- **X43g fed (2026-12-02).** `lib/app/returns_screen_gateway.dart` builds one
+  request per period from the same history, and `PortfolioHistorySource` adds a
+  point on every flow date, so the engine has a valuation at each boundary
+  (SPEC 13.12). `ReturnsPeriod.all` opens at the first recorded value; a period
+  whose opening value is Missing keeps its Missing row. Tests: 5.
+- Remaining: the period hero line on X43. `DECISION-PENDING:
+  X43-PERIOD-HISTORY`.
 
 ### X43-HERO
 
