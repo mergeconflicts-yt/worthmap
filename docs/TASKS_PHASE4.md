@@ -775,8 +775,12 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
     `X43-HOLDINGS-CARD`, `X43-VIEWS`.
   - Tests: grouping (11), migration 12 (3), the screen (17), the demo (1);
     X43 and chart goldens at 1.0 and 2.0, dark and Light, plus hidden.
-  - Remaining: the period history, the Sold read, per-holding invested,
-    the total gain parts and the rows to X43e/f/g/h/j.
+  - The value-history domain is built (`X43-PERIOD-HISTORY`):
+    `lib/domain/investments/value_history.dart` values the portfolio at any
+    past date from the transactions, the dated price, the dated rate and the
+    cash read (8 tests). Remaining: the read that supplies those dates, the
+    X43 series and period change, the X43g feed, the Sold read, per-holding
+    invested and the total gain parts.
 
 ### P4-14 — Holding detail (X44)
 

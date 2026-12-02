@@ -801,7 +801,16 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   has no background chart yet. Missing is never 0% (SPEC 4.9).
 - The chips stay because the period is the screen's control row. A period with
   no history says Missing, not a zero change.
-- DECISION-PENDING: X43-PERIOD-HISTORY (the projection history).
+- **Domain part built (2026-12-02).** `lib/domain/investments/value_history.dart`
+  values the portfolio at any past date from recorded facts only: the shares
+  from the authored transactions up to that date, the local price on or before
+  it, the dated local rate, and the account cash read. A missing price, rate or
+  cash makes that point Missing; a partial sum never stands for the whole. An
+  empty portfolio is None recorded, so the cash stands alone. Tests:
+  `test/domain/investments/value_history_test.dart` (8).
+- Remaining (the period history proper): a read that supplies the dated prices,
+  rates and the investment-account cash history; the X43 series and its period
+  change; and the X43g Returns feed. `DECISION-PENDING: X43-PERIOD-HISTORY`.
 
 ### X43-HERO
 
