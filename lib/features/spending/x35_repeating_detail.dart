@@ -20,6 +20,7 @@ class X35RepeatingDetail extends StatefulWidget {
     required this.gateway,
     required this.scheduleId,
     required this.onClose,
+    this.onAdd,
     this.controller,
     super.key,
   });
@@ -27,6 +28,9 @@ class X35RepeatingDetail extends StatefulWidget {
   final RepeatingGateway gateway;
   final String scheduleId;
   final VoidCallback onClose;
+
+  /// SPEC 5.5: the Add opens the schedule editor (C02) on this screen too.
+  final VoidCallback? onAdd;
   final RepeatingDetailController? controller;
 
   @override
@@ -93,6 +97,13 @@ class _X35RepeatingDetailState extends State<X35RepeatingDetail> {
                   variant: AppButtonVariant.ghost,
                   icon: AppIcons.trash,
                   onPressed: () => _stop(l),
+                ),
+              // SPEC 5.5: the Add opens C02 here too.
+              if (widget.onAdd != null)
+                AppButton(
+                  label: l.repeatingAdd,
+                  variant: AppButtonVariant.ghost,
+                  onPressed: widget.onAdd,
                 ),
             ],
           ],

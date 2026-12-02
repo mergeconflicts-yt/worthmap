@@ -46,6 +46,7 @@ void main() {
             gateway: FakeRepeatingGateway(),
             onClose: () {},
             onOpenSchedule: (_) {},
+            onAdd: () {},
           ),
           height: scale == 1.0 ? 2000 : 2900,
         );
@@ -64,6 +65,7 @@ void main() {
             gateway: FakeRepeatingGateway(),
             scheduleId: 's2',
             onClose: () {},
+            onAdd: () {},
           ),
           height: scale == 1.0 ? 2600 : 3800,
         );

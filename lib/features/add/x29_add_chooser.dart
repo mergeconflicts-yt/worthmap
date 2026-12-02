@@ -10,20 +10,35 @@ import 'package:flutter/widgets.dart';
 import '../../design/design.dart';
 import '../../l10n/generated/app_localizations.dart';
 
-/// The five X29 entries, in SPEC order.
-enum AddChoice { account, expense, income, transfer, importFile }
+/// The X29 entries (SPEC 5.3). [AddChoice.repeating] appears only where the
+/// screen names it first: the Plan tab (SPEC 5.3) and the repeating screens
+/// (SPEC 5.5).
+enum AddChoice { account, expense, income, transfer, importFile, repeating }
 
 /// Opens the Add chooser over the current screen.
 ///
-/// X29-COMPACT: the five rows form one block with a 4 pt gap, so the list
-/// stays short. AppSheet adds no gap between children, so the rows and the
-/// caption arrive as one child.
+/// [first] puts one entry before the five. The Plan tab passes
+/// [AddChoice.repeating], so "A repeating payment" is the first choice
+/// (SPEC 5.3); the caption follows the first entry.
+///
+/// X29-COMPACT: the rows form one block with a 4 pt gap, so the list stays
+/// short. AppSheet adds no gap between children, so the rows and the caption
+/// arrive as one child.
 Future<AddChoice?> showAddChooser(
   BuildContext context, {
   required String sectionLabel,
+  AddChoice? first,
 }) {
   final l = AppLocalizations.of(context);
+  final repeating = first == AddChoice.repeating;
   final rows = <Widget>[
+    if (repeating)
+      _AddRow(
+        choice: AddChoice.repeating,
+        name: l.x29Repeating,
+        line: l.x29RepeatingLine,
+        icon: AppIcons.repeat,
+      ),
     _AddRow(
       choice: AddChoice.account,
       name: l.x29Account,
@@ -69,7 +84,7 @@ Future<AddChoice?> showAddChooser(
           ],
           const VSpace(Space.m),
           Text(
-            l.x29Caption,
+            repeating ? l.x29CaptionRepeating : l.x29Caption,
             style:
                 AppText.caption.copyWith(color: context.tokens.textSecondary),
           ),

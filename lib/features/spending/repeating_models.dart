@@ -11,6 +11,23 @@ import '../../core/dates.dart';
 /// The frequency choices of C02.
 enum RepeatFrequency { weekly, monthly, yearly }
 
+/// The two schedule kinds C02 writes (DECISIONS `C02-KIND`).
+///
+/// The database holds more kinds (SPEC 9.4, `schedules.kind`): an imported
+/// bill, a premium or an EMI keeps its own word. C02 writes only these two, so
+/// a salary is an income occurrence and every other schedule is a monthly
+/// expense. The expense kind stays `subscription`, because that is the word
+/// the Home repeating card and the cash flow read count as money out.
+enum ScheduleKind {
+  expense('subscription'),
+  income('income');
+
+  const ScheduleKind(this.databaseValue);
+
+  /// The stored `schedules.kind` value (DATABASE_DESIGN 4.3).
+  final String databaseValue;
+}
+
 /// One schedule of X34.
 final class RepeatingItem {
   const RepeatingItem({
@@ -171,6 +188,7 @@ final class ScheduleDraft {
     required this.frequency,
     required this.startDate,
     required this.accountId,
+    this.kind = ScheduleKind.expense,
   });
 
   final String name;
@@ -179,6 +197,9 @@ final class ScheduleDraft {
   final RepeatFrequency frequency;
   final LocalDate startDate;
   final String accountId;
+
+  /// Expense or income (SPEC 5.3; DECISIONS `C02-KIND`).
+  final ScheduleKind kind;
 }
 
 /// One category choice for C03.

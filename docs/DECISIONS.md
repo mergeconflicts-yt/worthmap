@@ -242,7 +242,70 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   to undo than a new release boundary.
 - DECISION-PENDING: X85-RETURNS-SWITCH.
 
+### P4-DETAIL-TABBAR
+
+- Conflict (found 2026-12-02, while fixing the repeating entry points). DESIGN
+  411 and 738 say a DetailScreen keeps the parent's tab bar, and SCREENS names
+  X35 with the tab bar. `ContourRouter._isTabRoot` mounts `TabShell` on the
+  four tab roots only, so every detail screen (X34, X35, X39, X43h and the
+  settings screens) has no tab bar today.
+- Consequence. SPEC 5.5 gives the tab bar Add on X34 and X35 a target (C02),
+  but those screens have no tab bar to carry it.
+- Options. (a) Mount the tab bar on every DetailScreen as DESIGN says. This
+  changes every detail golden and needs its own pull request. (b) Give X34 and
+  X35 a ghost "Add a schedule" action until (a) lands (this task). (c) Leave
+  both screens without an Add.
+- Preferred: (b) now, (a) as its own design-system task. DESIGN 373 allows one
+  header or page add control on a screen without the tab bar, and the control
+  moves to the tab bar when (a) lands. `DECISION-PENDING: P4-DETAIL-TABBAR`.
+
+### X35-CATEGORY
+
+- Conflict (found 2026-12-02). SCREENS X35 card 3 shows a "Category" row
+  ("Subscriptions", opens X36). No stored record holds a schedule category:
+  `schedules` has no category column (SPEC 9.4; the occurrence rows carry
+  none either). The screen shows `view.kind` in that row, so the word is a
+  raw database value ("subscription"), it is not localised, and it clips at
+  2.0 text scale.
+- Options. (a) Add a schedule category reference (schema change, migration and
+  a C02 field). (b) Read the most used category of the schedule's confirmed
+  occurrences. (c) Keep the kind word until (a) or (b).
+- Preferred: (a), as its own data task with a migration. Until then (c) stays
+  and the row keeps the label "Category".
+- `DECISION-PENDING: X35-CATEGORY`.
+
 ## Decided
+
+### C02-KIND
+
+- Decision (2026-12-02, owner request: "fix the adding new items (expense,
+  income, salary (recurring), stocks...)"). A salary had no path: C02 exists
+  and `/c02` is routed, but no screen opened it, and `ScheduleDraft` carried no
+  kind, so every schedule was stored as `subscription`.
+- SPEC 5.3: the expense form has a type switch. C02 is the same kind of form
+  for a schedule, so it gains the same two-segment switch (Expense, Income) and
+  writes the chosen kind.
+- The stored words stay the ones the rest of the app already reads:
+  `ScheduleKind.expense` writes `subscription` (Home counts that word in its
+  repeating card, and the cash flow read counts it as money out);
+  `ScheduleKind.income` writes `income` (the cash flow read treats it as money
+  in, and the occurrence generator gives it an `in` direction). A salary
+  therefore leaves every money-out total alone.
+- Entry points (SPEC 5.3, 5.5; F09 step 2):
+  - X34 and X35 gain one action, "Add a schedule", that opens C02. It is a
+    ghost button, because those screens carry no tab bar yet
+    (`P4-DETAIL-TABBAR`).
+  - The Plan tab chooser puts "Repeating payment" first (SPEC 5.3), with the
+    caption "The first choice is a repeating payment." Every other tab keeps
+    the five SPEC entries in order.
+- Income wording follows `P22-INCOME-INPUTS`: the account row reads "Received
+  into" and the name hint reads "For example Acme salary".
+- No new screen, route, table or schema change.
+- Files: `lib/features/spending/repeating_models.dart`,
+  `c02_schedule_editor.dart`, `x34_repeating.dart`,
+  `x35_repeating_detail.dart`, `lib/features/add/x29_add_chooser.dart`,
+  `lib/app/repeating_gateway.dart`, `lib/app/router.dart`, l10n, tests and the
+  X34, X35 and C02 goldens.
 
 ### ONBOARDING-ENTRY-WORDS
 

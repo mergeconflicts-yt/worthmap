@@ -222,4 +222,43 @@ void main() {
     expect(find.text('Income'), findsOneWidget);
     semantics.dispose();
   });
+
+  testWidgets('the Plan tab Add offers the repeating payment first',
+      (tester) async {
+    final semantics = tester.ensureSemantics();
+    final (config, _) = await pumpRouter(tester, ScriptedGate(true));
+    config.go('/x50');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('Add'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Repeating payment'), findsOneWidget);
+    expect(
+      find.text('The first choice is a repeating payment.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Repeating payment'));
+    await tester.pumpAndSettle();
+
+    // SPEC 5.5, F09 step 2: the saved schedule creates no payment.
+    final match = config.routerDelegate.currentConfiguration.matches.last;
+    expect(match.matchedLocation, '/c02');
+    semantics.dispose();
+  });
+
+  testWidgets('X34 Add opens the schedule editor', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final (config, _) = await pumpRouter(tester, ScriptedGate(true));
+    config.go('/x34');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Add a schedule'));
+    await tester.pumpAndSettle();
+
+    final match = config.routerDelegate.currentConfiguration.matches.last;
+    expect(match.matchedLocation, '/c02');
+    semantics.dispose();
+  });
 }

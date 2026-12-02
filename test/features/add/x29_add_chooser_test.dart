@@ -66,4 +66,47 @@ void main() {
     expect(picked, AddChoice.income);
     expect(find.text('Something you own or owe'), findsNothing);
   });
+
+  testWidgets('the Plan tab chooser puts the repeating payment first', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(420, 1100));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    AddChoice? picked;
+    await tester.pumpWidget(
+      _app(
+        Builder(
+          builder: (BuildContext context) => TextButton(
+            onPressed: () async {
+              picked = await showAddChooser(
+                context,
+                sectionLabel: 'Plan',
+                first: AddChoice.repeating,
+              );
+            },
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    final rows = find.byType(SelectRow);
+    expect(rows, findsNWidgets(6));
+    expect(
+      find.descendant(of: rows.first, matching: find.text('Repeating payment')),
+      findsOneWidget,
+    );
+    expect(
+      find.text('The first choice is a repeating payment.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Repeating payment'));
+    await tester.pumpAndSettle();
+
+    expect(picked, AddChoice.repeating);
+  });
 }

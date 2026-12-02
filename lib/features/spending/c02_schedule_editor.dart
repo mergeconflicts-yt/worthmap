@@ -23,6 +23,7 @@ class C02ScheduleEditor extends StatefulWidget {
     required this.onSaved,
     this.today,
     this.accounts,
+    this.initialKind = ScheduleKind.expense,
     super.key,
   });
 
@@ -31,6 +32,10 @@ class C02ScheduleEditor extends StatefulWidget {
   final VoidCallback onSaved;
   final LocalDate? today;
   final List<NamedOption>? accounts;
+
+  /// The type the editor opens on. The salary path opens it on income
+  /// (DECISIONS `C02-KIND`).
+  final ScheduleKind initialKind;
 
   @override
   State<C02ScheduleEditor> createState() => _C02ScheduleEditorState();
@@ -41,6 +46,7 @@ class _C02ScheduleEditorState extends State<C02ScheduleEditor> {
   late final TextEditingController _name = TextEditingController();
   String _amountText = '';
   RepeatFrequency _frequency = RepeatFrequency.monthly;
+  late ScheduleKind _kind = widget.initialKind;
   late LocalDate _start = _today;
   List<NamedOption> _accounts = const <NamedOption>[];
   NamedOption? _account;
@@ -144,6 +150,7 @@ class _C02ScheduleEditorState extends State<C02ScheduleEditor> {
           frequency: _frequency,
           startDate: _start,
           accountId: _account!.id,
+          kind: _kind,
         ),
       );
       if (mounted) {
@@ -175,10 +182,21 @@ class _C02ScheduleEditorState extends State<C02ScheduleEditor> {
       ),
       children: <Widget>[
         Text(l.c02Title, style: AppText.titleScreen),
+        SegmentedControl(
+          segments: <String>[l.paymentTypeExpense, l.paymentTypeIncome],
+          selectedIndex: _kind == ScheduleKind.expense ? 0 : 1,
+          semanticLabel: l.paymentTypeLabel,
+          onChanged: (int index) => setState(
+            () =>
+                _kind = index == 0 ? ScheduleKind.expense : ScheduleKind.income,
+          ),
+        ),
         AppField(
           label: l.c02Name,
           semanticLabel: l.c02Name,
-          hint: l.c02NameHint,
+          hint: _kind == ScheduleKind.income
+              ? l.c02NameHintIncome
+              : l.c02NameHint,
           controller: _name,
           onChanged: (_) => setState(() {}),
         ),
@@ -191,26 +209,7 @@ class _C02ScheduleEditorState extends State<C02ScheduleEditor> {
           l.c02Frequency,
           style: AppText.labelCaps.copyWith(color: tokens.textSecondary),
         ),
-        ChipRow(
-          items: <ChipItem>[
-            for (final frequency in RepeatFrequency.values)
-              ChipItem(
-                label: switch (frequency) {
-                  RepeatFrequency.weekly => l.c02Weekly,
-                  RepeatFrequency.monthly => l.c02Monthly,
-                  RepeatFrequency.yearly => l.c02Yearly,
-                },
-                semanticLabel: switch (frequency) {
-                  RepeatFrequency.weekly => l.c02Weekly,
-                  RepeatFrequency.monthly => l.c02Monthly,
-                  RepeatFrequency.yearly => l.c02Yearly,
-                },
-                variant: ChipVariant.choice,
-                selected: _frequency == frequency,
-                onPressed: () => setState(() => _frequency = frequency),
-              ),
-          ],
-        ),
+        _frequencyChips(l),
         Keypad(
           onDigit: _press,
           onDelete: _delete,
@@ -227,7 +226,9 @@ class _C02ScheduleEditorState extends State<C02ScheduleEditor> {
                 semanticLabel: l.c02Start,
               ),
               SelectRow(
-                name: l.c02Account,
+                name: _kind == ScheduleKind.income
+                    ? l.c02AccountIncome
+                    : l.c02Account,
                 value: _account?.name ?? l.c02ChooseAccount,
                 onTap: _pickAccount,
                 semanticLabel: l.c02Account,
@@ -239,6 +240,32 @@ class _C02ScheduleEditorState extends State<C02ScheduleEditor> {
           Text(
             l.c02Invalid,
             style: AppText.caption.copyWith(color: tokens.textSecondary),
+          ),
+      ],
+    );
+  }
+
+  /// The frequency choices. The type switch above is the form's type control
+  /// and these chips are its one control row, as X20's category chips are
+  /// (SPEC 3.3, DESIGN 9).
+  Widget _frequencyChips(AppLocalizations l) {
+    return ChipRow(
+      items: <ChipItem>[
+        for (final frequency in RepeatFrequency.values)
+          ChipItem(
+            label: switch (frequency) {
+              RepeatFrequency.weekly => l.c02Weekly,
+              RepeatFrequency.monthly => l.c02Monthly,
+              RepeatFrequency.yearly => l.c02Yearly,
+            },
+            semanticLabel: switch (frequency) {
+              RepeatFrequency.weekly => l.c02Weekly,
+              RepeatFrequency.monthly => l.c02Monthly,
+              RepeatFrequency.yearly => l.c02Yearly,
+            },
+            variant: ChipVariant.choice,
+            selected: _frequency == frequency,
+            onPressed: () => setState(() => _frequency = frequency),
           ),
       ],
     );

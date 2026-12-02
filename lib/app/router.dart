@@ -1106,6 +1106,7 @@ final class ContourRouter {
             X34Repeating(
               gateway: _repeating,
               onClose: () => _closeOrHome(context),
+              onAdd: () => context.push(AppRoute.scheduleEditor.path),
               onOpenSchedule: (String id) => context.push(
                 AppRoute.repeatingDetail.path,
                 extra: id,
@@ -1122,6 +1123,7 @@ final class ContourRouter {
               gateway: _repeating,
               scheduleId: state.extra is String ? state.extra! as String : '',
               onClose: () => _closeOrHome(context),
+              onAdd: () => context.push(AppRoute.scheduleEditor.path),
             ),
           ),
         ),
@@ -1361,7 +1363,13 @@ final class ContourRouter {
       Section.wealth => l.tabWealth,
       Section.plan => l.tabPlan,
     };
-    final choice = await showAddChooser(context, sectionLabel: label);
+    final choice = await showAddChooser(
+      context,
+      sectionLabel: label,
+      // SPEC 5.3: on Plan > Calendar the repeating payment is the first
+      // choice.
+      first: section == Section.plan ? AddChoice.repeating : null,
+    );
     if (choice == null || !context.mounted) {
       return;
     }
@@ -1472,6 +1480,8 @@ final class ContourRouter {
         await context.push(AppRoute.transferAdd.path);
       case AddChoice.importFile:
         await context.push(AppRoute.importHub.path);
+      case AddChoice.repeating:
+        await context.push(AppRoute.scheduleEditor.path);
     }
   }
 
