@@ -1081,8 +1081,10 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   survives a rekey (2 tests). The writer captures with `VACUUM INTO`, checks
   `PRAGMA integrity_check`, seals, publishes under its label and reopens the
   published file (5 tests). A missing key or a short volume publishes nothing;
-  the staging copy is deleted in every path. Remaining: the manifest and
-  retention, restore, and the X83 screen.
+  the staging copy is deleted in every path. The list and retention are built
+  (`SNAPSHOT-LIST`): the directory is the source of truth, a label comes from
+  the authenticated header, eight newest are kept and a delete by label
+  removes one (7 tests). Remaining: restore and the X83 screen.
 - Depends on: P4-21, `G11`. Blocks P4-23.
 - Owner: Data builder + Feature builder.
 - Contract: encrypted snapshot in app-private storage, excluded from OS

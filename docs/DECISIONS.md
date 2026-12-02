@@ -445,6 +445,26 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 - `T07-CIPHER-BUILD` and PF-01 stay open: this dependency does not ship a
   SQLCipher build and does not prove phone confinement.
 
+### SNAPSHOT-LIST
+
+- Decision (2026-12-02, P4-22; SPEC 14; `CLOSED-G11`). The recovery directory
+  is the source of truth for the snapshot list. A file counts only when it ends
+  in `.ctrs` and starts with the container header; its label comes from the
+  authenticated header, not the file name. So a torn staging copy, a foreign
+  file and a damaged container never enter the list, and a damaged file cannot
+  hide the others.
+- The list reads each header only (a 300-byte prefix), never a whole snapshot,
+  and sorts newest first by the file's modified time.
+- **Retention keeps eight.** `enforceRetention` deletes the containers beyond
+  the eight newest, and a caller runs it after a new snapshot is published,
+  never before (`CLOSED-G11`: nothing is deleted before a newer one exists).
+  A delete by label removes exactly one file.
+- **Attachments.** v1 has no retained attachment store in the recovery path
+  yet: the snapshot is the database copy. When attachments join the close
+  (`close_attachments`), retention must evaluate files and keys together
+  (SYSTEM_DESIGN 13.1); the store's delete path is the place for that check.
+- Files: `lib/data/backup/snapshot_store.dart`, its tests.
+
 ### RECOVERY-KEY
 
 - Decision (2026-12-02, P4-22; SYSTEM_DESIGN 12.1; `CLOSED-G11`). The recovery
