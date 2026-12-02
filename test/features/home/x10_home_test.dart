@@ -392,7 +392,7 @@ void main() {
     expect(subscriptions, 1);
   });
 
-  testWidgets('the first days of a month show the close month first',
+  testWidgets('the first days keep the net worth hero and open the close month',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(420, 3200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -409,9 +409,16 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('KEPT · SEPTEMBER 2026'), findsOneWidget);
-    expect(find.textContaining('Kept 47.3% of money in'), findsOneWidget);
-    // The close month's summary takes the headline, and the row is drawn once.
-    expect(find.textContaining('Close September 2026'), findsOneWidget);
+    // The net worth hero stays, and the close month is one row.
+    expect(find.text('NET WORTH'), findsWidgets);
+    expect(find.textContaining('Kept · September 2026'), findsOneWidget);
+
+    // The row opens the close month as a sheet, with the close action.
+    await tester.tap(find.textContaining('Kept · September 2026'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Kept · September 2026'), findsWidgets);
+    expect(find.text('Open the month close'), findsOneWidget);
+    expect(find.textContaining('Kept 47.3% of money in'), findsWidgets);
   });
 }

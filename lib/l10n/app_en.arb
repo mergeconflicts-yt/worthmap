@@ -4135,6 +4135,11 @@
   "@x29CaptionRepeating": {
     "description": "X29 sheet caption when the repeating entry is first (Plan)."
   },
+  "x11OpenClose": "Open the month close",
+  "@x11OpenClose": {
+    "description": "X11 sheet action that opens X70.",
+    "placeholders": { "month": { "type": "String" } }
+  },
   "x11Kicker": "Kept · {month}",
   "@x11Kicker": {
     "description": "X11 hero kicker with the close month.",

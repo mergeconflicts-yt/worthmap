@@ -134,7 +134,19 @@ final HomeSummary demoFirstDaysSummary = HomeSummary(
   repeatingCount: 7,
   accountCount: 9,
   netWorthMinor: 18233200,
-  netWorthSeries: const <HomeSeriesPoint>[],
+  // The change matches the series, so the hero label and the line agree.
+  netWorthChangeMinor: 1333200,
+  netWorthSeries: <HomeSeriesPoint>[
+    for (var i = 0; i < 12; i++)
+      HomeSeriesPoint(
+        month: LocalDate(
+          2025 + ((10 + i) ~/ 12),
+          ((10 + i) % 12) + 1,
+          1,
+        ),
+        amountMinor: 16900000 + i * 111000,
+      ),
+  ],
   cashMinor: 2619000,
   moneyInMinor: 820000,
   spentMinor: 190000,
