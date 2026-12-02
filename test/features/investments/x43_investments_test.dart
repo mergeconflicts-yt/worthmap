@@ -390,6 +390,28 @@ void main() {
     expect(find.text('Missing'), findsNothing);
   });
 
+  testWidgets('a period with history draws its line', (tester) async {
+    await _pump(tester, _view(history: true));
+
+    await tester.tap(find.text('1M'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AreaLineChart), findsOneWidget);
+
+    await tester.tap(find.text('1D'));
+    await tester.pumpAndSettle();
+    // The session series still draws the 1D line.
+    expect(find.byType(AreaLineChart), findsOneWidget);
+  });
+
+  testWidgets('a period without history draws no line', (tester) async {
+    await _pump(tester, _view(series: false));
+
+    await tester.tap(find.text('1M'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AreaLineChart), findsNothing);
+  });
+
   testWidgets('the group menu shows Sectors and Markets, with the group title',
       (tester) async {
     await _pump(tester, _view());

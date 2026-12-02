@@ -351,6 +351,29 @@ final class PortfolioView {
     return PeriodChange(amount: amount, percent: percent);
   }
 
+  /// The history points [period] draws, oldest first, ending today.
+  ///
+  /// 1D keeps the session series: a day is recorded by the demo or by a price
+  /// session, not by the month-end history. A longer period with fewer than
+  /// two points draws no line.
+  List<PortfolioHistoryPoint> pointsFor(PortfolioPeriod period) {
+    if (period == PortfolioPeriod.oneDay) {
+      return const <PortfolioHistoryPoint>[];
+    }
+    if (history.length < 2) {
+      return const <PortfolioHistoryPoint>[];
+    }
+    final end = history.last;
+    final start = _startFor(period, end.date);
+    if (start == null) {
+      return const <PortfolioHistoryPoint>[];
+    }
+    return <PortfolioHistoryPoint>[
+      for (final point in history)
+        if (point.date.compareTo(start.date) >= 0) point,
+    ];
+  }
+
   /// The closest history point at least the period back, so a 1M window
   /// covers one month rather than the whole history.
   PortfolioHistoryPoint? _startFor(

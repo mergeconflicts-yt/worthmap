@@ -829,8 +829,13 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   point on every flow date, so the engine has a valuation at each boundary
   (SPEC 13.12). `ReturnsPeriod.all` opens at the first recorded value; a period
   whose opening value is Missing keeps its Missing row. Tests: 5.
-- Remaining: the period hero line on X43. `DECISION-PENDING:
-  X43-PERIOD-HISTORY`.
+- **The period line is drawn (2026-12-02).** 1D keeps the recorded session; a
+  longer period draws the history at its month ends, labelled by date, with the
+  same section accent and end dot. Fewer than two points, or no recorded value,
+  draws no line rather than a flat one. A golden covers 1M at both scales and
+  themes.
+- The item is done: chips, line and the X43g feed. Open: the X43g benchmark
+  chart, which is v1.1 (`G04`).
 
 ### X43-HERO
 

@@ -251,7 +251,7 @@ class _X43InvestmentsState extends State<X43Investments> {
       minFontSize: 28,
     );
     final side = HeroChange(amount: changeText, share: share, tone: tone);
-    final chart = _period == PortfolioPeriod.oneDay ? _chart(l, view) : null;
+    final chart = _chart(l, view);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -285,11 +285,27 @@ class _X43InvestmentsState extends State<X43Investments> {
     );
   }
 
-  /// SCREENS X43: the hero line for today's session. The demo seeds the
-  /// session (`P4-DEMO-PORTFOLIO`); the release path has none until the app
-  /// records a value history (`X43-PERIOD-HISTORY`), so the chart stays out.
+  /// SCREENS X43: the hero line for the selected period.
+  ///
+  /// 1D is the recorded session. A longer period draws the value history at
+  /// its month ends, labelled by date (`X43-PERIOD-HISTORY`). Fewer than two
+  /// points, or no recorded value, draws no line rather than a flat one.
   Widget? _chart(AppLocalizations l, PortfolioView view) {
-    if (view.heroSeries.isEmpty) {
+    final points = <LinePoint>[
+      if (_period == PortfolioPeriod.oneDay)
+        for (final point in view.heroSeries)
+          LinePoint(
+            label: point.label,
+            amount: point.amount == null ? null : wholeMoney(point.amount!),
+          )
+      else
+        for (final point in view.pointsFor(_period))
+          LinePoint(
+            label: formatDate(point.date, DateStyle.short),
+            amount: point.value == null ? null : wholeMoney(point.value!),
+          ),
+    ];
+    if (points.length < 2 || points.every((LinePoint p) => p.amount == null)) {
       return null;
     }
     final hidden = HiddenAmountsScope.resolve(context, null);
@@ -301,13 +317,7 @@ class _X43InvestmentsState extends State<X43Investments> {
         mark: ChartMark.section,
         height: 148,
         hidden: hidden,
-        points: <LinePoint>[
-          for (final point in view.heroSeries)
-            LinePoint(
-              label: point.label,
-              amount: point.amount == null ? null : wholeMoney(point.amount!),
-            ),
-        ],
+        points: points,
       ),
     );
   }

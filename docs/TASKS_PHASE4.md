@@ -784,8 +784,9 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
     plus today, and `PortfolioView.changeFor` answers 1M, 1Y and All with the
     change less money put in and the TWR percent (3 tests). X43g now reads the
     same history: one request per period, a point on every flow date, and All
-    opening at the first recorded value (5 tests). Remaining: the period hero
-    line, the Sold read, per-holding invested and the total gain parts.
+    opening at the first recorded value (5 tests). The period hero line is
+    drawn from the history (2 tests, four goldens). Remaining: the Sold read,
+    per-holding invested and the total gain parts.
 
 ### P4-14 — Holding detail (X44)
 
