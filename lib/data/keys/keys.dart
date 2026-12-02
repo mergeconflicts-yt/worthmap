@@ -90,12 +90,23 @@ abstract interface class KeyStore {
   int readInstallEpoch();
 
   void writeInstallEpoch(int epoch);
+
+  /// The private recovery key, independent of the database key
+  /// (SYSTEM_DESIGN 12.1: P4-22). Absent on a fresh installation and after
+  /// Delete all; it is never derived from the vault key and a database rekey
+  /// never changes it.
+  VaultKey readRecoveryKey();
+
+  void writeRecoveryKey(VaultKey key);
+
+  void deleteRecoveryKey();
 }
 
 /// In-memory store for tests only (PF-01: synthetic data). Never wire this
 /// into the app composition.
 final class InMemoryKeyStore implements KeyStore {
   VaultKey? _key;
+  VaultKey? _recoveryKey;
   int _installEpoch = 0;
 
   @override
@@ -118,4 +129,19 @@ final class InMemoryKeyStore implements KeyStore {
 
   @override
   void writeInstallEpoch(int epoch) => _installEpoch = epoch;
+
+  @override
+  VaultKey readRecoveryKey() {
+    final key = _recoveryKey;
+    if (key == null) {
+      throw const KeyStoreError(KeyStoreErrorCode.absent);
+    }
+    return key;
+  }
+
+  @override
+  void writeRecoveryKey(VaultKey key) => _recoveryKey = key;
+
+  @override
+  void deleteRecoveryKey() => _recoveryKey = null;
 }

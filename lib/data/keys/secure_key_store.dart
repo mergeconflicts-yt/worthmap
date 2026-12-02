@@ -71,12 +71,14 @@ final class SecureStorageApiImpl implements SecureStorageApi {
 final class SecureKeyStore implements KeyStore {
   static const String _keyName = 'contour.vaultKey';
   static const String _epochName = 'contour.installEpoch';
+  static const String _recoveryName = 'contour.recoveryKey';
 
   SecureKeyStore._(this._api);
 
   final SecureStorageApi _api;
 
   VaultKey? _key;
+  VaultKey? _recoveryKey;
   int? _installEpoch;
 
   /// Write-through operations that are scheduled but not yet awaited.
@@ -90,6 +92,10 @@ final class SecureKeyStore implements KeyStore {
   @visibleForTesting
   static String get epochNameForTest => _epochName;
 
+  /// Test seam: the storage recovery-key name.
+  @visibleForTesting
+  static String get recoveryNameForTest => _recoveryName;
+
   /// Loads the stored state once and returns the sync store.
   ///
   /// A missing stored key leaves the store absent ([KeyStoreError.absent] on
@@ -100,6 +106,10 @@ final class SecureKeyStore implements KeyStore {
     final keyText = await api.read(_keyName);
     if (keyText != null) {
       store._key = _decodeKey(keyText);
+    }
+    final recoveryText = await api.read(_recoveryName);
+    if (recoveryText != null) {
+      store._recoveryKey = _decodeKey(recoveryText);
     }
     final epochText = await api.read(_epochName);
     if (epochText != null) {
@@ -146,6 +156,27 @@ final class SecureKeyStore implements KeyStore {
   void deleteKey() {
     _key = null;
     _schedule(() => _api.delete(_keyName));
+  }
+
+  @override
+  VaultKey readRecoveryKey() {
+    final key = _recoveryKey;
+    if (key == null) {
+      throw const KeyStoreError(KeyStoreErrorCode.absent);
+    }
+    return key;
+  }
+
+  @override
+  void writeRecoveryKey(VaultKey key) {
+    _recoveryKey = key;
+    _schedule(() => _api.write(_recoveryName, base64Encode(key.bytes)));
+  }
+
+  @override
+  void deleteRecoveryKey() {
+    _recoveryKey = null;
+    _schedule(() => _api.delete(_recoveryName));
   }
 
   @override

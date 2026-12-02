@@ -1075,8 +1075,14 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   header authenticated as additional data, the size cap, and typed outcomes for
   a wrong key, damage, a cut file and an unknown version. Tests:
   `test/data/snapshot_container_test.dart` (9). The dependency is recorded
-  (`DEP-CRYPTOGRAPHY`). Remaining: the recovery key slot, the writer with its
-  manifest and validation, retention, restore and the X83 screen.
+  (`DEP-CRYPTOGRAPHY`).
+- Status (2026-12-02, second part): the recovery key slot and the writer are
+  built (`RECOVERY-KEY`). The key is independent of the database key and
+  survives a rekey (2 tests). The writer captures with `VACUUM INTO`, checks
+  `PRAGMA integrity_check`, seals, publishes under its label and reopens the
+  published file (5 tests). A missing key or a short volume publishes nothing;
+  the staging copy is deleted in every path. Remaining: the manifest and
+  retention, restore, and the X83 screen.
 - Depends on: P4-21, `G11`. Blocks P4-23.
 - Owner: Data builder + Feature builder.
 - Contract: encrypted snapshot in app-private storage, excluded from OS

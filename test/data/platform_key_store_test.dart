@@ -134,4 +134,41 @@ void main() {
       throwsA(isA<StateError>()),
     );
   });
+
+  test('the recovery key is separate from the vault key', () async {
+    final api = _FakeStorageApi();
+    final store = await SecureKeyStore.load(api);
+    store.writeKey(keyOf(1));
+    store.writeRecoveryKey(keyOf(2));
+    await store.flush();
+
+    expect(store.readKey().bytes, keyOf(1).bytes);
+    expect(store.readRecoveryKey().bytes, keyOf(2).bytes);
+    // A database rekey never changes the recovery key (SYSTEM_DESIGN 12.1).
+    store.writeKey(keyOf(3));
+    await store.flush();
+    expect(store.readRecoveryKey().bytes, keyOf(2).bytes);
+
+    final reloaded = await SecureKeyStore.load(api);
+    expect(reloaded.readRecoveryKey().bytes, keyOf(2).bytes);
+    expect(reloaded.readKey().bytes, keyOf(3).bytes);
+  });
+
+  test('deleting the recovery key keeps the vault key', () async {
+    final api = _FakeStorageApi();
+    final store = await SecureKeyStore.load(api);
+    store.writeKey(keyOf(1));
+    store.writeRecoveryKey(keyOf(2));
+    await store.flush();
+
+    store.deleteRecoveryKey();
+    await store.flush();
+
+    expect(
+      () => store.readRecoveryKey(),
+      throwsA(const KeyStoreError(KeyStoreErrorCode.absent)),
+    );
+    expect(store.readKey().bytes, keyOf(1).bytes);
+    expect(api.values, isNot(contains(SecureKeyStore.recoveryNameForTest)));
+  });
 }

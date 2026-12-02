@@ -445,6 +445,29 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 - `T07-CIPHER-BUILD` and PF-01 stay open: this dependency does not ship a
   SQLCipher build and does not prove phone confinement.
 
+### RECOVERY-KEY
+
+- Decision (2026-12-02, P4-22; SYSTEM_DESIGN 12.1; `CLOSED-G11`). The recovery
+  key is a separate 256-bit key in protected storage, under its own slot
+  (`contour.recoveryKey` in `SecureKeyStore`). It is never derived from the
+  database key, a database rekey leaves it unchanged, and It is deleted with
+  the other keys on Delete all.
+- The writer seals every snapshot with it. No key means no snapshot: the write
+  returns `keyAbsent` and publishes nothing. Key loss is never deletion
+  consent (SYSTEM_DESIGN 12.1).
+- **The staging copy.** `VACUUM INTO` writes an unencrypted private copy for
+  one integrity check, then the container is sealed and the copy is deleted in
+  every path, including a failure. The active database is also unencrypted
+  until DB-A lands (PF-01), so this adds no new exposure; the snapshot file is
+  always sealed. `VACUUM INTO` is chosen over copying the `.db` because it
+  reads one transaction and includes the WAL (SYSTEM_DESIGN 13.1).
+- **Space.** The writer accepts a `freeBytes` callback. When it reports less
+  than twice the copy size the write returns `spaceShort` and publishes
+  nothing. An unknown value never blocks a write. The platform measurement
+  lands with X83 (`SNAPSHOT-SPACE`).
+- Files: `lib/data/keys/keys.dart`, `secure_key_store.dart`,
+  `lib/data/backup/snapshot_writer.dart`, their tests.
+
 ### CLOSED-G11
 
 - Decision (2026-12-02, prerequisite documentation; TASKS_PHASE4 "Correction
