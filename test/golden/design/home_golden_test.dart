@@ -37,6 +37,7 @@ void main() {
                 onSettings: () {},
                 onSpending: () {},
                 onClose: () {},
+                onSearch: () {},
               ),
             ),
           ),

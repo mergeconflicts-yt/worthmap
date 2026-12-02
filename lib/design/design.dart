@@ -42,6 +42,7 @@ export 'components/forms/amount_input.dart';
 export 'components/forms/app_field.dart';
 export 'components/forms/keypad.dart';
 export 'components/forms/pill_picker.dart';
+export 'components/forms/search_field.dart';
 export 'components/forms/split_editor.dart';
 export 'components/hero/hero_amount.dart';
 export 'components/hero/hero_change.dart';

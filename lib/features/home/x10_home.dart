@@ -278,19 +278,12 @@ class _X10HomeState extends State<X10Home> {
     );
   }
 
+  /// SCREENS X10: the search field under the title. One lean pill, not a card.
   Widget _searchRow(AppLocalizations l) {
-    return GlassCard(
-      variant: GlassCardVariant.list,
-      child: SelectRow(
-        name: l.x15Title,
-        leading: const IconTile(
-          icon: AppIcons.search,
-          variant: IconTileVariant.neutral,
-        ),
-        chevron: false,
-        semanticLabel: l.x15Title,
-        onTap: widget.onSearch,
-      ),
+    return SearchField(
+      hint: l.x15Title,
+      semanticLabel: l.x15Title,
+      onPressed: widget.onSearch,
     );
   }
 
