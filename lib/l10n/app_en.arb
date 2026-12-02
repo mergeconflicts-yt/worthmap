@@ -3299,6 +3299,18 @@
   "@repeatingBack": {
     "description": "P28 repeating or rules screen string."
   },
+  "repeatingAdd": "Add a schedule",
+  "@repeatingAdd": {
+    "description": "X34 and X35 Add control (SPEC 5.5, C02). One line at 2.0 text scale (DESIGN 457)."
+  },
+  "c02NameHintIncome": "For example Acme salary",
+  "@c02NameHintIncome": {
+    "description": "C02 name hint when the schedule kind is income."
+  },
+  "c02AccountIncome": "Received into",
+  "@c02AccountIncome": {
+    "description": "C02 account row label when the schedule kind is income."
+  },
   "spendingRepeatingRow": "Repeating",
   "@spendingRepeatingRow": {
     "description": "P28 route entry."
@@ -4110,6 +4122,18 @@
   "x29ImportLine": "Statement, positions, receipt",
   "@x29ImportLine": {
     "description": "X29 import row line."
+  },
+  "x29Repeating": "Repeating payment",
+  "@x29Repeating": {
+    "description": "X29 repeating row name (C02). Shown first on the Plan tab (SPEC 5.3)."
+  },
+  "x29RepeatingLine": "Salary, rent, a bill each month",
+  "@x29RepeatingLine": {
+    "description": "X29 repeating row line."
+  },
+  "x29CaptionRepeating": "The first choice is a repeating payment.",
+  "@x29CaptionRepeating": {
+    "description": "X29 sheet caption when the repeating entry is first (Plan)."
   },
   "x29Caption": "The first choice is something you own or owe.",
   "@x29Caption": {

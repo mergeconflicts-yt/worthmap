@@ -165,6 +165,72 @@ void main() {
     expect(saved, 1);
   });
 
+  testWidgets('X34 opens the schedule editor from its Add control',
+      (tester) async {
+    await _size(tester);
+    final semantics = tester.ensureSemantics();
+    var added = 0;
+    await tester.pumpWidget(
+      _wrap(
+        X34Repeating(
+          gateway: FakeRepeatingGateway(),
+          onClose: () {},
+          onOpenSchedule: (_) {},
+          onAdd: () => added += 1,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Add a schedule'));
+    await tester.pumpAndSettle();
+
+    expect(added, 1);
+    semantics.dispose();
+  });
+
+  testWidgets('X34 shows no Add control without a handler', (tester) async {
+    await _size(tester);
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      _wrap(
+        X34Repeating(
+          gateway: FakeRepeatingGateway(),
+          onClose: () {},
+          onOpenSchedule: (_) {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add a schedule'), findsNothing);
+    semantics.dispose();
+  });
+
+  testWidgets('X35 opens the schedule editor from its Add control',
+      (tester) async {
+    await _size(tester);
+    final semantics = tester.ensureSemantics();
+    var added = 0;
+    await tester.pumpWidget(
+      _wrap(
+        X35RepeatingDetail(
+          gateway: FakeRepeatingGateway(),
+          scheduleId: 's2',
+          onClose: () {},
+          onAdd: () => added += 1,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Add a schedule'));
+    await tester.pumpAndSettle();
+
+    expect(added, 1);
+    semantics.dispose();
+  });
+
   testWidgets('C02 saves one schedule', (tester) async {
     await _size(tester);
     final gateway = FakeRepeatingGateway();
@@ -194,6 +260,82 @@ void main() {
     expect(gateway.savedSchedules.single.name, 'Netflix');
     expect(gateway.savedSchedules.single.amountMinor, 179900);
     expect(gateway.savedSchedules.single.frequency, RepeatFrequency.yearly);
+    expect(gateway.savedSchedules.single.kind, ScheduleKind.expense);
     expect(saved, 1);
+  });
+
+  testWidgets('C02 saves a salary as an income schedule', (tester) async {
+    await _size(tester);
+    final gateway = FakeRepeatingGateway();
+    var saved = 0;
+    await tester.pumpWidget(
+      _wrap(
+        C02ScheduleEditor(
+          gateway: gateway,
+          onClose: () {},
+          onSaved: () => saved += 1,
+          initialKind: ScheduleKind.income,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // The income wording replaces the expense wording (P22-INCOME-INPUTS).
+    expect(find.text('Received into'), findsOneWidget);
+    expect(find.text('For example Acme salary'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'Acme salary');
+    for (final digit in <String>['8', '2', '0', '0']) {
+      await tester.tap(find.text(digit).last);
+      await tester.pump();
+    }
+    await tester.tap(find.widgetWithText(AppButton, 'Save schedule'));
+    await tester.pumpAndSettle();
+
+    expect(gateway.savedSchedules, hasLength(1));
+    expect(gateway.savedSchedules.single.kind, ScheduleKind.income);
+    expect(gateway.savedSchedules.single.amountMinor, 820000);
+    expect(saved, 1);
+  });
+
+  testWidgets('C02 switches an expense schedule to income', (tester) async {
+    await _size(tester);
+    final gateway = FakeRepeatingGateway();
+    await tester.pumpWidget(
+      _wrap(
+        C02ScheduleEditor(
+          gateway: gateway,
+          onClose: () {},
+          onSaved: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Paid with'), findsOneWidget);
+
+    await tester.tap(find.text('Income'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Received into'), findsOneWidget);
+    expect(find.text('Paid with'), findsNothing);
+    expect(find.text('For example Acme salary'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'Acme salary');
+    for (final digit in <String>['8', '2', '0', '0']) {
+      await tester.tap(find.text(digit).last);
+      await tester.pump();
+    }
+    await tester.tap(find.widgetWithText(AppButton, 'Save schedule'));
+    await tester.pumpAndSettle();
+
+    expect(gateway.savedSchedules.single.kind, ScheduleKind.income);
+  });
+
+  test('the expense kind keeps the stored subscription word', () {
+    // Home counts a 'subscription' schedule as a monthly out; the income kind
+    // must not enter that card (DECISIONS `C02-KIND`).
+    expect(ScheduleKind.expense.databaseValue, 'subscription');
+    expect(ScheduleKind.income.databaseValue, 'income');
   });
 }

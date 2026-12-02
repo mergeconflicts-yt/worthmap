@@ -163,7 +163,7 @@ final class SqlRepeatingGateway implements RepeatingGateway {
   Future<void> saveSchedule(ScheduleDraft draft) async {
     final fields = ScheduleFields(
       name: draft.name.trim(),
-      kind: 'subscription',
+      kind: draft.kind.databaseValue,
       currency: draft.currencyCode,
       accountId: draft.accountId,
       amountMinor: draft.amountMinor,

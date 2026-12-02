@@ -19,6 +19,7 @@ class X34Repeating extends StatefulWidget {
     required this.gateway,
     required this.onClose,
     required this.onOpenSchedule,
+    this.onAdd,
     this.controller,
     super.key,
   });
@@ -26,6 +27,10 @@ class X34Repeating extends StatefulWidget {
   final RepeatingGateway gateway;
   final VoidCallback onClose;
   final ValueChanged<String> onOpenSchedule;
+
+  /// SPEC 5.5: the Add opens the schedule editor (C02). Null hides the
+  /// control, so no screen shows a dead Add.
+  final VoidCallback? onAdd;
   final RepeatingController? controller;
 
   @override
@@ -105,6 +110,17 @@ class _X34RepeatingState extends State<X34Repeating> {
                         _row(l, item),
                         const VSpace(Space.xxs),
                       ],
+                    // SPEC 5.5: the Add opens C02. A ghost text action until
+                    // the tab bar is mounted on a detail screen
+                    // (DECISIONS `P4-DETAIL-TABBAR`), as X84 does.
+                    if (widget.onAdd != null) ...<Widget>[
+                      const VSpace(Space.m),
+                      AppButton(
+                        label: l.repeatingAdd,
+                        variant: AppButtonVariant.ghost,
+                        onPressed: widget.onAdd,
+                      ),
+                    ],
                   ],
                 ),
               ),
