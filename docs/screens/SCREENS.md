@@ -577,7 +577,7 @@
 4. GlassCard "Regular investments": VTI $500 "25 Oct"; NVDA $3,949 Est. "15 Nov" (DECISION-PENDING REGULAR-INVEST).
 5. GlassCard "Total gain since you started" (meta "+$40,430"; SPEC words, SPEC-SYNC-001; the figure says "Gain since first buy"): FactRow Price +$39,174, Dividends +$1,950, Currency −$694; caption with unrealised +$31,600, realised +$6,880, dividends +$1,950; "Started 2019; value history in the app starts Oct 2023."
 6. GlassCard: Returns "1M · 1Y · 3Y · 5Y · All"; Dividends $410 "in 2026"; Gains and tax.
-7. GlassCard rows: Allocation (X43c); Insights (X43h); Update positions (opens the file picker, then X45); Prices (price status; offline state X89).
+7. GlassCard rows: Allocation (X43c); Insights (X43h); Add a transaction (C04, with this account); Update positions (opens the file picker, then X45); Prices (price status; offline state X89).
 
 **X89 Investments, offline prices** — DetailScreen "Investments", sub-line "Prices from 11 Oct · USD" · Wealth (v_offline)
 
@@ -600,7 +600,7 @@
 4. GlassCard "Position", two FactRows: Invested $21,900; Unrealised +$9,300 (+42.5%); Dividends $6; Of investments 24%; Of net worth 17%; Realised $0.
 5. GlassCard "Where the shares came from" (meta "158 shares"): SplitBar Vests 61%, Purchase plan 32%, Bought 7%, labels below.
 6. GlassCard "Lots" (meta "All 9"): DateRow(lot)s, e.g. 15 Aug "Vest · 20 shares" "at $178.20 · 2026" +$386.
-7. GlassCard: Next vest 20 shares "15 Nov"; Sector Technology "Held in employer plan".
+7. GlassCard: Next vest 20 shares "15 Nov"; Sector Technology "Held in employer plan"; row "Add a transaction" (C04, with this holding).
 
 **X43c / X43b / X43d Allocation, by class / Allocation, by market / Allocation, by sector** — DetailScreen "Allocation", sub-line "Investments · $129,800" · Wealth (alloc_view)
 

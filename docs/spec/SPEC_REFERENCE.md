@@ -890,9 +890,9 @@ Every phase also passes the usability checks (3.4) and automated checks (16.3).
 **Phase 4 — Position: Home, Wealth, Investments, Plan basics, backup**
 
 - Accounts and all asset types with value methods, forms (X42, X42b). Account, Retirement, Cash and bank, Car, Term deposit, Loan and Card detail (X41, X41c–X41f, X47, X48). What you owe (X46). Shares from work (X49). Wealth (X40) with Expected and None recorded. About this number (X40b).
-- Investments (X43), Holding detail (X44), Allocation by class, market, currency (X43b, X43c), Gains and tax (X43e), Dividends (X43f), Investment insights (X43h), glossary (X43j), basic Returns (X43g: XIRR, cumulative and annualised TWR; PERF-001), public market data (off by default), local/manual FX, offline state (X89).
+- Investments (X43), Holding detail (X44), Allocation by class, market, currency (X43b, X43c), Gains and tax (X43e), Dividends (X43f), Investment insights (X43h), glossary (X43j), basic Returns (X43g: XIRR, cumulative and annualised TWR; PERF-001), manual buy, sell and dividend events (C04), public market data (off by default), local/manual FX, offline state (X89).
 - Home final (X10) and sheets (X11–X15), Calendar and Cash flow forecast (X50, X50b, X51), Monthly close and Month summary (X70, X71), Backup (X83).
-- **Accept when:** users understand Home in 3–5 seconds (user test); every section 4 number matches the Appendix A fixture; attribution adds up; interest and contribution projections match fixtures; TWR and XIRR fixtures pass (13.12); a local snapshot restores with identical totals; an interrupted restore keeps a valid generation; monthly close takes under 10 minutes with test data.
+- **Accept when:** users understand Home in 3–5 seconds (user test); every section 4 number matches the Appendix A fixture; a recorded buy, sell and dividend reproduce the Appendix A cost basis, realised gain and dividend totals; attribution adds up; interest and contribution projections match fixtures; TWR and XIRR fixtures pass (13.12); a local snapshot restores with identical totals; an interrupted restore keeps a valid generation; monthly close takes under 10 minutes with test data.
 
 ### 17.2 Release v1.1 — automatic capture, deeper investments, protection, goals
 
