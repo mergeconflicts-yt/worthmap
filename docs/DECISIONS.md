@@ -808,9 +808,14 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   cash makes that point Missing; a partial sum never stands for the whole. An
   empty portfolio is None recorded, so the cash stands alone. Tests:
   `test/domain/investments/value_history_test.dart` (8).
-- Remaining (the period history proper): a read that supplies the dated prices,
-  rates and the investment-account cash history; the X43 series and its period
-  change; and the X43g Returns feed. `DECISION-PENDING: X43-PERIOD-HISTORY`.
+- **Prepared read built (2026-12-02).** `lib/app/portfolio_history.dart`
+  supplies the facts: each holding's authored transactions, its local quotes
+  (`PortfolioRepository.quotesFor`) and its dated rate rows, plus the cash of
+  the date. A quote older than the point marks it estimated; a date before
+  every quote is Missing. Tests: `test/app/portfolio_history_test.dart` (4).
+- Remaining (the period history proper): the dates (month ends and today), the
+  X43 series and its period change, and the X43g Returns feed.
+  `DECISION-PENDING: X43-PERIOD-HISTORY`.
 
 ### X43-HERO
 

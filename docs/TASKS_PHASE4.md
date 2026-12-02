@@ -778,9 +778,11 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   - The value-history domain is built (`X43-PERIOD-HISTORY`):
     `lib/domain/investments/value_history.dart` values the portfolio at any
     past date from the transactions, the dated price, the dated rate and the
-    cash read (8 tests). Remaining: the read that supplies those dates, the
-    X43 series and period change, the X43g feed, the Sold read, per-holding
-    invested and the total gain parts.
+    cash read (8 tests). The prepared read supplies those facts
+    (`lib/app/portfolio_history.dart`, 4 tests) and `PortfolioRepository`
+    gains `quotesFor`. Remaining: the read dates, the X43 series and period
+    change, the X43g feed, the Sold read, per-holding invested and the total
+    gain parts.
 
 ### P4-14 — Holding detail (X44)
 

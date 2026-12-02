@@ -141,6 +141,14 @@ final class PortfolioRepository {
     return out;
   }
 
+  /// Every local quote of one security, oldest first. The value history uses
+  /// it to price a past date (`X43-PERIOD-HISTORY`).
+  Future<List<ManualQuoteRow>> quotesFor({
+    required String securityId,
+    String basis = 'unadjusted',
+  }) =>
+      _prices.manualQuotesFor(securityId: securityId, basis: basis);
+
   Future<FxRateRow?> _fxToMain({
     required String mainCurrency,
     required String currency,
