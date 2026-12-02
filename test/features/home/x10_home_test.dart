@@ -421,4 +421,25 @@ void main() {
     expect(find.text('Open the month close'), findsOneWidget);
     expect(find.textContaining('Kept 47.3% of money in'), findsWidgets);
   });
+
+  testWidgets('a closed month leaves no close row on Home', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 3200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      _app(
+        X10Home(
+          gateway: FakeHomeGateway(summary: demoClosedMonthSummary),
+          onInbox: () {},
+          onSettings: () {},
+          onSpending: () {},
+          onClose: () {},
+          onSearch: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Kept · September 2026'), findsNothing);
+    expect(find.textContaining('Close September 2026'), findsNothing);
+  });
 }

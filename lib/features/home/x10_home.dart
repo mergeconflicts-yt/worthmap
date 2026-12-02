@@ -163,6 +163,7 @@ class _X10HomeState extends State<X10Home> {
           _topSection(l, summary, today),
           if (summary.firstDays &&
               summary.monthSummary != null &&
+              !summary.closeSaved &&
               widget.onClose != null) ...<Widget>[
             const VSpace(Space.card),
             _closeMonthRow(l, summary),

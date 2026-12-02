@@ -186,3 +186,21 @@ final HomeSummary demoFirstDaysSummary = HomeSummary(
     feesAndInterest: null,
   ),
 );
+
+/// X11: the same first days after the close is saved.
+final HomeSummary demoClosedMonthSummary = HomeSummary(
+  currencyCode: 'USD',
+  month: LocalDate(2026, 10, 1),
+  monthDay: 2,
+  monthDays: 31,
+  inboxCount: 4,
+  repeatingCount: 7,
+  accountCount: 9,
+  netWorthMinor: 18233200,
+  netWorthSeries: const <HomeSeriesPoint>[],
+  upcoming: const <HomeUpcomingItem>[],
+  cashMinor: 2619000,
+  closeMonth: LocalDate(2026, 9, 1),
+  closeSaved: true,
+  monthSummary: demoFirstDaysSummary.monthSummary,
+);
