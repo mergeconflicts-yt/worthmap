@@ -13,6 +13,7 @@ library;
 
 import 'dart:convert';
 
+import 'package:decimal/decimal.dart';
 import 'package:drift/drift.dart';
 
 import '../db/app_database.dart';
@@ -447,6 +448,226 @@ final class InvestmentRepository {
           ],
         );
       },
+    );
+  }
+
+  /// One recorded event from C04 (SPEC 9.4; DECISIONS `C04-SCOPE`): the
+  /// financial event, its one cash posting, the investment transaction and,
+  /// for a first buy, the holding.
+  ///
+  /// All rows land in one command (AGENTS 6.5). The cash posting carries the
+  /// sign: a buy takes cash out of the account, a sell and a dividend add it.
+  /// A holding is the link between the account and the security, so the
+  /// investment row names the holding and no account.
+  ///
+  /// [cashKind] is `transfer` for a buy, `saleProceeds` for a sell and
+  /// `income` for a dividend: those words keep the event out of the spending
+  /// totals, or put it in money in, as its kind requires.
+  WritePlan planRecordEvent({
+    required String eventId,
+    required String cashId,
+    required String investmentTransactionId,
+    required String holdingId,
+    required String accountId,
+    required String securityId,
+    required String date,
+    required String type,
+    required String currency,
+    required int cashMinor,
+    required String cashKind,
+    String? quantityDecimal,
+    String? priceDecimal,
+    int? amountMinor,
+    int? feeMinor,
+    int? taxMinor,
+    String eventType = 'investment',
+    String source = 'manual',
+    bool createsHolding = false,
+  }) {
+    if (type != 'buy' && type != 'sell' && type != 'dividend') {
+      throw ArgumentError.value(type, 'type', 'Unknown event type');
+    }
+    if (cashKind != 'transfer' &&
+        cashKind != 'saleProceeds' &&
+        cashKind != 'income') {
+      throw ArgumentError.value(cashKind, 'cashKind', 'Unknown cash kind');
+    }
+    if (cashKind == 'transfer' && cashMinor > 0) {
+      throw ArgumentError.value(
+        cashMinor,
+        'cashMinor',
+        'A buy takes cash out of the account',
+      );
+    }
+    if (cashKind != 'transfer' && cashMinor < 0) {
+      throw ArgumentError.value(
+        cashMinor,
+        'cashMinor',
+        'A sell or a dividend adds cash to the account',
+      );
+    }
+    if (type == 'dividend') {
+      if (quantityDecimal != null) {
+        throw ArgumentError.value(
+          quantityDecimal,
+          'quantityDecimal',
+          'A dividend moves no shares',
+        );
+      }
+    } else if (quantityDecimal == null ||
+        Decimal.tryParse(quantityDecimal) == null) {
+      throw ArgumentError.value(
+        quantityDecimal,
+        'quantityDecimal',
+        'A share event needs a decimal quantity',
+      );
+    }
+    if (priceDecimal != null && Decimal.tryParse(priceDecimal) == null) {
+      throw ArgumentError.value(
+        priceDecimal,
+        'priceDecimal',
+        'Must be a decimal text',
+      );
+    }
+    final now = _nowMs();
+    return WritePlan(
+      changes: <ChangeLogEntry>[
+        ChangeLogEntry(
+          entityId: eventId,
+          toRevision: 1,
+          changeKind: 'create',
+          afterJson: jsonEncode(<String, Object?>{
+            'eventType': eventType,
+            'date': date,
+          }),
+          schemaVersion: 1,
+        ),
+        if (createsHolding)
+          ChangeLogEntry(
+            entityId: holdingId,
+            toRevision: 1,
+            changeKind: 'create',
+            afterJson: jsonEncode(<String, Object?>{
+              'accountId': accountId,
+              'securityId': securityId,
+            }),
+            schemaVersion: 1,
+          ),
+        ChangeLogEntry(
+          entityId: investmentTransactionId,
+          toRevision: 1,
+          changeKind: 'create',
+          afterJson: jsonEncode(<String, Object?>{
+            'holdingId': holdingId,
+            'type': type,
+            'cashMinor': cashMinor,
+          }),
+          schemaVersion: 1,
+        ),
+        ChangeLogEntry(
+          entityId: cashId,
+          toRevision: 1,
+          changeKind: 'create',
+          afterJson: jsonEncode(<String, Object?>{
+            'amountMinor': cashMinor,
+            'currency': currency,
+            'kind': cashKind,
+          }),
+          schemaVersion: 1,
+        ),
+      ],
+      apply: () async {
+        // The single writer runs one command at a time; the event carries
+        // that operation id (financial_events.operation_id).
+        final intent = await _db.customSelect(
+          'SELECT operation_id FROM operation_intents WHERE state = ? LIMIT 1',
+          variables: [const Variable('running')],
+        ).getSingleOrNull();
+        if (intent == null) {
+          throw StateError('No running operation for the event');
+        }
+        final operationId = intent.data['operation_id'] as String;
+        await _db.customStatement(
+          'INSERT INTO financial_events (id, created_at, updated_at, '
+          'deleted_at, revision, event_type, date, operation_id, '
+          'supersedes_event_id) VALUES (?, ?, ?, NULL, 1, ?, ?, ?, NULL)',
+          [eventId, now, now, eventType, date, operationId],
+        );
+        if (createsHolding) {
+          await _db.customStatement(
+            'INSERT INTO holdings (id, created_at, updated_at, deleted_at, '
+            'revision, account_id, security_id, cost_method) '
+            "VALUES (?, ?, ?, NULL, 1, ?, ?, 'average')",
+            [holdingId, now, now, accountId, securityId],
+          );
+        }
+        await _db.customStatement(
+          'INSERT INTO investment_transactions (id, created_at, updated_at, '
+          'deleted_at, revision, event_id, holding_id, date, type, '
+          'effective_at, order_sequence, order_scope, order_source, '
+          'quantity_decimal, price_decimal, amount_minor, fee_minor, '
+          'tax_minor, currency, source) '
+          "VALUES (?, ?, ?, NULL, 1, ?, ?, ?, ?, NULL, NULL, NULL, 'unknown', "
+          '?, ?, ?, ?, ?, ?, ?)',
+          [
+            investmentTransactionId,
+            now,
+            now,
+            eventId,
+            holdingId,
+            date,
+            type,
+            quantityDecimal,
+            priceDecimal,
+            amountMinor,
+            feeMinor,
+            taxMinor,
+            currency,
+            source,
+          ],
+        );
+        await _db.customStatement(
+          'INSERT INTO transactions (id, created_at, updated_at, deleted_at, '
+          'revision, event_id, account_id, date, amount_minor, currency, '
+          'kind, merchant_name, note, category_id, source, is_estimated) '
+          'VALUES (?, ?, ?, NULL, 1, ?, ?, ?, ?, ?, ?, NULL, NULL, NULL, ?, 0)',
+          [
+            cashId,
+            now,
+            now,
+            eventId,
+            accountId,
+            date,
+            cashMinor,
+            currency,
+            cashKind,
+            source,
+          ],
+        );
+        await _bumpAccountRevision(accountId);
+      },
+    );
+  }
+
+  Future<void> _bumpAccountRevision(String accountId) async {
+    await _db.customStatement(
+      'INSERT INTO dependency_scopes (kind, scope_key) '
+      'SELECT ?, ? WHERE NOT EXISTS ('
+      'SELECT 1 FROM dependency_scopes WHERE kind = ? AND scope_key = ?)',
+      ['account', accountId, 'account', accountId],
+    );
+    await _db.customStatement(
+      'UPDATE dependency_revisions SET revision = revision + 1 '
+      'WHERE scope_id = (SELECT id FROM dependency_scopes '
+      'WHERE kind = ? AND scope_key = ?)',
+      ['account', accountId],
+    );
+    await _db.customStatement(
+      'INSERT INTO dependency_revisions (scope_id, revision) '
+      'SELECT id, 1 FROM dependency_scopes WHERE kind = ? AND scope_key = ? '
+      'AND NOT EXISTS (SELECT 1 FROM dependency_revisions '
+      'WHERE scope_id = dependency_scopes.id)',
+      ['account', accountId],
     );
   }
 
