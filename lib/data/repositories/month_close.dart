@@ -118,6 +118,28 @@ final class MonthCloseRepository {
     );
   }
 
+  /// The newest ChangeLog row of [entityId], or null when none exists.
+  ///
+  /// A close pins these rows: the exact authored revision it consumed
+  /// (`CLOSED-G10`, DATABASE_DESIGN 8).
+  Future<int?> latestChangeLogId(String entityId) async {
+    final row = await _db.customSelect(
+      'SELECT id FROM change_log WHERE entity_id = ? ORDER BY id DESC LIMIT 1',
+      variables: <Variable<Object>>[Variable(entityId)],
+    ).getSingleOrNull();
+    return row?.read<int>('id');
+  }
+
+  /// The pinned evidence of one saved revision, oldest first.
+  Future<List<int>> pinsFor(String revisionId) async {
+    final rows = await _db.customSelect(
+      'SELECT change_log_id FROM close_entity_inputs '
+      'WHERE close_revision_id = ? ORDER BY change_log_id',
+      variables: <Variable<Object>>[Variable(revisionId)],
+    ).get();
+    return <int>[for (final row in rows) row.read<int>('change_log_id')];
+  }
+
   /// Records the skipped steps of [month]. This writes progress only; it never
   /// closes the month (`CLOSED-G10`).
   ///
@@ -193,6 +215,7 @@ final class MonthCloseRepository {
     required String stepsJson,
     required String operationId,
     required int sourceCommitSequence,
+    List<int> pins = const <int>[],
     int methodVersion = 1,
   }) {
     if (!closeValueStates.contains(valueState)) {
@@ -269,6 +292,15 @@ final class MonthCloseRepository {
             resultJson,
           ],
         );
+        // The pins follow the revision: they name it, so they cannot come
+        // first (`close_entity_inputs` references `close_revisions`).
+        for (final pin in pins) {
+          await _db.customStatement(
+            'INSERT INTO close_entity_inputs (close_revision_id, '
+            'change_log_id) VALUES (?, ?)',
+            <Object?>[revisionId, pin],
+          );
+        }
       },
     );
   }

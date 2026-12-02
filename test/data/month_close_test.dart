@@ -234,4 +234,62 @@ void main() {
     );
     expect((await closes.progress(_month))!.stepsJson, contains('inbox'));
   });
+
+  test('a close pins the evidence rows it consumed', () async {
+    await run(
+      (String op) => closes.planSaveProgress(
+        closeId: _id(2),
+        month: _month,
+        stepsJson: '{"skipped":[]}',
+        expectedRevision: null,
+      ),
+    );
+    final found = await closes.latestChangeLogId(_id(2));
+    expect(found, isNotNull);
+    final pin = found!;
+
+    final revision = _id(11);
+    await run(
+      (String op) => closes.planSaveClose(
+        closeId: _id(2),
+        revisionId: revision,
+        month: _month,
+        cutoffDate: '2026-09-30',
+        currency: 'USD',
+        totalAssetsMinor: 18233200,
+        totalLiabilitiesMinor: 515500,
+        valueState: 'known',
+        coverageJson: '{}',
+        resultJson: '{}',
+        stepsJson: '{"skipped":[]}',
+        operationId: op,
+        sourceCommitSequence: 0,
+        pins: <int>[pin],
+      ),
+    );
+
+    expect(await closes.pinsFor(revision), <int>[pin]);
+
+    // A later revision pins its own evidence; the first pins do not change.
+    final next = _id(12);
+    await run(
+      (String op) => closes.planSaveClose(
+        closeId: _id(2),
+        revisionId: next,
+        month: _month,
+        cutoffDate: '2026-09-30',
+        currency: 'USD',
+        totalAssetsMinor: 18233200,
+        totalLiabilitiesMinor: 515500,
+        valueState: 'known',
+        coverageJson: '{}',
+        resultJson: '{}',
+        stepsJson: '{"skipped":[]}',
+        operationId: op,
+        sourceCommitSequence: 0,
+      ),
+    );
+    expect(await closes.pinsFor(revision), <int>[pin]);
+    expect(await closes.pinsFor(next), isEmpty);
+  });
 }

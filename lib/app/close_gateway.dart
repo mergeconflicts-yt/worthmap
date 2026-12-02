@@ -18,12 +18,19 @@ import '../domain/month_close/month_close.dart';
 
 /// One account and its newest recorded anchor, for the close coverage.
 final class CloseAccountRead {
-  const CloseAccountRead({required this.name, this.newestAnchor});
+  const CloseAccountRead({
+    required this.name,
+    this.newestAnchor,
+    this.anchorId,
+  });
 
   final String name;
 
   /// The newest recorded anchor date, or null when none exists.
   final LocalDate? newestAnchor;
+
+  /// The anchor row, so the close can pin its evidence (`CLOSED-G10`).
+  final String? anchorId;
 }
 
 /// The recorded coverage of one month.
@@ -124,6 +131,7 @@ final class SqlCloseCoverageGateway implements CloseCoverageGateway {
         CloseAccountRead(
           name: account.name,
           newestAnchor: anchor == null ? null : LocalDate.parse(anchor.date),
+          anchorId: anchor?.id,
         ),
       );
     }

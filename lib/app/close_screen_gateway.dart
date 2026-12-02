@@ -109,6 +109,20 @@ final class SqlCloseScreenGateway implements CloseScreenGateway {
       asOf: monthEnd,
     );
     final known = wealthRead.netWorthMinor != null;
+    // A close pins the anchors it consumed. A pin failure fails the close
+    // (`CLOSED-G10`), so a missing row throws before any write.
+    final pins = <int>[];
+    for (final account in read.accounts) {
+      final anchorId = account.anchorId;
+      if (anchorId == null) {
+        continue;
+      }
+      final pin = await monthCloses.latestChangeLogId(anchorId);
+      if (pin == null) {
+        throw StateError('No evidence for an anchor');
+      }
+      pins.add(pin);
+    }
     final operationId = newOperationId();
     final plan = monthCloses.planSaveClose(
       closeId: progress?.id ?? newId(),
@@ -135,6 +149,7 @@ final class SqlCloseScreenGateway implements CloseScreenGateway {
       stepsJson: progress?.stepsJson ?? skippedJson(const <CloseStepKind>{}),
       operationId: operationId,
       sourceCommitSequence: 0,
+      pins: pins,
     );
     await _run(
       commandType: 'close.save',

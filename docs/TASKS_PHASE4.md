@@ -1055,8 +1055,10 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   an optional `asOf`, and every request names the close month's last day or an
   earlier month end (DECISIONS `CLOSE-SUMMARY-READ`, 3 tests). The step progress
   is stored and read (`CLOSE-PROGRESS`; 4 tests): a skipped step survives a
-  return, and `saved` comes from a revision. Remaining: the evidence pins
-  (`CLOSE-PINS`).
+  return, and `saved` comes from a revision. The evidence pins are built
+  (`CLOSE-PINS`): `planSaveClose` writes one `close_entity_inputs` row per
+  pinned anchor, a pin failure fails the close, and `pinsFor` reads them
+  (2 tests).
 - Status (2026-12-02): the X70 and X71 screens are built (`CLOSE-SCREENS`).
   X70 lists the five steps with Skip and opens X71 on the save step; X71 shows
   the kept number, the six-month kept list and the facts, and its "Save and

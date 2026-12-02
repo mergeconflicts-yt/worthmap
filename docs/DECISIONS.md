@@ -1328,11 +1328,7 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
     total set is a programmer error and throws before any write.
 - Files: `lib/data/repositories/month_close.dart`, tests
   `test/data/month_close_test.dart` (7).
-- Open: **evidence pins** (`CLOSE-PINS`). `CLOSE-G10` requires the exact input
-  rows (quotes, FX, balances) to be pinned to the revision. The read that
-  names those inputs does not exist yet, so this write pins the revision only.
-  Preferred option: pin in the same write when the summary read supplies its
-  input ids; a pin failure fails the whole close.
+- Evidence pins: built (`CLOSE-PINS`).
 
 ### CLOSE-SUMMARY
 
@@ -1352,6 +1348,32 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 - Still open: the read that fills the summary from the vault (spending, money
   in, net worth, limits, categories), the evidence pins (`CLOSE-PINS`) and the
   X70/X71 screens. The summary write uses this value once the read lands.
+
+### CLOSE-PINS
+
+- Decision (2026-12-02, P4-21; `CLOSED-G10`; DATABASE_DESIGN 8). A saved close
+  pins the authored evidence it consumed in `close_entity_inputs`
+  (close_revision_id, change_log_id): one ChangeLog row per input, so the pin
+  names the exact revision of that row.
+- **What is pinned in v1.** The account balance anchors that the close read:
+  the statement and the value of each account come from those anchors
+  (`CLOSE-COVERAGE-SOURCES`), so they are the close's inputs. The row is found
+  by `latestChangeLogId(anchorId)`.
+- **A pin failure fails the close.** An account with an anchor and no ChangeLog
+  row throws before any write, so no revision exists without its evidence
+  (`CLOSED-G10`).
+- **Pins are immutable.** They are inserted after the revision they name, and
+  a later save pins its own rows. `pinsFor(revisionId)` reads them; an earlier
+  revision keeps its pins when a later price or balance changes.
+- **What stays unpinned.** Price quotes, FX pairs and lot allocations have no
+  read inside the close's net worth path yet, so the pin list holds anchors
+  only. The tables `close_quote_inputs`, `close_lot_allocations`,
+  `close_detail_inputs` and `close_attachments` stay empty until those inputs
+  join the close.
+- Files: `lib/data/repositories/month_close.dart`
+  (`latestChangeLogId`, `pinsFor`, `planSaveClose(pins:)`),
+  `lib/app/close_gateway.dart` (`CloseAccountRead.anchorId`),
+  `lib/app/close_screen_gateway.dart` and their tests.
 
 ### CLOSE-PROGRESS
 
