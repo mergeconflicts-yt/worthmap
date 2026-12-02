@@ -42,7 +42,11 @@ Section sectionForRoute(AppRoute route) {
     AppRoute.sharesFromWork ||
     AppRoute.investmentEvent =>
       Section.wealth,
-    AppRoute.plan || AppRoute.cashFlow => Section.plan,
+    AppRoute.plan ||
+    AppRoute.cashFlow ||
+    AppRoute.monthClose ||
+    AppRoute.monthSummary =>
+      Section.plan,
     AppRoute.paymentAdd => Section.spending,
     AppRoute.transferAdd ||
     AppRoute.voiceCapture ||

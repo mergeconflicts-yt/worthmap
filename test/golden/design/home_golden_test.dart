@@ -36,6 +36,7 @@ void main() {
                 onInbox: () {},
                 onSettings: () {},
                 onSpending: () {},
+                onClose: () {},
               ),
             ),
           ),

@@ -18,6 +18,7 @@ import '../domain/periods/budget_month.dart';
 import '../domain/periods/period_math.dart';
 import '../features/home/home_models.dart';
 import '../features/investments/portfolio_models.dart';
+import '../features/plan/x70_close.dart';
 import '../features/spending/spending_models.dart';
 import 'portfolio_gateway.dart';
 
@@ -35,6 +36,7 @@ final class SqlHomeGateway implements HomeGateway {
     this.currencyCode = 'USD',
     this.netWorthTargetMinor,
     this.netWorthTargetDate,
+    this.close,
   });
 
   final AccountRepository accounts;
@@ -53,6 +55,9 @@ final class SqlHomeGateway implements HomeGateway {
   final int? netWorthTargetMinor;
   final LocalDate? netWorthTargetDate;
 
+  /// X10 close row: the month close read. Null hides the row.
+  final CloseScreenGateway? close;
+
   @override
   Future<HomeSummary> load() async {
     final date = today();
@@ -63,6 +68,7 @@ final class SqlHomeGateway implements HomeGateway {
     final schedulesList = await schedules.list();
     final accountRows = await accounts.list();
     final portfolioView = await portfolio.load();
+    final closeView = close == null ? null : await close!.load();
 
     var netWorth = 0;
     var netWorthMissing = accountRows.isEmpty;
@@ -260,6 +266,8 @@ final class SqlHomeGateway implements HomeGateway {
           ),
       ],
       cashAccounts: cashAccounts,
+      closeMonth: closeView?.plan.month,
+      closeSaved: closeView?.saved ?? false,
       incomeSplit: moneyIn == null || spent == null || invested == null
           ? null
           : HomeIncomeSplit(

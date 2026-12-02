@@ -4135,6 +4135,164 @@
   "@x29CaptionRepeating": {
     "description": "X29 sheet caption when the repeating entry is first (Plan)."
   },
+  "x10CloseRow": "Close {month}",
+  "@x10CloseRow": {
+    "description": "Home close row name (SCREENS X10 card 3).",
+    "placeholders": { "month": { "type": "String" } }
+  },
+  "x10CloseLine": "5 steps, about 8 minutes",
+  "@x10CloseLine": {
+    "description": "Home close row line (SCREENS X10 card 3)."
+  },
+  "x70Close": "Close",
+  "@x70Close": { "description": "X70 Close spoken name." },
+  "x70Kicker": "Close {month}",
+  "@x70Kicker": {
+    "description": "X70 hero kicker.",
+    "placeholders": { "month": { "type": "String" } }
+  },
+  "x70Title": "Close {month}",
+  "@x70Title": {
+    "description": "X70 form title.",
+    "placeholders": { "month": { "type": "String" } }
+  },
+  "x70Step": "Step {step} of {total}",
+  "@x70Step": {
+    "description": "X70 hero step line.",
+    "placeholders": { "step": { "type": "int" }, "total": { "type": "int" } }
+  },
+  "x70MeterSpoken": "{done} of {total} steps done",
+  "@x70MeterSpoken": {
+    "description": "X70 meter spoken label.",
+    "placeholders": { "done": { "type": "int" }, "total": { "type": "int" } }
+  },
+  "x70Steps": "Steps",
+  "@x70Steps": { "description": "X70 steps card title." },
+  "x70Skip": "Skip",
+  "@x70Skip": { "description": "X70 skip action." },
+  "x70SaveStep": "Continue: save the month",
+  "@x70SaveStep": { "description": "X70 primary action on the save step; X71 writes the close." },
+  "x70AllReceived": "All statements received",
+  "@x70AllReceived": { "description": "X70 statements step, done." },
+  "x70StatementsLine": "{received} of {total} accounts. {names}: missing.",
+  "@x70StatementsLine": {
+    "description": "X70 statements step line.",
+    "placeholders": {
+      "received": { "type": "int" },
+      "total": { "type": "int" },
+      "names": { "type": "String" }
+    }
+  },
+  "x70InboxLine": "{count} to check",
+  "@x70InboxLine": {
+    "description": "X70 Inbox step line.",
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "x70AllCurrent": "Every value is current",
+  "@x70AllCurrent": { "description": "X70 value step, done." },
+  "x70StaleLine": "Last real value older: {names}",
+  "@x70StaleLine": {
+    "description": "X70 value step line.",
+    "placeholders": { "names": { "type": "String" } }
+  },
+  "x70OpenItemsLine": "{reimbursements} reimbursements, {transfers} transfers",
+  "@x70OpenItemsLine": {
+    "description": "X70 open items step line; a Missing count reads as Missing.",
+    "placeholders": {
+      "reimbursements": { "type": "String" },
+      "transfers": { "type": "String" }
+    }
+  },
+  "x70SaveLine": "Snapshot and summary",
+  "@x70SaveLine": { "description": "X70 save step line." },
+  "x70Done": "Done",
+  "@x70Done": { "description": "X70 step state, spoken." },
+  "x70Skipped": "Skipped",
+  "@x70Skipped": { "description": "X70 step state, spoken." },
+  "x70Current": "Current step",
+  "@x70Current": { "description": "X70 step state, spoken." },
+  "x70Next": "Next",
+  "@x70Next": { "description": "X70 step state, spoken." },
+  "x70StepName": "{number}. {name}",
+  "@x70StepName": {
+    "description": "X70 step row name.",
+    "placeholders": { "number": { "type": "int" }, "name": { "type": "String" } }
+  },
+  "x70StepStatements": "Import statements",
+  "@x70StepStatements": { "description": "X70 step 1 name." },
+  "x70StepInbox": "Clear the Inbox",
+  "@x70StepInbox": { "description": "X70 step 2 name." },
+  "x70StepValues": "Update values",
+  "@x70StepValues": { "description": "X70 step 3 name." },
+  "x70StepItems": "Check open items",
+  "@x70StepItems": { "description": "X70 step 4 name." },
+  "x70StepSave": "Save the month",
+  "@x70StepSave": { "description": "X70 step 5 name." },
+  "x70Caption": "You can stop and continue later. Each step can be skipped.",
+  "@x70Caption": { "description": "X70 caption." },
+  "x70Unavailable": "The month close is not available in this build.",
+  "@x70Unavailable": { "description": "X70 unavailable state." },
+  "x71Close": "Close",
+  "@x71Close": { "description": "X71 Close spoken name." },
+  "x71Kicker": "{month} summary · you kept",
+  "@x71Kicker": {
+    "description": "X71 hero kicker.",
+    "placeholders": { "month": { "type": "String" } }
+  },
+  "x71ClosedKicker": "{month} closed · you kept",
+  "@x71ClosedKicker": {
+    "description": "X71 hero kicker after the save.",
+    "placeholders": { "month": { "type": "String" } }
+  },
+  "x71Share": "{percent} of money in. Earlier month: {previous}.",
+  "@x71Share": {
+    "description": "X71 hero line with the earlier month.",
+    "placeholders": { "percent": { "type": "String" }, "previous": { "type": "String" } }
+  },
+  "x71ShareOnly": "{percent} of money in.",
+  "@x71ShareOnly": {
+    "description": "X71 hero line with no earlier month.",
+    "placeholders": { "percent": { "type": "String" } }
+  },
+  "x71NoShare": "No share: money in is missing or zero.",
+  "@x71NoShare": { "description": "X71 hero line when the share is Missing." },
+  "x71Trend": "Kept",
+  "@x71Trend": { "description": "X71 trend card title." },
+  "x71Months": "{count} months",
+  "@x71Months": {
+    "description": "X71 trend card meta.",
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "x71NetWorth": "Net worth",
+  "@x71NetWorth": { "description": "X71 fact." },
+  "x71NetWorthChange": "Change in the month",
+  "@x71NetWorthChange": { "description": "X71 fact." },
+  "x71Spending": "Spending",
+  "@x71Spending": { "description": "X71 fact." },
+  "x71OfLimit": "{spent} of {limit}",
+  "@x71OfLimit": {
+    "description": "X71 spending fact with the limit.",
+    "placeholders": { "spent": { "type": "String" }, "limit": { "type": "String" } }
+  },
+  "x71Largest": "Largest category",
+  "@x71Largest": { "description": "X71 fact." },
+  "x71LargestValue": "{name} · {amount}",
+  "@x71LargestValue": {
+    "description": "X71 largest category value.",
+    "placeholders": { "name": { "type": "String" }, "amount": { "type": "String" } }
+  },
+  "x71Fees": "Fees and interest",
+  "@x71Fees": { "description": "X71 fact." },
+  "x71Save": "Save and finish",
+  "@x71Save": { "description": "X71 primary action." },
+  "x71SaveFailed": "The month was not saved.",
+  "@x71SaveFailed": { "description": "X71 save failure." },
+  "x71Caption": "Saved on this phone. A recovery snapshot is made on this phone after you finish.",
+  "@x71Caption": { "description": "X71 caption before the save." },
+  "x71SavedCaption": "Saved on this phone. The summary of a saved month does not change.",
+  "@x71SavedCaption": { "description": "X71 caption after the save." },
+  "x71Unavailable": "The summary is not available in this build.",
+  "@x71Unavailable": { "description": "X71 unavailable state." },
   "c04RowName": "Add a transaction",
   "@c04RowName": {
     "description": "X43 and X44 row that opens C04 (DECISIONS C04-SCOPE)."

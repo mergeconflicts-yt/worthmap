@@ -311,7 +311,67 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   `lib/app/portfolio_gateway.dart`, `x44_holding.dart`, `lib/app/router.dart`,
   the X44 tests and the golden fixture.
 
+### X70-HERO-TIME
+
+- Finding (2026-12-02, P4-21 screens). SCREENS X70 draws a hero number "6 min"
+  at step 2. No measured duration exists, and the Home row states "about 8
+  minutes" for five steps.
+- Options. (a) Show the step and a five-part meter, with no time (built).
+  (b) State "about 8 minutes" as the hero number. (c) Measure the close with
+  test data and use the measured figure.
+- Preferred: (a) now, (c) at the acceptance run, which already measures "under
+  10 minutes". A fixed time in two places contradicts itself when the steps
+  change.
+- `DECISION-PENDING: X70-HERO-TIME`.
+
+### X70-STEP-ACTIONS
+
+- Finding (2026-12-02, P4-21 screens). SCREENS X70's primary action reads
+  "Continue: clear the inbox": it opens the step's own screen. Step 4 (open
+  items) has no screen, and step 1 needs the import hub.
+- Options. (a) Keep the rows informational and let the person use the tab bar
+  or the step screens (built). (b) Add one target per step and open it from the
+  row. (c) Add a Continue that marks the step done, which would bypass the
+  records.
+- Preferred: (b), with step 4 opening nothing until a screen exists. (c) would
+  store a claim the records do not support.
+- `DECISION-PENDING: X70-STEP-ACTIONS`.
+
+### X71-TREND
+
+- Finding (2026-12-02, P4-21 screens). SCREENS X71 draws six columns of kept
+  % of money in. `PeriodBarChart` takes money, and no percentage column chart
+  exists in `lib/design`.
+- Options. (a) List one row a month with the kept amount (built). (b) Add a
+  percentage column chart to `lib/design/charts` with its goldens. (c) Show
+  kept money in `PeriodBarChart`, which changes the measure.
+- Preferred: (b) as a design-system task. (a) is factual now; (c) would
+  mislabel the number.
+- `DECISION-PENDING: X71-TREND`.
+
 ## Decided
+
+### CLOSE-SCREENS
+
+- Decision (2026-12-02, P4-21; `CLOSED-G10`, `CLOSE-PROGRESS`). X70 and X71
+  read and write through one feature port, `CloseScreenGateway`, implemented
+  by `SqlCloseScreenGateway` in `lib/app/`.
+- X70 reads the plan and writes only a skipped step. X70's save action opens
+  X71 and writes nothing; X71's "Save and finish" writes the progress row and
+  one immutable revision (`CLOSED-G10`). The hero says the month is closed only
+  after that commit.
+- The revision totals come from the Wealth read at the close month's last day:
+  own for assets, owe for liabilities. A missing net worth makes the close
+  `missing` with no totals, never zero.
+- The coverage JSON names the accounts and the missing statements; the result
+  JSON holds the summary amounts. Both stay in the encrypted database.
+- The Home row (SCREENS X10 card 3) shows "Close <month> · 5 steps, about 8
+  minutes" while `closeMonth` is set and no revision exists. After a saved
+  close the row is absent until X83 ships: a row to an unreleased screen is
+  forbidden (SPEC 5.5).
+- Files: `lib/features/plan/x70_close.dart`, `x71_summary.dart`,
+  `lib/app/close_screen_gateway.dart`, `home_models.dart`, `home_gateway.dart`,
+  `x10_home.dart`, the router, the composition, l10n, tests and goldens.
 
 ### C04-SCOPE
 

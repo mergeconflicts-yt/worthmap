@@ -14,7 +14,6 @@ enum DateStyle {
   long,
 }
 
-/// DESIGN 4: one calendar date in words.
 ///
 /// A payment date is a local calendar date, never a time (SPEC 4.1). The month
 /// names are English in v1 (SPEC 7).
@@ -92,6 +91,11 @@ String formatMonthShort(LocalDate date) => _shortMonths[date.month - 1];
 /// DESIGN 4: the short month and the year, for example "Dec 2040".
 String formatMonthYear(LocalDate date) =>
     '${_shortMonths[date.month - 1]} ${date.year}';
+
+/// DESIGN 4: the full month and the year, for example "September 2026"
+/// (X70, X71).
+String formatMonthLongYear(LocalDate date) =>
+    '${_longMonths[date.month - 1]} ${date.year}';
 
 /// DESIGN 4: an inclusive date range, for example "1–13 Oct 2026".
 ///

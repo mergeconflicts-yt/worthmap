@@ -33,6 +33,7 @@ class X10Home extends StatefulWidget {
     this.onAvailable,
     this.onAbout,
     this.onSearch,
+    this.onClose,
     this.mainNumber = defaultHomeMainNumber,
     this.today,
     super.key,
@@ -68,6 +69,9 @@ class X10Home extends StatefulWidget {
 
   /// X15: opens search.
   final VoidCallback? onSearch;
+
+  /// Opens X70, the month close (SCREENS X10 card 3).
+  final VoidCallback? onClose;
 
   /// The date line date. Null reads the local clock at the app boundary.
   final LocalDate? today;
@@ -158,6 +162,12 @@ class _X10HomeState extends State<X10Home> {
           _quickLook(l, summary),
           _upcoming(l, summary, today),
           _thisMonth(l, summary),
+          if (summary.closeMonth != null &&
+              !summary.closeSaved &&
+              widget.onClose != null) ...<Widget>[
+            const VSpace(Space.card),
+            _closeRow(l, summary.closeMonth!),
+          ],
           AppButton(
             label: l.x10OpenSpending,
             variant: AppButtonVariant.ghost,
@@ -171,6 +181,23 @@ class _X10HomeState extends State<X10Home> {
           ),
         ],
       ],
+    );
+  }
+
+  Widget _closeRow(AppLocalizations l, LocalDate month) {
+    final name = l.x10CloseRow(formatMonthLongYear(month));
+    return GlassCard(
+      variant: GlassCardVariant.list,
+      child: SelectRow(
+        name: name,
+        line: l.x10CloseLine,
+        leading: const IconTile(
+          icon: AppIcons.check,
+          variant: IconTileVariant.section,
+        ),
+        semanticLabel: '$name. ${l.x10CloseLine}',
+        onTap: widget.onClose,
+      ),
     );
   }
 

@@ -1056,7 +1056,13 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   earlier month end (DECISIONS `CLOSE-SUMMARY-READ`, 3 tests). The step progress
   is stored and read (`CLOSE-PROGRESS`; 4 tests): a skipped step survives a
   return, and `saved` comes from a revision. Remaining: the evidence pins
-  (`CLOSE-PINS`), the Home close row and the X70/X71 screens.
+  (`CLOSE-PINS`).
+- Status (2026-12-02): the X70 and X71 screens are built (`CLOSE-SCREENS`).
+  X70 lists the five steps with Skip and opens X71 on the save step; X71 shows
+  the kept number, the six-month kept list and the facts, and its "Save and
+  finish" writes the progress row and one revision. The Home row opens X70
+  while a close is open. Tests: the screens (4) and eight goldens. Open:
+  `X70-HERO-TIME`, `X70-STEP-ACTIONS`, `X71-TREND`.
 
 ### P4-22 — Private recovery (X83)
 

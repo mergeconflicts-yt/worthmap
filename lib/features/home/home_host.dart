@@ -26,6 +26,7 @@ class HomeHost extends StatelessWidget {
     this.onAvailable,
     this.onAbout,
     this.onSearch,
+    this.onClose,
     this.mainNumber = defaultHomeMainNumber,
     super.key,
   });
@@ -56,6 +57,9 @@ class HomeHost extends StatelessWidget {
   /// X15: opens search.
   final VoidCallback? onSearch;
 
+  /// Opens X70, the month close.
+  final VoidCallback? onClose;
+
   @override
   Widget build(BuildContext context) {
     return X10Home(
@@ -71,6 +75,7 @@ class HomeHost extends StatelessWidget {
       onAvailable: onAvailable,
       onAbout: onAbout,
       onSearch: onSearch,
+      onClose: onClose,
       mainNumber: mainNumber,
     );
   }

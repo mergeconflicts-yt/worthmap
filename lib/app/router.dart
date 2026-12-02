@@ -77,6 +77,8 @@ import '../features/plan/plan_models.dart';
 import '../features/plan/x41d_cash_bank.dart';
 import '../features/plan/x50_plan.dart';
 import '../features/plan/x50b_cash_flow.dart';
+import '../features/plan/x70_close.dart';
+import '../features/plan/x71_summary.dart';
 import '../features/search/search_models.dart';
 import '../features/search/x15_search.dart';
 import '../features/settings/x80_settings.dart';
@@ -148,6 +150,8 @@ enum AppRoute {
   investmentEvent('/c04', 'C04'),
   offlinePrices('/x89', 'X89'),
   plan('/x50', 'X50'),
+  monthClose('/x70', 'X70'),
+  monthSummary('/x71', 'X71'),
   whereItGoes('/x30c', 'X30c'),
   moneyIn('/x31', 'X31'),
   budget('/x32', 'X32'),
@@ -242,6 +246,7 @@ final class ContourRouter {
     InsightsGateway? insights,
     HoldingDetailGateway? holdingDetail,
     InvestmentEventGateway? events,
+    CloseScreenGateway? close,
     EquityGateway? equity,
     ImportGateway? imports,
     ImportFileIntake? importFiles,
@@ -295,6 +300,7 @@ final class ContourRouter {
         _holdingDetail =
             holdingDetail ?? const UnavailableHoldingDetailGateway(),
         _events = events ?? const UnavailableEventGateway(),
+        _close = close ?? const UnavailableCloseScreenGateway(),
         _equity = equity ?? const UnavailableEquityGateway(),
         _imports = imports ?? const UnavailableImportGateway(),
         _importFiles = importFiles ?? const PlatformImportFileIntake(),
@@ -353,6 +359,7 @@ final class ContourRouter {
   /// X44: the holding detail read.
   final HoldingDetailGateway _holdingDetail;
   final InvestmentEventGateway _events;
+  final CloseScreenGateway _close;
 
   /// The X49 port. The default is the unavailable state.
   final EquityGateway _equity;
@@ -539,6 +546,7 @@ final class ContourRouter {
                       onAvailable: () => _openAvailable(context),
                       onAbout: () => _openAbout(context),
                       onSearch: () => context.push(AppRoute.search.path),
+                      onClose: () => context.push(AppRoute.monthClose.path),
                     ),
                   ),
           ),
@@ -926,6 +934,30 @@ final class ContourRouter {
               gateway: _plan,
               cashFlow: _cashFlow,
               onOpenCashFlow: () => context.push(AppRoute.cashFlow.path),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoute.monthClose.path,
+          name: AppRoute.monthClose.screenId,
+          builder: (context, state) => _screenScaffold(
+            AppRoute.monthClose,
+            X70Close(
+              gateway: _close,
+              onClose: () => _closeOrHome(context),
+              onSaved: () => context.push(AppRoute.monthSummary.path),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoute.monthSummary.path,
+          name: AppRoute.monthSummary.screenId,
+          builder: (context, state) => _screenScaffold(
+            AppRoute.monthSummary,
+            X71Summary(
+              gateway: _close,
+              onClose: () => context.go(AppRoute.home.path),
+              onSaved: () => context.go(AppRoute.home.path),
             ),
           ),
         ),

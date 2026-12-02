@@ -31,6 +31,7 @@ import '../../data/repositories/history.dart';
 import '../../data/repositories/imports.dart';
 import '../../data/repositories/inbox.dart';
 import '../../data/repositories/investments.dart';
+import '../../data/repositories/month_close.dart';
 import '../../data/repositories/occurrences.dart';
 import '../../data/repositories/payments.dart';
 import '../../data/repositories/payments_read.dart';
@@ -49,6 +50,9 @@ import '../account_detail_gateway.dart';
 import '../account_draft_store.dart';
 import '../accounts_gateway.dart';
 import '../cash_flow_gateway.dart';
+import '../close_gateway.dart';
+import '../close_screen_gateway.dart';
+import '../close_summary_gateway.dart';
 import '../demo/demo_gallery.dart';
 import '../demo/equity_sample.dart';
 import '../demo/investment_sample.dart';
@@ -862,6 +866,50 @@ final class AppComposition {
       ),
       today: () => today,
     );
+    final wealthGateway = SqlWealthGateway(
+      accounts: accounts,
+      inbox: inboxRepository,
+      today: () => today,
+      currencyCode: mainCurrency,
+      // The same synthetic demo target as Home (SPEC 13.2 sample).
+      targetMinor: demoTargetMinor,
+      targetDate: demoTargetDate,
+      // Synthetic "Not in net worth" values from the SCREENS X40 sample.
+      // The real entry passes none until the records exist.
+      unvestedMinor: syntheticSamples ? 3159500 : null,
+      owedToYouMinor: syntheticSamples ? 264000 : null,
+      dividendsMinor: syntheticSamples ? 24500 : null,
+    );
+    // The month close (CLOSED-G10): coverage, progress, summary and the
+    // screens' port. The close month is the last completed month.
+    LocalDate closeMonthOf(LocalDate today) => today.month == 1
+        ? LocalDate(today.year - 1, 12, 1)
+        : LocalDate(today.year, today.month - 1, 1);
+    final monthCloses = MonthCloseRepository(db: db, clockUtc: clockUtc);
+    final closeScreenGateway = SqlCloseScreenGateway(
+      coverage: SqlCloseCoverageGateway(
+        accounts: accounts,
+        inbox: inboxRepository,
+        monthCloses: monthCloses,
+        today: () => today,
+        closeMonth: closeMonthOf,
+      ),
+      monthCloses: monthCloses,
+      monthSummary: SqlCloseSummaryGateway(
+        spending: spendingGateway,
+        wealth: wealthGateway,
+        today: () => today,
+        closeMonth: closeMonthOf,
+        currencyCode: mainCurrency,
+      ),
+      wealth: wealthGateway,
+      commands: commands,
+      today: () => today,
+      closeMonth: closeMonthOf,
+      newId: nextId,
+      newOperationId: nextId,
+      currencyCode: mainCurrency,
+    );
     final homeGateway = SqlHomeGateway(
       accounts: accounts,
       categories: categories,
@@ -876,24 +924,11 @@ final class AppComposition {
       // release path pass none until the goals record ships (G09, v1.1).
       netWorthTargetMinor: demoTargetMinor,
       netWorthTargetDate: demoTargetDate,
+      close: closeScreenGateway,
     );
     final planGateway = SqlPlanGateway(
       occurrences: occurrences,
       today: () => today,
-    );
-    final wealthGateway = SqlWealthGateway(
-      accounts: accounts,
-      inbox: inboxRepository,
-      today: () => today,
-      currencyCode: mainCurrency,
-      // The same synthetic demo target as Home (SPEC 13.2 sample).
-      targetMinor: demoTargetMinor,
-      targetDate: demoTargetDate,
-      // Synthetic "Not in net worth" values from the SCREENS X40 sample.
-      // The real entry passes none until the records exist.
-      unvestedMinor: syntheticSamples ? 3159500 : null,
-      owedToYouMinor: syntheticSamples ? 264000 : null,
-      dividendsMinor: syntheticSamples ? 24500 : null,
     );
     final holdingDetailGateway = SqlHoldingDetailGateway(
       portfolio: PortfolioRepository(db: db, clockUtc: clockUtc),
@@ -976,6 +1011,7 @@ final class AppComposition {
       portfolio: portfolioGateway,
       holdingDetail: holdingDetailGateway,
       events: eventGateway,
+      close: closeScreenGateway,
       gains: gainsGateway,
       dividends: dividendsGateway,
       insights: insightsGateway,

@@ -8,6 +8,8 @@ import 'package:contour/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'fake_home_gateway.dart';
+
 Widget _app(Widget child) => MaterialApp(
       theme: AppTheme.dark(),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -109,5 +111,37 @@ void main() {
     expect(find.text('NET WORTH'), findsOneWidget);
     expect(find.text('Get started'), findsNothing);
     expect(prompts, 0);
+  });
+
+  testWidgets('Home shows the close row until the month is closed',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 3200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    var opened = 0;
+    await tester.pumpWidget(
+      _app(
+        HomeHost(
+          gateway: FakeHomeGateway(summary: demoSummary),
+          onInbox: () {},
+          onSettings: () {},
+          onSpending: () {},
+          onClose: () => opened += 1,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.textContaining('Close September 2026'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('5 steps, about 8 minutes'), findsOneWidget);
+
+    await tester.tap(find.textContaining('Close September 2026'));
+    await tester.pumpAndSettle();
+
+    expect(opened, 1);
   });
 }

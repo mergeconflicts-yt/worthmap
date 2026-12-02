@@ -123,6 +123,8 @@ final class HomeSummary {
     this.monthGone,
     this.incomeSplit,
     this.cashAccounts = const <HomeCashAccount>[],
+    this.closeMonth,
+    this.closeSaved = false,
   });
 
   final String currencyCode;
@@ -172,6 +174,13 @@ final class HomeSummary {
 
   /// SCREENS X14: the accounts marked as cash you can use.
   final List<HomeCashAccount> cashAccounts;
+
+  /// The month the close row names, or null when the close read is absent.
+  final LocalDate? closeMonth;
+
+  /// True when a saved close revision exists for [closeMonth]. The row then
+  /// names the private snapshot instead (DECISIONS `CLOSE-HOME-ROW`).
+  final bool closeSaved;
 }
 
 /// The payment total due in the read window: the sum of the negative upcoming

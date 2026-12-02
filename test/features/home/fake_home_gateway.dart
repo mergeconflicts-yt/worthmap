@@ -16,6 +16,8 @@ final class FakeHomeGateway implements HomeGateway {
 final HomeSummary demoSummary = HomeSummary(
   currencyCode: 'USD',
   month: LocalDate(2026, 10, 1),
+  // SCREENS X10 card 3: the close row opens X70 until the month is closed.
+  closeMonth: LocalDate(2026, 9, 1),
   netWorthMinor: 18782200,
   netWorthChangeMinor: 1690000,
   netWorthTarget: HomeNetWorthTarget(
