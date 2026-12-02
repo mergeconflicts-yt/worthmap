@@ -823,7 +823,10 @@ final class ContourRouter {
               gateway: _holdingDetail,
               holdingId: state.uri.queryParameters['holding'] ?? '',
               onBack: () => _closeOrHome(context),
-              onAddEvent: () => context.push(AppRoute.investmentEvent.path),
+              onAddEvent: (String accountId, String securityId) => context.push(
+                '${AppRoute.investmentEvent.path}'
+                '?account=$accountId&security=$securityId',
+              ),
             ),
           ),
         ),
@@ -836,6 +839,8 @@ final class ContourRouter {
               gateway: _events,
               onClose: () => _closeOrHome(context),
               onSaved: () => _closeOrHome(context),
+              accountId: state.uri.queryParameters['account'],
+              securityId: state.uri.queryParameters['security'],
             ),
           ),
         ),

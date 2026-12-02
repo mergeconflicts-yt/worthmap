@@ -710,6 +710,8 @@ HoldingDetailView prepareHoldingDetail({
         );
 
   return HoldingDetailView(
+    accountId: row.accountId,
+    securityId: row.security.id,
     symbol: row.security.symbol,
     name: row.security.name,
     exchange: row.security.exchange,

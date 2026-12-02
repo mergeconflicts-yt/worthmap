@@ -41,6 +41,8 @@ final class HoldingChartSeries {
 /// X44: the prepared holding, or null when it is not held.
 final class HoldingDetailView {
   const HoldingDetailView({
+    required this.accountId,
+    required this.securityId,
     required this.symbol,
     required this.name,
     required this.exchange,
@@ -69,6 +71,11 @@ final class HoldingDetailView {
     required this.origins,
     required this.series,
   });
+
+  /// The holding's account and security, for the C04 preset
+  /// (DECISIONS `C04-PRESET`).
+  final String accountId;
+  final String securityId;
 
   final String symbol;
   final String name;

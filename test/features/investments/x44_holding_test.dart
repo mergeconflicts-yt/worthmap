@@ -25,6 +25,8 @@ Widget _app(Widget child) => MaterialApp(
 HoldingDetailView _missingPriceView() {
   final base = holdingGoldenView();
   return HoldingDetailView(
+    accountId: base.accountId,
+    securityId: base.securityId,
     symbol: base.symbol,
     name: base.name,
     exchange: base.exchange,
@@ -102,6 +104,33 @@ void main() {
     await scrollTo(tester, find.text('Technology'));
     expect(find.text('Technology'), findsOneWidget);
     expect(find.text('Brokerage'), findsOneWidget);
+  });
+
+  testWidgets('the event row carries the account and security', (tester) async {
+    String? account;
+    String? security;
+    await pumpScreen(
+      tester,
+      _app(
+        X44Holding(
+          gateway: const UnavailableHoldingDetailGateway(),
+          holdingId: 'h-nvda',
+          onBack: () {},
+          view: holdingGoldenView(),
+          onAddEvent: (String accountId, String securityId) {
+            account = accountId;
+            security = securityId;
+          },
+        ),
+      ),
+    );
+
+    await scrollTo(tester, find.text('Add a transaction'));
+    await tester.tap(find.text('Add a transaction'));
+    await tester.pumpAndSettle();
+
+    expect(account, 'a-brokerage');
+    expect(security, 's-nvda');
   });
 
   testWidgets('the period chips select another series', (tester) async {

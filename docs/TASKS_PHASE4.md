@@ -1106,7 +1106,8 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
     `C04-NEW-SECURITY`): symbol, name, exchange, currency, type and asset
     class, opened from the Security row when the list is empty and from the
     picker. Tests: the sheet path (2), the write (2) and four goldens.
-  - Remaining: the X44 preset (`C04-PRESET`).
+  - The X44 preset is built (`C04-PRESET`): the view carries the account and
+    security ids, and X44 passes them to C04.
 - Evidence: domain tests, repository tests with Appendix A data, widget tests,
   goldens. Reviewer: product and finance + privacy and security.
 

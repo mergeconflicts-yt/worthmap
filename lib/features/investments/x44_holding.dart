@@ -33,8 +33,9 @@ class X44Holding extends StatefulWidget {
   final String holdingId;
   final VoidCallback onBack;
 
-  /// Opens C04 with this holding (DECISIONS `C04-SCOPE`).
-  final VoidCallback? onAddEvent;
+  /// Opens C04 with this holding's account and security
+  /// (DECISIONS `C04-PRESET`).
+  final void Function(String accountId, String securityId)? onAddEvent;
 
   /// Test and golden seam: a prepared view.
   final HoldingDetailView? view;
@@ -119,7 +120,7 @@ class _X44HoldingState extends State<X44Holding> {
       _facts(l, view),
       if (widget.onAddEvent != null) ...<Widget>[
         const VSpace(Space.card),
-        _addEventRow(l),
+        _addEventRow(l, view),
       ],
       if (view.value == null) ...<Widget>[
         const VSpace(Space.s),
@@ -408,14 +409,14 @@ class _X44HoldingState extends State<X44Holding> {
     );
   }
 
-  Widget _addEventRow(AppLocalizations l) {
+  Widget _addEventRow(AppLocalizations l, HoldingDetailView view) {
     return GlassCard(
       variant: GlassCardVariant.list,
       child: SelectRow(
         name: l.c04RowName,
         line: l.c04RowLine,
         semanticLabel: '${l.c04RowName}. ${l.c04RowLine}',
-        onTap: widget.onAddEvent,
+        onTap: () => widget.onAddEvent!(view.accountId, view.securityId),
       ),
     );
   }

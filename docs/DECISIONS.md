@@ -300,15 +300,16 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 
 ### C04-PRESET
 
-- Finding (2026-12-02, P4-24). `HoldingDetailView` carries no account or
-  security id, so X44 opens C04 without a preset; the form starts on the first
-  account and the first security. The C04-SCOPE text says "with this holding".
-- Options. (a) Add `accountId` and `securityId` to `HoldingDetailView` and pass
-  them as route parameters. (b) Resolve the holding in the gateway from the
-  holding id. (c) Keep the first-choice default.
-- Preferred: (a). The view already reads the holding row, so two more fields
-  cost one mapping and no query. (c) is what ships until (a) lands.
-- `DECISION-PENDING: C04-PRESET`.
+- Decision (2026-12-02, P4-24). X44 opened C04 without a preset, because
+  `HoldingDetailView` carried no ids. The form started on the first account and
+  the first security, which is the wrong holding when several exist.
+- `HoldingDetailView` gains `accountId` and `securityId`. X44 passes them to
+  C04 as route parameters, and C04 preselects that account and security.
+- X43 keeps the plain entry: the Investments screen opens C04 on the first
+  account, because it has no single holding to name.
+- Files: `lib/features/investments/holding_detail_models.dart`,
+  `lib/app/portfolio_gateway.dart`, `x44_holding.dart`, `lib/app/router.dart`,
+  the X44 tests and the golden fixture.
 
 ## Decided
 

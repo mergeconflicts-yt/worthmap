@@ -31,7 +31,7 @@ void main() {
               gateway: const UnavailableHoldingDetailGateway(),
               holdingId: 'h-nvda',
               onBack: () {},
-              onAddEvent: () {},
+              onAddEvent: (String accountId, String securityId) {},
               view: holdingGoldenView(),
             ),
           ),

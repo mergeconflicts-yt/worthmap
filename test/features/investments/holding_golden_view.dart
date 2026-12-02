@@ -102,6 +102,8 @@ HoldingDetailView holdingGoldenView() {
     ('2026-08-14', '197.47'),
   ];
   return HoldingDetailView(
+    accountId: 'a-brokerage',
+    securityId: 's-nvda',
     symbol: 'NVDA',
     name: 'NVIDIA',
     exchange: 'Nasdaq',
