@@ -1018,6 +1018,44 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   "Returns" switch conflict is recorded in Open questions
   (`X85-RETURNS-SWITCH`).
 
+### CLOSED-G10
+
+- Decision (2026-12-02, prerequisite documentation; TASKS_PHASE4 "Correction
+  gates"). G10 closes on the rules below, from SPEC 6.9, SCREENS X70/X71,
+  SYSTEM_DESIGN 7 (`CloseRevision`) and DATABASE_DESIGN 4.1, 4.6 and 8. The
+  month-close feature (P4-21) may build on them.
+- **Closed means saved.** A month is closed only after "Save and finish"
+  (X70 step 5) commits. Steps 1–4 record progress only. Stopping and returning
+  keeps the progress; a skipped step stays skipped and keeps its Missing or
+  Est. labels. The first-days card (X11) shows a month closed only when a saved
+  revision exists.
+- **A saved close is an immutable revision.** One close writes one
+  `CloseRevision`: month, sequence, cut-off date, input revision, method
+  version, coverage and the previous revision id. A later correction does not
+  rewrite it; it creates the next sequence and links to the revision before it.
+  The saved summary of a revision never changes.
+- **Coverage is stated, not assumed.** The revision records which accounts and
+  inputs it covered and which were missing. A missing statement or value is
+  recorded as missing evidence, never as zero (SPEC 4.3). The summary keeps
+  that state, so a close with a missing statement is still a valid close.
+- **Evidence is pinned.** A close pins the exact input rows it consumed
+  (quotes, FX pairs, balances, rules) with their revisions and method version
+  (DATABASE_DESIGN 8). A later price, rate or balance correction cannot change
+  a saved close; it appears in the next revision. Pins are immutable evidence
+  and are kept with the revision.
+- **One all-or-none command.** The close writes the summary and the revision
+  together. After the commit, the app requests a recovery snapshot; a failed
+  snapshot keeps the close and is reported as a separate failure (X71 caption;
+  recovery is G11). No close is written in parts.
+- **What stays open.** The dated financial fixture behind every section 4
+  number (G14) remains a prerequisite for the acceptance run, not for this
+  contract. Goals, the tax table (X58) and recovery (G11) are not part of the
+  close. A snapshot failure is reported, never repaired, by the close.
+- Files that P4-21 may use: `lib/features/plan/x70_close.dart`,
+  `x71_summary.dart`, `lib/app/close_gateway.dart`, the close repository over
+  `month_closes` and `close_revisions`. A schema change needs its own
+  migration and test.
+
 ### CLOSED-G09-EXPECTED
 
 - Decision (2026-11-29, prerequisite documentation work; TASKS_PHASE4

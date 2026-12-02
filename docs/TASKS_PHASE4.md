@@ -108,7 +108,7 @@ the gate table in `docs/flows/USAGE_FLOWS_REFERENCE.md`.
 | `G03` Investment events | Holdings, lots, sales, position observations, X44 and all returns | Closed 2026-11-29 (`CLOSED-G03`) | P4-11 |
 | `G04` Basic returns | X43g XIRR/TWR; PERF-001 corrects SPEC 4.5, 6.7, 13.12, 17 and DESIGN X43/X43g/X43j together | Closed 2026-11-29 (`CLOSED-G04`) | P4-17 |
 | `G09` Goals and expected values | Vest expectations at today's price (X49); goals and target mix stay v1.1 | Expectation part closed 2026-11-29 (`CLOSED-G09-EXPECTED`); goals stay v1.1 | P4-09 |
-| `G10` Month close | X70/X71 revisions, coverage and evidence pins | **Open** | P4-21 |
+| `G10` Month close | X70/X71 revisions, coverage and evidence pins | Closed 2026-12-02 (`CLOSED-G10`) | P4-21 |
 | `G11` Local recovery | X83 generations, attachment and key leases, atomic switch | **Open** | P4-22 |
 | `G14` Financial definitions | The four-part net worth bridge and the dated fixtures behind every section 4 number | Closed 2026-11-22 for the bridge and calculator definitions; the dated fixture is still needed | P4-10, P4-23 |
 
@@ -1038,6 +1038,8 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   skipped step keeps Missing or Est. labels; goldens.
 - Evidence: widget tests, repository tests, timing note, goldens. Reviewer:
   product and finance + design.
+- Status (2026-12-02): the `G10` gate is closed (`CLOSED-G10`). The screen
+  build is the next task; no close code exists yet.
 
 ### P4-22 — Private recovery (X83)
 
