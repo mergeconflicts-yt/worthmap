@@ -31,15 +31,18 @@ import '../domain/investments/holding_detail.dart';
 import '../domain/investments/invested.dart';
 import '../domain/investments/position.dart';
 import '../domain/investments/valuation.dart';
+import '../domain/investments/value_history.dart';
 import '../domain/periods/period_math.dart';
 import '../domain/periods/period_range.dart';
 import '../domain/prices/exchange_rate.dart';
+import '../domain/returns/returns.dart';
 import '../features/investments/allocation_models.dart';
 import '../features/investments/dividend_models.dart';
 import '../features/investments/gains_models.dart';
 import '../features/investments/holding_detail_models.dart';
 import '../features/investments/insights_models.dart';
 import '../features/investments/portfolio_models.dart';
+import 'portfolio_history.dart';
 
 /// X43: the prepared investments hub, or null when it is unavailable.
 abstract interface class PortfolioGateway {
@@ -93,6 +96,8 @@ PortfolioView preparePortfolio({
   List<PortfolioRegularView> regularInvestments =
       const <PortfolioRegularView>[],
   List<PortfolioPoint> heroSeries = const <PortfolioPoint>[],
+  List<PortfolioHistoryPoint> history = const <PortfolioHistoryPoint>[],
+  List<ReturnFlow> flows = const <ReturnFlow>[],
 }) {
   final holdings = <PortfolioHoldingView>[];
   final values = <HoldingValue>[];
@@ -294,6 +299,8 @@ PortfolioView preparePortfolio({
     priceDate: priceDate == null ? null : LocalDate.tryParse(priceDate),
     holdings: holdings,
     regularInvestments: regularInvestments,
+    history: history,
+    flows: flows,
     heroSeries: heroSeries,
     currencies: _currencies(holdings, total, mainCurrency),
     largestSymbol: _largestSymbol(holdings, total),
@@ -332,10 +339,12 @@ final class SqlPortfolioGateway implements PortfolioGateway {
       asOf: today,
     );
     final accounts = <PortfolioAccountRead>[];
+    final accountIds = <String>{};
     for (final account in await _accounts.list()) {
       if (!portfolioInvestmentAccountTypes.contains(account.type)) {
         continue;
       }
+      accountIds.add(account.id);
       final balance = await _accounts.balanceAt(
         accountId: account.id,
         asOf: today.toString(),
@@ -349,6 +358,32 @@ final class SqlPortfolioGateway implements PortfolioGateway {
         ),
       );
     }
+
+    // X43-PERIOD-HISTORY: month ends and today, then the external flows of
+    // the same span. A date with a Missing cash or price stays Missing.
+    final dates = portfolioHistoryDates(today);
+    final inputs = <PortfolioHistoryInput>[
+      for (final row in rows)
+        PortfolioHistoryInput(
+          holding: row,
+          quotes: await _portfolio.quotesFor(securityId: row.security.id),
+        ),
+    ];
+    final cashByDate = <LocalDate, Money?>{};
+    for (final date in dates) {
+      cashByDate[date] = await _cashAt(accountIds, date);
+    }
+    final history = preparePortfolioHistory(
+      inputs: inputs,
+      mainCurrency: portfolioMainCurrency,
+      dates: dates,
+      cashAt: (LocalDate date) => cashByDate[date],
+    );
+    final flows = await _portfolio.externalFlows(
+      accountIds: accountIds,
+      from: dates.isEmpty ? today : dates.first,
+    );
+
     return preparePortfolio(
       mainCurrency: portfolioMainCurrency,
       today: today,
@@ -359,8 +394,41 @@ final class SqlPortfolioGateway implements PortfolioGateway {
         today: today,
       ),
       heroSeries: _heroSeries,
+      history: history,
+      flows: flows,
     );
   }
+
+  /// The cash of every investment account on [date], or null when one account
+  /// has no balance for it.
+  Future<Money?> _cashAt(Set<String> accountIds, LocalDate date) async {
+    var total = Money.zero(portfolioMainCurrency);
+    for (final id in accountIds) {
+      final balance = await _accounts.balanceAt(
+        accountId: id,
+        asOf: date.toString(),
+      );
+      if (balance is! KnownBalance) {
+        return null;
+      }
+      total = total + balance.amount;
+    }
+    return total;
+  }
+}
+
+/// The history dates: the last 12 month ends plus today, oldest first.
+List<LocalDate> portfolioHistoryDates(LocalDate today) {
+  final dates = <LocalDate>[];
+  for (var back = 12; back >= 1; back -= 1) {
+    final month = DateTime(today.year, today.month - back + 1, 1);
+    final end = DateTime(month.year, month.month + 1, 0);
+    dates.add(LocalDate(end.year, end.month, end.day));
+  }
+  if (dates.every((LocalDate date) => date.compareTo(today) != 0)) {
+    dates.add(today);
+  }
+  return dates;
 }
 
 /// SCREENS X43: one row per repeating investment rule with its next date.

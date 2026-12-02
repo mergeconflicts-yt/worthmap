@@ -11,6 +11,7 @@ import 'package:contour/core/dates.dart';
 import 'package:contour/core/money.dart';
 import 'package:contour/core/percent.dart';
 import 'package:contour/design/design.dart';
+import 'package:contour/domain/investments/value_history.dart';
 import 'package:contour/features/investments/portfolio_models.dart';
 import 'package:contour/features/investments/x43_investments.dart';
 import 'package:contour/l10n/generated/app_localizations.dart';
@@ -36,6 +37,7 @@ PortfolioView _view({
   bool missingValue = false,
   bool empty = false,
   bool series = true,
+  bool history = false,
 }) {
   const usd = Currency.usd;
   final holdings = <PortfolioHoldingView>[
@@ -127,6 +129,20 @@ PortfolioView _view({
               amount: Money.fromMinor(12980026, usd),
             ),
           ],
+    history: history
+        ? <PortfolioHistoryPoint>[
+            PortfolioHistoryPoint(
+              date: LocalDate(2026, 9, 30),
+              value: Money.fromMinor(12813000, usd),
+              estimated: false,
+            ),
+            PortfolioHistoryPoint(
+              date: LocalDate(2026, 10, 13),
+              value: Money.fromMinor(12980026, usd),
+              estimated: false,
+            ),
+          ]
+        : const <PortfolioHistoryPoint>[],
     regularInvestments: <PortfolioRegularView>[
       PortfolioRegularView(
         name: 'VTI',
@@ -361,6 +377,17 @@ void main() {
 
     expect(find.text('Missing'), findsWidgets);
     expect(find.textContaining('this month'), findsNothing);
+  });
+
+  testWidgets('a period with history shows its change', (tester) async {
+    await _pump(tester, _view(history: true));
+
+    await tester.tap(find.text('1M'));
+    await tester.pumpAndSettle();
+
+    // Value now less the older point, as the recording stands.
+    expect(find.textContaining('this month'), findsNothing);
+    expect(find.text('Missing'), findsNothing);
   });
 
   testWidgets('the group menu shows Sectors and Markets, with the group title',

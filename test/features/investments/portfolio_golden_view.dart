@@ -7,6 +7,7 @@
 import 'package:contour/core/dates.dart';
 import 'package:contour/core/money.dart';
 import 'package:contour/core/percent.dart';
+import 'package:contour/domain/investments/value_history.dart';
 import 'package:contour/features/investments/portfolio_models.dart';
 import 'package:decimal/decimal.dart';
 
@@ -45,6 +46,23 @@ PortfolioView portfolioGoldenView() {
       PortfolioPoint(label: '2:30 PM', amount: Money.fromMinor(12964026, usd)),
       PortfolioPoint(label: '3:30 PM', amount: Money.fromMinor(12972026, usd)),
       PortfolioPoint(label: '4:00 PM', amount: Money.fromMinor(12980026, usd)),
+    ],
+    history: <PortfolioHistoryPoint>[
+      PortfolioHistoryPoint(
+        date: LocalDate(2025, 10, 31),
+        value: Money.fromMinor(10942000, usd),
+        estimated: false,
+      ),
+      PortfolioHistoryPoint(
+        date: LocalDate(2026, 9, 30),
+        value: Money.fromMinor(12813000, usd),
+        estimated: false,
+      ),
+      PortfolioHistoryPoint(
+        date: LocalDate(2026, 10, 13),
+        value: Money.fromMinor(12980026, usd),
+        estimated: false,
+      ),
     ],
     regularInvestments: <PortfolioRegularView>[
       PortfolioRegularView(

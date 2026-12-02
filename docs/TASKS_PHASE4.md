@@ -780,9 +780,11 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
     past date from the transactions, the dated price, the dated rate and the
     cash read (8 tests). The prepared read supplies those facts
     (`lib/app/portfolio_history.dart`, 4 tests) and `PortfolioRepository`
-    gains `quotesFor`. Remaining: the read dates, the X43 series and period
-    change, the X43g feed, the Sold read, per-holding invested and the total
-    gain parts.
+    gains `quotesFor` and `externalFlows`. The gateway records 12 month ends
+    plus today, and `PortfolioView.changeFor` answers 1M, 1Y and All with the
+    change less money put in and the TWR percent (3 tests). Remaining: the
+    X43g feed, the period hero line, the Sold read, per-holding invested and
+    the total gain parts.
 
 ### P4-14 — Holding detail (X44)
 

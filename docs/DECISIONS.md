@@ -813,9 +813,19 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   (`PortfolioRepository.quotesFor`) and its dated rate rows, plus the cash of
   the date. A quote older than the point marks it estimated; a date before
   every quote is Missing. Tests: `test/app/portfolio_history_test.dart` (4).
-- Remaining (the period history proper): the dates (month ends and today), the
-  X43 series and its period change, and the X43g Returns feed.
-  `DECISION-PENDING: X43-PERIOD-HISTORY`.
+- **Wired (2026-12-02).** The gateway records 12 month ends plus today and the
+  external flows of the same span, so `PortfolioView.changeFor` answers 1M, 1Y
+  and All. The chip change is closing less opening less money put in; its
+  percent is the cumulative TWR from the same engine that feeds X43g. When the
+  engine cannot compute a percent, the amount stays and the share is absent,
+  never a simple percent under the TWR caption.
+- An external flow is a `transfer` cash posting on an investment account with
+  no investment transaction on the same event: a purchase is internal, because
+  both its cash and its shares are in the portfolio. A deposit is negative for
+  the investor (SPEC 13.12).
+- The hero chart stays the 1D session. A period line needs its own chart work.
+- Remaining: the X43g Returns feed from the same history, and the period hero
+  line. `DECISION-PENDING: X43-PERIOD-HISTORY`.
 
 ### X43-HERO
 

@@ -12,6 +12,8 @@ import 'package:contour/data/repositories/investments.dart';
 import 'package:contour/data/repositories/occurrences.dart';
 import 'package:contour/data/repositories/portfolio.dart';
 import 'package:contour/data/repositories/prices.dart';
+import 'package:contour/domain/investments/value_history.dart';
+import 'package:contour/domain/returns/returns.dart';
 import 'package:contour/features/investments/portfolio_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -489,4 +491,75 @@ void main() {
     expect(view.heldCount, 1);
     expect(view.value, Money.fromMinor(1500000, Currency.usd));
   });
+
+  test('a period change uses two history points', () {
+    final view = preparePortfolio(
+      mainCurrency: Currency.usd,
+      today: _today,
+      rows: const <PortfolioHoldingRead>[],
+      accounts: const <PortfolioAccountRead>[],
+      history: <PortfolioHistoryPoint>[
+        _historyPoint(LocalDate(2026, 8, 31), 100000),
+        _historyPoint(LocalDate(2026, 9, 30), 110000),
+        _historyPoint(LocalDate(2026, 10, 13), 120000),
+      ],
+    );
+
+    final month = view.changeFor(PortfolioPeriod.oneMonth)!;
+    // 1M opens at the 30 September point: 120,000 less 110,000.
+    expect(month.amount, Money.fromMinor(10000, Currency.usd));
+    expect(month.percent, isNotNull);
+
+    final all = view.changeFor(PortfolioPeriod.all)!;
+    expect(all.amount, Money.fromMinor(20000, Currency.usd));
+  });
+
+  test('a deposit in the period is not a gain', () {
+    final view = preparePortfolio(
+      mainCurrency: Currency.usd,
+      today: _today,
+      rows: const <PortfolioHoldingRead>[],
+      accounts: const <PortfolioAccountRead>[],
+      history: <PortfolioHistoryPoint>[
+        _historyPoint(LocalDate(2026, 9, 30), 100000),
+        _historyPoint(LocalDate(2026, 10, 13), 150000),
+      ],
+      flows: <ReturnFlow>[
+        // A deposit of 50,000 on 2 October: negative for the investor.
+        ReturnFlow(
+          date: LocalDate(2026, 10, 2),
+          amount: Money.fromMinor(-50000, Currency.usd),
+        ),
+      ],
+    );
+
+    final month = view.changeFor(PortfolioPeriod.oneMonth)!;
+    expect(month.amount, Money.zero(Currency.usd));
+  });
+
+  test('a Missing history point gives no period change', () {
+    final view = preparePortfolio(
+      mainCurrency: Currency.usd,
+      today: _today,
+      rows: const <PortfolioHoldingRead>[],
+      accounts: const <PortfolioAccountRead>[],
+      history: <PortfolioHistoryPoint>[
+        PortfolioHistoryPoint(
+          date: LocalDate(2026, 9, 30),
+          value: null,
+          estimated: false,
+        ),
+        _historyPoint(LocalDate(2026, 10, 13), 120000),
+      ],
+    );
+
+    expect(view.changeFor(PortfolioPeriod.oneMonth), isNull);
+  });
 }
+
+PortfolioHistoryPoint _historyPoint(LocalDate date, int minor) =>
+    PortfolioHistoryPoint(
+      date: date,
+      value: Money.fromMinor(minor, Currency.usd),
+      estimated: false,
+    );

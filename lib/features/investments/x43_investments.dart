@@ -232,11 +232,15 @@ class _X43InvestmentsState extends State<X43Investments> {
         : change.amount.isNegative
             ? HeroChangeTone.loss
             : HeroChangeTone.gain;
-    final share = change == null
+    // The percentage is the period's time-weighted return. When the engine
+    // cannot compute one the amount stays, and the share is absent rather than
+    // a simple percent wearing the TWR caption (`X43-PERIOD-HISTORY`).
+    final percent = change?.percent;
+    final share = percent == null
         ? null
-        : change.amount.isNegative
-            ? formatPercent(change.percent)
-            : '+${formatPercent(change.percent)}';
+        : change!.amount.isNegative
+            ? formatPercent(percent)
+            : '+${formatPercent(percent)}';
     final hero = ObHero(
       value: view.value == null
           ? ValueSpec.missing(

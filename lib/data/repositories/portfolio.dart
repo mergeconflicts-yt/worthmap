@@ -12,7 +12,11 @@
 // both currencies.
 library;
 
+import 'package:drift/drift.dart';
+
 import '../../core/dates.dart';
+import '../../core/money.dart';
+import '../../domain/returns/returns.dart';
 import '../db/app_database.dart';
 import 'investments.dart';
 import 'prices.dart';
@@ -139,6 +143,46 @@ final class PortfolioRepository {
       );
     }
     return out;
+  }
+
+  /// The external money in and out of the investment accounts since [from].
+  ///
+  /// A cash posting with kind `transfer` and no investment transaction on the
+  /// same event is money that entered or left the portfolio from outside; a
+  /// purchase is internal, because its cash and its shares are both in the
+  /// portfolio. The sign is for the investor: a deposit is negative
+  /// (SPEC 13.12).
+  Future<List<ReturnFlow>> externalFlows({
+    required Set<String> accountIds,
+    required LocalDate from,
+  }) async {
+    if (accountIds.isEmpty) {
+      return const <ReturnFlow>[];
+    }
+    final placeholders = List<String>.filled(accountIds.length, '?').join(', ');
+    final rows = await _db.customSelect(
+      'SELECT t.date, t.amount_minor, t.currency FROM transactions t '
+      'WHERE t.deleted_at IS NULL AND t.kind = ? '
+      'AND t.account_id IN ($placeholders) AND t.date >= ? '
+      'AND NOT EXISTS (SELECT 1 FROM investment_transactions it '
+      'WHERE it.event_id = t.event_id AND it.deleted_at IS NULL) '
+      'ORDER BY t.date',
+      variables: <Variable<Object>>[
+        const Variable('transfer'),
+        for (final id in accountIds) Variable(id),
+        Variable(from.toString()),
+      ],
+    ).get();
+    return <ReturnFlow>[
+      for (final row in rows)
+        ReturnFlow(
+          date: LocalDate.parse(row.read<String>('date')),
+          amount: Money.fromMinor(
+            -row.read<int>('amount_minor'),
+            Currency.of(row.read<String>('currency')),
+          ),
+        ),
+    ];
   }
 
   /// Every local quote of one security, oldest first. The value history uses

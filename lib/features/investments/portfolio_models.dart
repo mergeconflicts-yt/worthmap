@@ -12,16 +12,22 @@ import 'package:decimal/decimal.dart';
 import '../../core/dates.dart';
 import '../../core/money.dart';
 import '../../core/percent.dart';
+import '../../domain/investments/value_history.dart';
+import '../../domain/returns/returns.dart';
 
 /// SCREENS X43: the period control of the hero.
 enum PortfolioPeriod { oneDay, oneMonth, oneYear, all }
 
 /// One period change: the amount and the percentage of the period start.
 final class PeriodChange {
-  const PeriodChange({required this.amount, required this.percent});
+  const PeriodChange({required this.amount, this.percent});
 
   final Money amount;
-  final Percent percent;
+
+  /// The time-weighted return for the period, or null when the engine cannot
+  /// compute one. The amount stays known, so the screen never hides a number
+  /// it has (`X43-PERIOD-HISTORY`).
+  final Percent? percent;
 }
 
 /// One holding row in the list view.
@@ -227,6 +233,8 @@ final class PortfolioView {
     this.investedMissing = true,
     this.regularInvestments = const <PortfolioRegularView>[],
     this.heroSeries = const <PortfolioPoint>[],
+    this.history = const <PortfolioHistoryPoint>[],
+    this.flows = const <ReturnFlow>[],
   });
 
   final Currency mainCurrency;
@@ -275,23 +283,98 @@ final class PortfolioView {
   /// history (`X43-PERIOD-HISTORY`); the demo seeds a 1D session.
   final List<PortfolioPoint> heroSeries;
 
+  /// The value at month ends and today, oldest first (`X43-PERIOD-HISTORY`).
+  final List<PortfolioHistoryPoint> history;
+
+  /// The external money in and out of the investment accounts, signed for the
+  /// investor (a deposit is negative, SPEC 13.12).
+  final List<ReturnFlow> flows;
+
   /// SPEC 6.7: the number of holdings with shares.
   int get heldCount => holdings.length;
 
   bool get isEmpty => holdings.isEmpty && !valueMissing;
 
-  /// SCREENS X43: the hero change for [period]. Only today is recorded until
-  /// the value history exists.
+  /// SCREENS X43: the hero change for [period].
+  ///
+  /// 1D is today's recorded change. A longer period needs two history points:
+  /// the change is closing less opening less money put in, and the percent is
+  /// the cumulative time-weighted return of the same period (SPEC 4.5, 13.12).
   PeriodChange? changeFor(PortfolioPeriod period) {
-    if (period != PortfolioPeriod.oneDay) {
+    if (period == PortfolioPeriod.oneDay) {
+      final amount = todayChange;
+      final percent = todayPercent;
+      if (amount == null || percent == null) {
+        return null;
+      }
+      return PeriodChange(amount: amount, percent: percent);
+    }
+    if (history.length < 2) {
       return null;
     }
-    final amount = todayChange;
-    final percent = todayPercent;
-    if (amount == null || percent == null) {
+    final end = history.last;
+    final start = _startFor(period, end.date);
+    if (start == null || start.date.compareTo(end.date) == 0) {
       return null;
+    }
+    final opening = start.value;
+    final closing = end.value;
+    if (opening == null || closing == null) {
+      return null;
+    }
+    final inPeriod = <ReturnFlow>[
+      for (final flow in flows)
+        if (flow.date.compareTo(start.date) > 0 &&
+            flow.date.compareTo(end.date) <= 0)
+          flow,
+    ];
+    var net = Money.zero(mainCurrency);
+    for (final flow in inPeriod) {
+      net = net + flow.amount;
+    }
+    final amount = closing - opening + net;
+    Percent? percent;
+    try {
+      percent = calculateReturns(
+        ReturnsRequest(
+          start: start.date,
+          end: end.date,
+          currency: mainCurrency,
+          openingValue: opening,
+          closingValue: closing,
+          flows: inPeriod,
+        ),
+      ).cumulativeTwr.percent;
+    } on Object {
+      percent = null;
     }
     return PeriodChange(amount: amount, percent: percent);
+  }
+
+  /// The closest history point at least the period back, so a 1M window
+  /// covers one month rather than the whole history.
+  PortfolioHistoryPoint? _startFor(
+    PortfolioPeriod period,
+    LocalDate end,
+  ) {
+    if (period == PortfolioPeriod.all) {
+      return history.first;
+    }
+    final months = period == PortfolioPeriod.oneMonth
+        ? 1
+        : period == PortfolioPeriod.oneYear
+            ? 12
+            : 60;
+    PortfolioHistoryPoint? best;
+    for (final point in history.reversed) {
+      final back =
+          (end.year - point.date.year) * 12 + (end.month - point.date.month);
+      if (back >= months) {
+        best = point;
+        break;
+      }
+    }
+    return best ?? history.first;
   }
 }
 
