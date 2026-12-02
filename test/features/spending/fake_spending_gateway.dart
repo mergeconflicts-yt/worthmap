@@ -292,7 +292,10 @@ final class FakeSpendingGateway implements SpendingGateway {
   Object? saveFailure;
 
   @override
-  Future<SpendingView> loadSpending(SpendingPeriod period) async {
+  Future<SpendingView> loadSpending(
+    SpendingPeriod period, {
+    LocalDate? asOf,
+  }) async {
     final failure = loadFailure;
     if (failure != null) {
       throw failure;
@@ -301,7 +304,10 @@ final class FakeSpendingGateway implements SpendingGateway {
   }
 
   @override
-  Future<MoneyInView> loadMoneyIn(SpendingPeriod period) async {
+  Future<MoneyInView> loadMoneyIn(
+    SpendingPeriod period, {
+    LocalDate? asOf,
+  }) async {
     final failure = loadFailure;
     if (failure != null) {
       throw failure;

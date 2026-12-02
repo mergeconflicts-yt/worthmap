@@ -55,10 +55,13 @@ final class SqlSpendingGateway implements SpendingGateway {
   Currency get _currency => Currency.of(currencyCode);
 
   @override
-  Future<SpendingView> loadSpending(SpendingPeriod period) async {
+  Future<SpendingView> loadSpending(
+    SpendingPeriod period, {
+    LocalDate? asOf,
+  }) async {
     final request = SpendingRequest(
       chip: _chip(period),
-      today: today(),
+      today: asOf ?? today(),
       currency: _currency,
       startDay: startDay,
     );
@@ -109,8 +112,15 @@ final class SqlSpendingGateway implements SpendingGateway {
   }
 
   @override
-  Future<MoneyInView> loadMoneyIn(SpendingPeriod period) async {
-    final range = moneyInPeriod(today(), _kind(period), startDay: startDay);
+  Future<MoneyInView> loadMoneyIn(
+    SpendingPeriod period, {
+    LocalDate? asOf,
+  }) async {
+    final range = moneyInPeriod(
+      asOf ?? today(),
+      _kind(period),
+      startDay: startDay,
+    );
     final snapshot = await moneyIn.read(
       range: range,
       currency: _currency,

@@ -1161,7 +1161,13 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   task before the X70/X71 screens.
 - Fees and interest have no read either: they stay Missing until the fees
   record is defined (they are not part of the spending projection).
-- Recorded as `CLOSE-SUMMARY-READ`.
+- Built (2026-12-02). Option (a): `SpendingGateway.loadSpending` and
+  `loadMoneyIn` and `WealthGateway.load` take an optional `asOf`. The close
+  summary read (`lib/app/close_summary_gateway.dart`) names the close month's
+  last day for the month figures and each earlier month end for the trend. A
+  failing port gives no summary. Tests:
+  `test/app/close_summary_gateway_test.dart` (3). `CLOSE-SUMMARY-READ` is
+  closed; fees and interest stay Missing until their record exists.
 
 ### CLOSED-G09-EXPECTED
 

@@ -50,8 +50,8 @@ final class SqlWealthGateway implements WealthGateway {
   final LocalDate? targetDate;
 
   @override
-  Future<WealthView> load(WealthPeriod period) async {
-    final date = today();
+  Future<WealthView> load(WealthPeriod period, {LocalDate? asOf}) async {
+    final date = asOf ?? today();
     final rows = await accounts.list();
     final points = <WealthPoint>[];
     for (final pointDate in await _dates(period, date)) {

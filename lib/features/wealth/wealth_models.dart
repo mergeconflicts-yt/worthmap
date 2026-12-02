@@ -159,7 +159,9 @@ final class WealthView {
 
 /// The Wealth data port. It writes nothing.
 abstract interface class WealthGateway {
-  Future<WealthView> load(WealthPeriod period);
+  /// The period, evaluated at [asOf] (today by default). The close read asks
+  /// for a completed month by its last day (DECISIONS `CLOSE-SUMMARY-READ`).
+  Future<WealthView> load(WealthPeriod period, {LocalDate? asOf});
 }
 
 /// The app composition has not mounted a gateway (vault closed or unwired).
@@ -167,7 +169,7 @@ final class UnavailableWealthGateway implements WealthGateway {
   const UnavailableWealthGateway();
 
   @override
-  Future<WealthView> load(WealthPeriod period) async =>
+  Future<WealthView> load(WealthPeriod period, {LocalDate? asOf}) async =>
       throw const WealthError(WealthErrorCode.notWired);
 }
 

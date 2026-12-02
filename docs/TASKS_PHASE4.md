@@ -1049,11 +1049,11 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   DECISIONS `CLOSE-REVISIONS`). The summary value is built
   (`lib/features/plan/close_summary.dart`: kept, share, six-month trend, net
   worth change, limit, largest category, fees; 6 tests; DECISIONS
-  `CLOSE-SUMMARY`). The summary read is blocked on the ports: they evaluate
-  at "today" and accept no date, so the close month cannot be read
-  (DECISIONS `CLOSE-SUMMARY-READ`; preferred: add an evaluation date).
-  Remaining: that port change, the evidence pins (`CLOSE-PINS`) and the
-  X70/X71 screens.
+  `CLOSE-SUMMARY`). The summary read is built
+  (`lib/app/close_summary_gateway.dart`): the Spending and Wealth ports take
+  an optional `asOf`, and every request names the close month's last day or an
+  earlier month end (DECISIONS `CLOSE-SUMMARY-READ`, 3 tests). Remaining: the
+  evidence pins (`CLOSE-PINS`) and the X70/X71 screens.
 
 ### P4-22 — Private recovery (X83)
 

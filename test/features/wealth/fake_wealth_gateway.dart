@@ -13,7 +13,7 @@ final class FakeWealthGateway implements WealthGateway {
   final bool fail;
 
   @override
-  Future<WealthView> load(WealthPeriod period) async {
+  Future<WealthView> load(WealthPeriod period, {LocalDate? asOf}) async {
     if (fail) {
       throw const WealthError(WealthErrorCode.loadFailed);
     }

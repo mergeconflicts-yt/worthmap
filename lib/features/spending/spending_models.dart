@@ -235,11 +235,13 @@ final class LimitsView {
 
 /// The Spending data port.
 abstract interface class SpendingGateway {
-  /// The spending period. It may publish a new projection generation.
-  Future<SpendingView> loadSpending(SpendingPeriod period);
+  /// The spending period, evaluated at [asOf] (today by default). The close
+  /// read asks for a completed month by its last day (DECISIONS
+  /// `CLOSE-SUMMARY-READ`).
+  Future<SpendingView> loadSpending(SpendingPeriod period, {LocalDate? asOf});
 
-  /// Money in for the same period.
-  Future<MoneyInView> loadMoneyIn(SpendingPeriod period);
+  /// Money in for the same period, evaluated at [asOf].
+  Future<MoneyInView> loadMoneyIn(SpendingPeriod period, {LocalDate? asOf});
 
   /// The X30 row summaries for the budget month.
   Future<SpendingRowsView> loadRows();
@@ -274,11 +276,17 @@ final class UnavailableSpendingGateway implements SpendingGateway {
   const UnavailableSpendingGateway();
 
   @override
-  Future<SpendingView> loadSpending(SpendingPeriod period) async =>
+  Future<SpendingView> loadSpending(
+    SpendingPeriod period, {
+    LocalDate? asOf,
+  }) async =>
       throw const SpendingError(SpendingErrorCode.notWired);
 
   @override
-  Future<MoneyInView> loadMoneyIn(SpendingPeriod period) async =>
+  Future<MoneyInView> loadMoneyIn(
+    SpendingPeriod period, {
+    LocalDate? asOf,
+  }) async =>
       throw const SpendingError(SpendingErrorCode.notWired);
 
   @override
