@@ -1534,6 +1534,20 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   `lib/app/close_gateway.dart` (`CloseAccountRead.anchorId`),
   `lib/app/close_screen_gateway.dart` and their tests.
 
+### DEMO-PERSIST
+
+- Decision (2026-12-02, owner report: "I closed the month but its still showing
+  in Home page"). The debug demo opened an in-memory vault, so every relaunch
+  re-seeded the data and a saved month close disappeared. That looked like a
+  close bug; the close itself was saved.
+- `DemoBootstrap` now reads `DEMO_PERSIST`; when true and no `DEMO_DB_PATH` is
+  set, the demo opens `<app support>/contour_demo.sqlite`. A saved close, edits
+  and added accounts then survive a relaunch. The default stays in-memory, so
+  tests and a fresh demo run start clean.
+- The close row also hid only outside the first days: the first-days row now
+  honours `closeSaved` too, and a closed month leaves no close row anywhere on
+  Home until X83 ships (`CLOSE-HOME-ROW`).
+
 ### CLOSE-PROGRESS
 
 - Decision (2026-12-02, P4-21; `CLOSED-G10`). A skipped step must survive a

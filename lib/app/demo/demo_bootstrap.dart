@@ -3,6 +3,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../design/design.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -23,8 +24,20 @@ class _DemoBootstrapState extends State<DemoBootstrap> {
   /// `DEMO_DB_PATH`. Empty keeps the in-memory demo.
   static const String _dbPath = String.fromEnvironment('DEMO_DB_PATH');
 
-  late final Future<ContourRouter> _router =
-      AppComposition.build(dbPath: _dbPath);
+  /// A demo vault that survives a relaunch, so a saved month close stays
+  /// saved between sessions. Debug only, like the whole demo.
+  static const bool _persist = bool.fromEnvironment('DEMO_PERSIST');
+
+  late final Future<ContourRouter> _router = _open();
+
+  Future<ContourRouter> _open() async {
+    var path = _dbPath;
+    if (path.isEmpty && _persist) {
+      final directory = await getApplicationSupportDirectory();
+      path = '${directory.path}/contour_demo.sqlite';
+    }
+    return AppComposition.build(dbPath: path);
+  }
 
   @override
   Widget build(BuildContext context) {
