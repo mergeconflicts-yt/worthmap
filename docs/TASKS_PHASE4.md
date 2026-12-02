@@ -1038,8 +1038,11 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   skipped step keeps Missing or Est. labels; goldens.
 - Evidence: widget tests, repository tests, timing note, goldens. Reviewer:
   product and finance + design.
-- Status (2026-12-02): the `G10` gate is closed (`CLOSED-G10`). The screen
-  build is the next task; no close code exists yet.
+- Status (2026-12-02): the `G10` gate is closed (`CLOSED-G10`). The five-step
+  plan is built (`lib/domain/month_close/month_close.dart`, 8 tests;
+  DECISIONS `CLOSE-STEPS`). Remaining: the coverage read
+  (`CLOSE-COVERAGE-SOURCES`), the close writer with its revision and pins,
+  and the X70/X71 screens. No close is written yet.
 
 ### P4-22 — Private recovery (X83)
 

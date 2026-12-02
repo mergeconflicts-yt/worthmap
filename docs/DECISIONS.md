@@ -1056,6 +1056,27 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   `month_closes` and `close_revisions`. A schema change needs its own
   migration and test.
 
+### CLOSE-STEPS
+
+- Decision (2026-12-02, P4-21 first part; SPEC 6.9; SCREENS X70; `CLOSED-G10`).
+  The five close steps are one pure plan:
+  - Statements are done when every account has its statement for the month.
+  - Inbox is done when the Inbox holds no item to check.
+  - Value updates are done when no account has a stale value.
+  - Open items are done when no reimbursement or transfer is open.
+  - Save is done only when a saved revision exists; it never skips.
+  A skipped step keeps the skip and settles like a done step for the save
+  condition; the month is closed only after the save (`CLOSED-G10`).
+- The plan carries counts and account names only. The screen formats the
+  words through l10n, so no user text is built in the domain.
+- Files: `lib/domain/month_close/month_close.dart`, tests
+  `test/domain/month_close/month_close_test.dart` (8).
+- Open before the screen: the coverage read. The sources name "import
+  statements" and "update values" but no per-account statement read exists.
+  Recorded as `CLOSE-COVERAGE-SOURCES`; preferred option: statements come from
+  the import records of the month per account, values from the balance anchors
+  older than the month end. The read is the next task.
+
 ### CLOSED-G09-EXPECTED
 
 - Decision (2026-11-29, prerequisite documentation work; TASKS_PHASE4
