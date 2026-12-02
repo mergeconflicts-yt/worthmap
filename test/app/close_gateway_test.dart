@@ -105,4 +105,27 @@ void main() {
     expect(value.steps[1].count, 3);
     expect(value.currentIndex, 1);
   });
+
+  test('the progress payload keeps the skipped steps', () {
+    final json = skippedJson(<CloseStepKind>{
+      CloseStepKind.inbox,
+      CloseStepKind.openItems,
+    });
+    expect(json, '{"skipped":["inbox","openItems"]}');
+    expect(
+      skippedSteps(json),
+      <CloseStepKind>{CloseStepKind.inbox, CloseStepKind.openItems},
+    );
+  });
+
+  test('an empty or unknown payload has no skipped steps', () {
+    expect(skippedSteps(null), isEmpty);
+    expect(skippedSteps(''), isEmpty);
+    expect(skippedSteps('[]'), isEmpty);
+    expect(skippedSteps('{"skipped":["nope"]}'), isEmpty);
+  });
+
+  test('the month key is the stored YYYY-MM', () {
+    expect(monthKey(november), '2026-11');
+  });
 }

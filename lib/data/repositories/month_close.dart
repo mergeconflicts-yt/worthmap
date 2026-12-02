@@ -43,6 +43,22 @@ final class SavedClose {
   final String resultJson;
 }
 
+/// The saved progress of one month close (`CLOSED-G10`: steps 1–4 record
+/// progress only; the month is closed only after the save step).
+final class CloseProgress {
+  const CloseProgress({
+    required this.id,
+    required this.revision,
+    required this.stepsJson,
+  });
+
+  final String id;
+  final int revision;
+
+  /// `{"skipped":["inbox","valueUpdates"]}` (DECISIONS `CLOSE-PROGRESS`).
+  final String stepsJson;
+}
+
 /// The close values the schema accepts.
 const Set<String> closeValueStates = <String>{'known', 'estimated', 'missing'};
 
@@ -85,6 +101,79 @@ final class MonthCloseRepository {
 
   /// True when a saved close exists for [month] (`CLOSED-G10`).
   Future<bool> isClosed(String month) async => await latest(month) != null;
+
+  /// The saved progress of [month], or null when no step was recorded.
+  Future<CloseProgress?> progress(String month) async {
+    final row = await _db.customSelect(
+      'SELECT id, revision, steps_json FROM month_closes WHERE month = ?',
+      variables: <Variable<Object>>[Variable(month)],
+    ).getSingleOrNull();
+    if (row == null) {
+      return null;
+    }
+    return CloseProgress(
+      id: row.read<String>('id'),
+      revision: row.read<int>('revision'),
+      stepsJson: row.read<String>('steps_json'),
+    );
+  }
+
+  /// Records the skipped steps of [month]. This writes progress only; it never
+  /// closes the month (`CLOSED-G10`).
+  ///
+  /// [expectedRevision] is the current progress revision, or null when the
+  /// month has no progress row yet. A stale revision writes nothing.
+  WritePlan planSaveProgress({
+    required String closeId,
+    required String month,
+    required String stepsJson,
+    required int? expectedRevision,
+  }) {
+    if (!stepsJson.startsWith('{')) {
+      throw ArgumentError.value(
+        stepsJson,
+        'stepsJson',
+        'Must be a JSON object',
+      );
+    }
+    final now = _clockUtc().millisecondsSinceEpoch;
+    return WritePlan(
+      changes: <ChangeLogEntry>[
+        ChangeLogEntry(
+          entityId: closeId,
+          toRevision: (expectedRevision ?? 0) + 1,
+          fromRevision: expectedRevision,
+          changeKind: expectedRevision == null ? 'create' : 'edit',
+          afterJson: stepsJson,
+          schemaVersion: 1,
+        ),
+      ],
+      apply: () async {
+        if (expectedRevision == null) {
+          await _db.customStatement(
+            'INSERT INTO month_closes (id, created_at, updated_at, '
+            'deleted_at, revision, month, started_at, steps_json) '
+            'VALUES (?, ?, ?, NULL, 1, ?, ?, ?)',
+            <Object?>[closeId, now, now, month, now, stepsJson],
+          );
+          return;
+        }
+        final changed = await _db.customUpdate(
+          'UPDATE month_closes SET steps_json = ?, updated_at = ?, '
+          'revision = revision + 1 WHERE id = ? AND revision = ?',
+          variables: <Variable<Object>>[
+            Variable(stepsJson),
+            Variable(now),
+            Variable(closeId),
+            Variable(expectedRevision),
+          ],
+        );
+        if (changed == 0) {
+          throw StateError('The progress revision is stale');
+        }
+      },
+    );
+  }
 
   /// Prepares one save: the progress row and the next immutable revision.
   ///

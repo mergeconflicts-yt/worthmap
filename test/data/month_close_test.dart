@@ -179,4 +179,59 @@ void main() {
     expect(await closes.latest('2026-01'), isNull);
     expect(await closes.isClosed('2026-01'), isFalse);
   });
+
+  test('progress writes once and then advances its revision', () async {
+    await run(
+      (String op) => closes.planSaveProgress(
+        closeId: _id(2),
+        month: _month,
+        stepsJson: '{"skipped":["inbox"]}',
+        expectedRevision: null,
+      ),
+    );
+    final first = await closes.progress(_month);
+    expect(first, isNotNull);
+    expect(first!.revision, 1);
+    expect(first.stepsJson, contains('inbox'));
+
+    await run(
+      (String op) => closes.planSaveProgress(
+        closeId: first.id,
+        month: _month,
+        stepsJson: '{"skipped":["inbox","openItems"]}',
+        expectedRevision: first.revision,
+      ),
+    );
+    final second = await closes.progress(_month);
+    expect(second!.revision, 2);
+    expect(second.stepsJson, contains('openItems'));
+
+    // Progress alone never closes the month (CLOSED-G10).
+    expect(await closes.isClosed(_month), isFalse);
+  });
+
+  test('a stale progress revision writes nothing', () async {
+    await run(
+      (String op) => closes.planSaveProgress(
+        closeId: _id(2),
+        month: _month,
+        stepsJson: '{"skipped":["inbox"]}',
+        expectedRevision: null,
+      ),
+    );
+    final first = await closes.progress(_month);
+
+    await expectLater(
+      run(
+        (String op) => closes.planSaveProgress(
+          closeId: first!.id,
+          month: _month,
+          stepsJson: '{"skipped":[]}',
+          expectedRevision: first.revision + 5,
+        ),
+      ),
+      throwsA(isA<StateError>()),
+    );
+    expect((await closes.progress(_month))!.stepsJson, contains('inbox'));
+  });
 }

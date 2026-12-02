@@ -8,9 +8,12 @@
 // (DECISIONS `CLOSE-OPEN-ITEMS`). Nothing here is invented.
 library;
 
+import 'dart:convert';
+
 import '../core/dates.dart';
 import '../data/repositories/accounts.dart';
 import '../data/repositories/inbox.dart';
+import '../data/repositories/month_close.dart';
 import '../domain/month_close/month_close.dart';
 
 /// One account and its newest recorded anchor, for the close coverage.
@@ -95,15 +98,18 @@ final class SqlCloseCoverageGateway implements CloseCoverageGateway {
   SqlCloseCoverageGateway({
     required AccountRepository accounts,
     required InboxRepository inbox,
+    required MonthCloseRepository monthCloses,
     required LocalDate Function() today,
     required LocalDate Function(LocalDate today) closeMonth,
   })  : _accounts = accounts,
         _inbox = inbox,
+        _monthCloses = monthCloses,
         _today = today,
         _closeMonth = closeMonth;
 
   final AccountRepository _accounts;
   final InboxRepository _inbox;
+  final MonthCloseRepository _monthCloses;
   final LocalDate Function() _today;
   final LocalDate Function(LocalDate today) _closeMonth;
 
@@ -122,11 +128,48 @@ final class SqlCloseCoverageGateway implements CloseCoverageGateway {
       );
     }
     final page = await _inbox.page(limit: 100);
+    final key = monthKey(month);
+    final progress = await _monthCloses.progress(key);
     return CloseCoverage(
       month: month,
       accounts: reads,
       inboxCount: page.rows.length,
-      saved: false,
+      saved: progress != null && await _monthCloses.isClosed(key),
+      skipped: skippedSteps(progress?.stepsJson),
     );
   }
 }
+
+/// `YYYY-MM` for a month's first day.
+String monthKey(LocalDate month) => '${month.year.toString().padLeft(4, '0')}-'
+    '${month.month.toString().padLeft(2, '0')}';
+
+/// The skipped steps recorded in a progress row (`CLOSE-PROGRESS`).
+Set<CloseStepKind> skippedSteps(String? stepsJson) {
+  if (stepsJson == null || stepsJson.isEmpty) {
+    return const <CloseStepKind>{};
+  }
+  final decoded = jsonDecode(stepsJson);
+  if (decoded is! Map<Object?, Object?>) {
+    return const <CloseStepKind>{};
+  }
+  final skipped = decoded['skipped'];
+  if (skipped is! List<Object?>) {
+    return const <CloseStepKind>{};
+  }
+  return <CloseStepKind>{
+    for (final name in skipped)
+      for (final kind in CloseStepKind.values)
+        if (kind.name == name) kind,
+  };
+}
+
+/// The progress payload for [skipped] steps (`CLOSE-PROGRESS`).
+String skippedJson(Set<CloseStepKind> skipped) => jsonEncode(
+      <String, Object?>{
+        'skipped': <String>[
+          for (final kind in CloseStepKind.values)
+            if (skipped.contains(kind)) kind.name,
+        ],
+      },
+    );

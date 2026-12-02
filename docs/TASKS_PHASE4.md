@@ -1053,8 +1053,10 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   `CLOSE-SUMMARY`). The summary read is built
   (`lib/app/close_summary_gateway.dart`): the Spending and Wealth ports take
   an optional `asOf`, and every request names the close month's last day or an
-  earlier month end (DECISIONS `CLOSE-SUMMARY-READ`, 3 tests). Remaining: the
-  evidence pins (`CLOSE-PINS`) and the X70/X71 screens.
+  earlier month end (DECISIONS `CLOSE-SUMMARY-READ`, 3 tests). The step progress
+  is stored and read (`CLOSE-PROGRESS`; 4 tests): a skipped step survives a
+  return, and `saved` comes from a revision. Remaining: the evidence pins
+  (`CLOSE-PINS`), the Home close row and the X70/X71 screens.
 
 ### P4-22 — Private recovery (X83)
 

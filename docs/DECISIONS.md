@@ -1293,6 +1293,25 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   in, net worth, limits, categories), the evidence pins (`CLOSE-PINS`) and the
   X70/X71 screens. The summary write uses this value once the read lands.
 
+### CLOSE-PROGRESS
+
+- Decision (2026-12-02, P4-21; `CLOSED-G10`). A skipped step must survive a
+  stop and a later return. `month_closes` already holds one row a month with
+  `steps_json`; nothing wrote it before.
+- `MonthCloseRepository.progress(month)` reads that row.
+  `planSaveProgress` writes it: an insert when the month has no row, an update
+  with the expected revision when it has one. A stale revision writes nothing.
+  The ChangeLog kind is `create` then `edit` (the schema's words).
+- The payload is `{"skipped":["inbox","openItems"]}`. Only skipped steps are
+  stored: a done step is a condition of the records, not a stored claim, so it
+  re-evaluates on every open.
+- Progress alone never closes the month (`CLOSED-G10`). `saved` is true only
+  when a `close_revisions` row exists.
+- `SqlCloseCoverageGateway` now reads the progress row and the saved state, so
+  the plan carries the skipped steps and the closed state.
+- Files: `lib/data/repositories/month_close.dart`, `lib/app/close_gateway.dart`,
+  their tests.
+
 ### CLOSE-SUMMARY-READ
 
 - Finding (2026-12-02, P4-21). The summary value is built, but the read that
