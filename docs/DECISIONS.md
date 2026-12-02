@@ -427,6 +427,70 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   17.1, `docs/spec/spec-screens.md` 6.7, `docs/screens/SCREENS.md` (X43, X44),
   `docs/flows/USAGE_FLOWS_REFERENCE.md` (F12, C04).
 
+### CLOSED-G11
+
+- Decision (2026-12-02, prerequisite documentation; TASKS_PHASE4 "Correction
+  gates"). G11 closes on the rules below, from SPEC 14, SYSTEM_DESIGN 12–13,
+  DATABASE_DESIGN 10, SCREENS X83 and flow F20. Recovery (P4-22) may build on
+  them.
+- **A snapshot is published, not written.** A new snapshot becomes visible
+  only after the complete generation passes validation: encrypted input, size
+  limits, attachment hashes, event and foreign-key invariants and the
+  supported schema. A failed snapshot is discarded and the last valid snapshot
+  stays. Its date is the date on X83.
+- **Eight complete generations.** Up to eight completed weekly snapshots stay
+  within the quota. They may share one immutable encrypted attachment store,
+  reference-counted across active, staged, retained and old generations. A
+  completed month close may request one more snapshot after the commit; a
+  failed snapshot keeps the close and is reported as a separate failure
+  (`CLOSED-G10`).
+- **One complete generation survives any interruption.** A crash before the
+  pointer switch opens the active generation; a crash after it opens the
+  validated new one. One generation's database is never opened with another
+  generation's attachment manifest. A rename alone is not evidence; F20-E is
+  proved with process-kill and fault-injection tests on a device, not on a
+  desktop test.
+- **Retention pins keys and attachments.** A retained generation records its
+  attachment ids, file-key references and wrapping-key versions. Garbage
+  collection and rekey never delete a referenced file or key version. An
+  uncertain lease blocks deletion. More than eight generations retire the
+  oldest only after the new one opens.
+- **Restore replaces; it never merges.** A restore stages a complete
+  generation, shows the consequence summary (C09), and on confirm quiesces
+  writers and readers, switches the active pointer atomically and opens the
+  new generation. No row-wise merge, no timestamp merge, no export, share,
+  folder chooser or cross-device path. Cancel writes nothing and keeps the
+  current data.
+- **Restoring stops optional networking.** The staged settings cannot enable
+  a price provider; the network-policy epoch advances and optional networking
+  is forced off before activation. No restored flag starts a request.
+- **A fresh epoch and new handles.** Activation resets the database epoch,
+  cancels old jobs and cursors, invalidates old draft handles and rebuilds
+  disposable projections with explicit updating states. A supported restored
+  draft gets a new handle; an incomplete import becomes sourceNeeded, never an
+  automatic resume.
+- **Restored intents are never replayed.** A staged submitted or running
+  attempt without a receipt is cancelled for review with its structured
+  inputs intact. Committed receipts and digests are preserved.
+- **What recovery cannot do.** It cannot recover a lost phone, an uninstalled
+  app or unavailable device keys. It is not in iCloud, Google Drive or a
+  phone-to-phone transfer, and it adds no second copy.
+- **OS copy stays open.** Every generation, staging folder, attachment and
+  recovery path carries the backup exclusion after each creation and
+  replacement. PF-01 remains an unresolved capability gate: exclusion flags
+  and a passing device test do not prove phone confinement, so a snapshot is
+  not a release-readiness claim and no personal-data persistence is enabled on
+  a noncompliant path.
+- **What stays open.** `PF-01`, DB-A, DB-B, `T07-CIPHER-BUILD` and the
+  T08/T11 native bindings. Device interruption proof (F20-E) and the Android
+  backup-rule evidence stay device gates; they are not closed by this
+  documentation change.
+- Files that P4-22 may use: `lib/data/backup/` (snapshot writer, manifest,
+  retention, restore), `lib/features/settings/x83_backup.dart`, the
+  device-control manifest, one migration with its test, and the existing
+  `backup_exclusions_native` adapter. No new network path and no second key
+  store.
+
 ### C02-KIND
 
 - Decision (2026-12-02, owner request: "fix the adding new items (expense,
