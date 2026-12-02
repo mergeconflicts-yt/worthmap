@@ -1139,6 +1139,30 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   in, net worth, limits, categories), the evidence pins (`CLOSE-PINS`) and the
   X70/X71 screens. The summary write uses this value once the read lands.
 
+### CLOSE-SUMMARY-READ
+
+- Finding (2026-12-02, P4-21). The summary value is built, but the read that
+  fills it cannot use the current ports for the close month:
+  - `SpendingGateway.loadSpending(period)` and `loadMoneyIn(period)` take a
+    period chip and evaluate it at the gateway's injected "today". The close
+    month is the last completed month, not today's month.
+  - `WealthGateway.load(period)` likewise evaluates at its injected today, so
+    it gives today's net worth, not the month-end value and its change.
+  - A workaround that passes the close month's last day exists only if each
+    call can name its date. The ports do not accept one.
+- Options. (a) Add an evaluation date to the spending, money-in and wealth
+  requests, and read the close month at its last day (preferred: one date,
+  no second calculation). (b) Build a separate month-scoped projection for the
+  close. (c) Read today's values at close time and label them as of the close
+  date, which is only correct when the close runs on the first days of the
+  month.
+- Preferred: (a). It keeps one projection and one set of definitions. The
+  change touches three ports and their tests; it is a specification and data
+  task before the X70/X71 screens.
+- Fees and interest have no read either: they stay Missing until the fees
+  record is defined (they are not part of the spending projection).
+- Recorded as `CLOSE-SUMMARY-READ`.
+
 ### CLOSED-G09-EXPECTED
 
 - Decision (2026-11-29, prerequisite documentation work; TASKS_PHASE4
