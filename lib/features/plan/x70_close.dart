@@ -151,7 +151,11 @@ class _X70CloseState extends State<X70Close> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final view = _view;
-    final canSave = view != null && view.plan.canSave && !_busy;
+    // CLOSED-G10: a close with a missing statement is still a valid close, so
+    // the save step does not wait for the earlier steps. The revision records
+    // what the close covered, and the steps the person did not do stay Missing
+    // or open in its coverage.
+    final canSave = view != null && !_busy;
     return FormScreen(
       close: AppIconButton(
         icon: AppIcons.close,

@@ -130,24 +130,27 @@ void main() {
     expect(gateway.skipped, <CloseStepKind>[CloseStepKind.statements]);
   });
 
-  testWidgets('X70 save is disabled until the steps settle', (tester) async {
+  testWidgets('X70 continues to the summary with steps still open',
+      (tester) async {
     await _size(tester);
+    var opened = 0;
     await tester.pumpWidget(
       _app(
         X70Close(
           gateway: FakeCloseGateway(view: _view()),
           onClose: () {},
-          onSaved: () {},
+          onSaved: () => opened += 1,
           view: _view(),
         ),
       ),
     );
     await tester.pumpAndSettle();
 
-    final button = tester.widget<AppButton>(
-      find.widgetWithText(AppButton, 'Continue: save the month'),
-    );
-    expect(button.onPressed, isNull);
+    // CLOSED-G10: a close with a missing statement is still a valid close.
+    await tester.tap(find.text('Continue: save the month'));
+    await tester.pumpAndSettle();
+
+    expect(opened, 1);
   });
 
   testWidgets('X70 opens X71 when the steps settle', (tester) async {
