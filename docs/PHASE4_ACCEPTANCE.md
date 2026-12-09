@@ -16,7 +16,7 @@ on 2026-12-09. No device or simulator run is claimed.
 | `dart run custom_lint` | pass, no issues |
 | `dart run tool/check_tokens.dart` | OK |
 | `dart run tool/check_contrast.dart` | OK, 545 pairs |
-| `flutter test` | pass, 2095 tests |
+| `flutter test` | pass, 2101 tests |
 | `flutter test --tags golden` | pass, 389 goldens |
 | `flutter test integration_test` | not run: no simulator on this host |
 
@@ -30,7 +30,7 @@ on 2026-12-09. No device or simulator run is claimed.
 | Attribution adds up | **met** | `test/domain/numbers/net_worth_bridge_test.dart` and `net_worth_parts_test.dart` (the four parts add up; a missing part is Missing, never a residual). |
 | Interest and contribution projections match fixtures | **met** | `test/domain/values/value_projection_test.dart` (interest, contribution, weight and price, depreciation; 26 tests). |
 | TWR and XIRR fixtures pass (13.12) | **met** | `test/domain/returns/returns_test.dart`, `xirr_test.dart` and `decimal_math_test.dart`; `test/features/investments/x43g_returns_test.dart`. |
-| A local snapshot restores with identical totals | **partly met** | `test/data/restore_test.dart` (10) and `test/app/recovery_gateway_test.dart` (4) check the restored rows, epoch, network-off policy, jobs, intents and imports. No test yet compares a full Appendix A total set. |
+| A local snapshot restores with identical totals | **met** | `test/data/restore_totals_test.dart` writes the eight Appendix A position accounts, reads You own $197,462.26, You owe $9,640.00 and net worth $187,822.26, snapshots, adds an account, restores, and reads the same three totals. `test/data/restore_test.dart` (10) and `test/app/recovery_gateway_test.dart` (4) also pass. |
 | An interrupted restore keeps a valid generation | **not met** | The switch journal and its two reconciliation tests pass. F20-E process-kill proof stays a device gate. |
 | Monthly close takes under 10 minutes with test data | **not met** | No timing measurement exists. X70/X71 have widget tests and goldens only. |
 | All AGENTS 4 commands pass | **met with two exceptions** | See the command table. `build_runner` is not available and integration tests did not run. |

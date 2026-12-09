@@ -1197,8 +1197,8 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
 - Status (2026-12-09): the report is written (`docs/PHASE4_ACCEPTANCE.md`)
   and `integration_test/phase4_position_test.dart` is added. Phase 4 is not
   accepted. Met: investment events, attribution, interest and contribution
-  projections, TWR and XIRR, and the local commands. Not met: the Home user
-  test, the full Appendix A screen sweep, the restore total comparison, the
+  projections, TWR and XIRR, the restore total comparison, and the local
+  commands. Not met: the Home user test, the full Appendix A screen sweep, the
   close timing and the interrupted-restore device proof. P4-22 and the gold
   and silver form are merged on `main`.
 - Evidence: the report with command logs and the device note.
