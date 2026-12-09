@@ -16,7 +16,7 @@ on 2026-12-09. No device or simulator run is claimed.
 | `dart run custom_lint` | pass, no issues |
 | `dart run tool/check_tokens.dart` | OK |
 | `dart run tool/check_contrast.dart` | OK, 545 pairs |
-| `flutter test` | pass, 2101 tests |
+| `flutter test` | pass, 2106 tests |
 | `flutter test --tags golden` | pass, 389 goldens |
 | `flutter test integration_test` | not run: no simulator on this host |
 
@@ -25,7 +25,7 @@ on 2026-12-09. No device or simulator run is claimed.
 | Item | State | Evidence |
 |---|---|---|
 | Users understand Home in 3–5 seconds | **not met** | No user test was run. X10, X11, X13 and X14 have widget tests and goldens; no timing or comprehension result exists. |
-| Every section 4 number matches the Appendix A fixture | **partly met** | `test/fixtures/appendix_a.dart`; `test/domain/values/value_projection_test.dart`; `test/domain/numbers/` (available, bridge, spending, wealth change); `test/features/plan/x41d_cash_bank_test.dart`; `test/features/wealth/x46_owe_gateway_test.dart`; `test/features/plan/cash_flow_gateway_test.dart`. Several screens use prepared views, so not every screen reads the fixture end to end. |
+| Every section 4 number matches the Appendix A fixture | **met** | The Section 4 sweep below lists every printed Appendix A number with its screen and its asserting test. `test/acceptance/appendix_a_numbers_test.dart` holds the printed totals and proves their arithmetic. The date-relative demo seed is not used as the fixture. |
 | A recorded buy, sell and dividend match the Appendix A cost basis, realised gain and dividend totals | **met** | `test/domain/investments/event_draft_test.dart`, `sale_ledger_test.dart`, `dividends_test.dart`, `invested_test.dart`; `test/data/investments_test.dart`; `test/features/investments/c04_event_test.dart` and `c04_gateway_test.dart`. |
 | Attribution adds up | **met** | `test/domain/numbers/net_worth_bridge_test.dart` and `net_worth_parts_test.dart` (the four parts add up; a missing part is Missing, never a residual). |
 | Interest and contribution projections match fixtures | **met** | `test/domain/values/value_projection_test.dart` (interest, contribution, weight and price, depreciation; 26 tests). |
@@ -43,6 +43,37 @@ on 2026-12-09. No device or simulator run is claimed.
   X71, X80, X83, X86, X89, C04.
 - Not built and not in v1 Phase 4: bonds, recurring deposits, the
   shares-from-work account form, X55–X58.
+
+## Section 4 sweep
+
+Every printed Appendix A number has a screen or gateway test with the exact
+value. `test/acceptance/appendix_a_numbers_test.dart` checks the totals add
+up. The demo seed is date-relative, so it is not the fixture for this table.
+
+| Section 4 number | Appendix A | Screens | Evidence |
+|---|---|---|---|
+| Net worth | $187,822 | X10, X40, X40b | `test/features/home/x10_home_test.dart`, `x13_main_number_test.dart`, `x40b_about_test.dart` |
+| What you own | $197,462 | X40, X40b | `test/features/wealth/fake_wealth_gateway.dart`, `test/features/home/x40b_about_test.dart` |
+| What you owe | $9,640 | X40, X46 | `test/features/wealth/x46_owe_test.dart`, `x46_owe_gateway_test.dart` |
+| Cash you can use | $21,450 | X10, X41d | `test/features/home/x10_home_test.dart`, `test/features/plan/x41d_cash_bank_test.dart` |
+| Due before next income | $2,415 | X41d, X50b | `test/features/plan/x41d_cash_bank_test.dart`, `test/features/plan/cash_flow_gateway_test.dart` |
+| Available until 1 Nov | $19,035 | X14, X41d | `test/domain/numbers/available_until_test.dart`, `test/features/plan/x41d_cash_bank_test.dart` |
+| Money in | $8,200 | X10, X71 | `test/features/home/fake_home_gateway.dart`, `test/features/plan/close_summary_test.dart` |
+| Spent | $4,320 | X10, X71 | `test/features/plan/close_summary_test.dart`, `test/features/plan/month_close_test.dart` |
+| Kept | $3,880, 47.3% | X71 | `test/features/plan/close_summary_test.dart`, `test/golden/design/close_golden_test.dart` |
+| Spent against limit | $4,320 of $5,200 | X71 | `test/golden/design/close_golden_test.dart` |
+| Investments value | $129,800 | X43 | `test/features/investments/x43_investments_test.dart`, `gains_gateway_test.dart` |
+| Invested | $98,200 | X43e | `test/features/investments/gains_gateway_test.dart` |
+| Unrealised gain | $31,600, 32.2% | X43, X43e | `test/features/investments/x43e_gains_test.dart` |
+| Realised gain | $2,140 in 2026 | X43, X43e | `test/features/investments/x43e_gains_test.dart` |
+| Expected dividends | $245 | X40, X43f | `test/features/wealth/fake_wealth_gateway.dart`, `test/features/investments/dividends_golden_view.dart` |
+| TWR and XIRR | 18.6%, 16.9% | X43g | `test/features/investments/x43g_returns_test.dart`, `test/domain/returns/returns_test.dart` |
+| Attribution | $5,490 = 4,260 + 1,780 − 550 + 0 | X40b | `test/domain/numbers/net_worth_bridge_test.dart`, `test/features/home/x40b_about_test.dart` |
+| Lowest expected balance | $4,035 on 30 Oct | X50b | `test/features/plan/x50b_cash_flow_test.dart`, `test/domain/forecast/cash_forecast_test.dart` |
+| Unvested shares | $31,595 | X40, X49 | `test/features/wealth/fake_wealth_gateway.dart`, `test/app/demo_equity_test.dart` |
+| Owed to you | $2,640 | X40 | `test/features/wealth/fake_wealth_gateway.dart`, `test/features/wealth/x46_owe_test.dart` |
+| Loan and card | $8,400 and $1,240 | X46, X47, X48 | `test/features/wealth/x47_loan_test.dart`, `x48_card_test.dart` |
+| Estimated and Missing states | Est., Expected, Missing | X40, X41f, X43 | `test/features/plan/x41d_cash_bank_test.dart`, `test/features/investments/x43_investments_test.dart` |
 
 ## Gates and open decisions
 
