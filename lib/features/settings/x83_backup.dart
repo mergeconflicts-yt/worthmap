@@ -115,6 +115,7 @@ class _X83BackupState extends State<X83Backup> {
           SelectRow(
             name: formatWeekdayDate(snapshot.createdAt),
             line: l.x83SnapshotLine(formatClock(snapshot.createdAt)),
+            value: formatBytes(snapshot.bytes),
             onTap: () => Navigator.of(context).pop(snapshot.label),
             semanticLabel: l.x83SnapshotSpoken(
               formatWeekdayDate(snapshot.createdAt),
@@ -156,6 +157,7 @@ class _X83BackupState extends State<X83Backup> {
           l.x83ConfirmLine(
             formatWeekdaySentenceDate(preview.createdAt),
             formatClock(preview.createdAt),
+            formatBytes(preview.bytes),
           ),
           style: AppText.body,
         ),

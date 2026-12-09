@@ -6342,8 +6342,8 @@
   "@x83SnapshotSpoken": {"description": "X83 x83SnapshotSpoken.","placeholders": {"date": {"type": "String"}, "time": {"type": "String"}, "size": {"type": "String"}}},
   "x83AndMore": "And {count} more, back to {date}.",
   "@x83AndMore": {"description": "X83 x83AndMore.","placeholders": {"count": {"type": "int"}, "date": {"type": "String"}}},
-  "x83ConfirmLine": "{date}, {time}.",
-  "@x83ConfirmLine": {"description": "X83 x83ConfirmLine.","placeholders": {"date": {"type": "String"}, "time": {"type": "String"}}},
+  "x83ConfirmLine": "{date}, {time}. {size}.",
+  "@x83ConfirmLine": {"description": "X83 x83ConfirmLine.","placeholders": {"date": {"type": "String"}, "time": {"type": "String"}, "size": {"type": "String"}}},
   "x83ConfirmFacts": "{accounts} accounts and {payments} payments are in this snapshot.",
   "@x83ConfirmFacts": {"description": "X83 x83ConfirmFacts.","placeholders": {"accounts": {"type": "int"}, "payments": {"type": "int"}}}
 }
