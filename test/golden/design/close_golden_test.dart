@@ -44,6 +44,7 @@ final MonthSummary _summary = MonthSummary(
       KeptMonth(
         month: LocalDate(2026, month, 1),
         kept: Money.fromMinor(280000 + month * 15000, Currency.usd),
+        moneyIn: Money.fromMinor(820000, Currency.usd),
       ),
   ],
   netWorth: Money.fromMinor(18233200, Currency.usd),
@@ -86,6 +87,7 @@ void main() {
             gateway: const UnavailableCloseScreenGateway(),
             onClose: () {},
             onSaved: () {},
+            onOpenStep: (_) {},
             view: _view,
           ),
         );

@@ -4,9 +4,9 @@
 // "Save and finish" writes the progress row and one immutable revision
 // (`CLOSED-G10`). Only after that commit does the hero say the month is closed.
 //
-// DECISION-PENDING `X71-TREND`: the reference draws six columns of kept %.
-// The design set has no percentage-column chart and `PeriodBarChart` takes
-// money, so the trend is one row a month until that chart exists.
+// `X71-TREND` (closed 2026-12-09): the six months are one signed percent
+// column chart. A negative month goes below the zero line, and a missing
+// month leaves a gap (CHART-NO-TABLE).
 library;
 
 import 'package:flutter/material.dart';
@@ -185,18 +185,18 @@ class _X71SummaryState extends State<X71Summary> {
     return GlassCard(
       title: l.x71Trend,
       meta: l.x71Months(summary.trend.length),
-      child: Column(
-        children: <Widget>[
+      child: PercentColumns(
+        title: l.x71Trend,
+        period: l.x71TrendPeriod,
+        missingLabel: l.wealthMissing,
+        emptyLabel: l.x71TrendEmpty,
+        columns: <PercentColumn>[
           for (final month in summary.trend)
-            SelectRow(
-              name: monthLabel(month.month),
-              value: month.kept == null
-                  ? l.wealthMissing
-                  : formatMoney(month.kept!),
-              chevron: false,
-              semanticLabel: month.kept == null
-                  ? '${monthLabel(month.month)}. ${l.wealthMissing}'
-                  : '${monthLabel(month.month)}. ${formatMoney(month.kept!)}',
+            PercentColumn(
+              label: formatMonthShort(month.month),
+              value: month.keptPercent,
+              current: month.month.year == summary.month.year &&
+                  month.month.month == summary.month.month,
             ),
         ],
       ),

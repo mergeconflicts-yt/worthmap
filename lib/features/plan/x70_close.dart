@@ -9,9 +9,8 @@
 // No measured duration exists, so the hero shows the step and a five-part
 // meter instead.
 //
-// DECISION-PENDING `X70-STEP-ACTIONS`: the reference "Continue: clear the
-// inbox" opens the step's own screen. Each step needs its target, and the open
-// items have no screen, so the rows stay informational until then.
+// `X70-STEP-ACTIONS` (closed 2026-12-09): a step row opens its own screen.
+// The open-items step has no screen, so its row stays informational.
 library;
 
 import 'package:flutter/material.dart';
@@ -75,6 +74,7 @@ class X70Close extends StatefulWidget {
     required this.gateway,
     required this.onClose,
     required this.onSaved,
+    this.onOpenStep,
     this.today,
     this.view,
     super.key,
@@ -87,6 +87,10 @@ class X70Close extends StatefulWidget {
 
   /// The save step: opens X71, which carries "Save and finish" (SCREENS X71).
   final VoidCallback onSaved;
+
+  /// Opens the screen of one step. Null keeps every row informational. The
+  /// open-items step has no screen and never calls this.
+  final ValueChanged<CloseStepKind>? onOpenStep;
 
   /// The local today, for the month label.
   final LocalDate? today;
@@ -224,31 +228,45 @@ class _X70CloseState extends State<X70Close> {
       child: Column(
         children: <Widget>[
           for (var index = 0; index < plan.steps.length; index++)
-            SelectRow(
-              name: l.x70StepName(index + 1, _stepName(l, plan.steps[index])),
-              line: _stepLine(l, plan.steps[index]),
-              leading: plan.steps[index].done
-                  ? const IconTile(
-                      icon: AppIcons.check,
-                      variant: IconTileVariant.neutral,
-                    )
-                  : null,
-              chevron: false,
-              semanticLabel: _stepSpoken(l, plan, index, current),
-              trailing: plan.steps[index].canSkip && !_busy
-                  ? AppButton(
-                      label: l.x70Skip,
-                      variant: AppButtonVariant.ghost,
-                      compact: true,
-                      fullWidth: false,
-                      onPressed: () => _skip(plan.steps[index].kind),
-                    )
-                  : null,
+            Builder(
+              builder: (BuildContext context) {
+                final step = plan.steps[index];
+                final opens = _opens(step.kind);
+                return SelectRow(
+                  name: l.x70StepName(index + 1, _stepName(l, step)),
+                  line: _stepLine(l, step),
+                  leading: step.done
+                      ? const IconTile(
+                          icon: AppIcons.check,
+                          variant: IconTileVariant.neutral,
+                        )
+                      : null,
+                  chevron: opens,
+                  semanticLabel: opens
+                      ? '${_stepSpoken(l, plan, index, current)}. '
+                          '${l.x70OpenStep}'
+                      : _stepSpoken(l, plan, index, current),
+                  onTap:
+                      opens ? () => widget.onOpenStep?.call(step.kind) : null,
+                  trailing: step.canSkip && !_busy
+                      ? AppButton(
+                          label: l.x70Skip,
+                          variant: AppButtonVariant.ghost,
+                          compact: true,
+                          fullWidth: false,
+                          onPressed: () => _skip(step.kind),
+                        )
+                      : null,
+                );
+              },
             ),
         ],
       ),
     );
   }
+
+  bool _opens(CloseStepKind kind) =>
+      widget.onOpenStep != null && kind != CloseStepKind.openItems;
 
   static String _stepName(AppLocalizations l, CloseStep step) =>
       switch (step.kind) {

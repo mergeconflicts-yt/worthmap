@@ -1,5 +1,7 @@
 import 'package:contour/core/dates.dart';
 import 'package:contour/core/money.dart';
+import 'package:contour/core/percent.dart';
+import 'package:decimal/decimal.dart';
 import 'package:flutter/widgets.dart';
 
 import '../charts/billing_strip.dart';
@@ -8,6 +10,7 @@ import '../charts/chart_frame.dart';
 import '../charts/chart_tone.dart';
 import '../charts/dividend_calendar.dart';
 import '../charts/gain_bars.dart';
+import '../charts/percent_columns.dart';
 import '../charts/period_bar_chart.dart';
 import '../charts/ring_chart.dart';
 import '../charts/ring_meter.dart';
@@ -104,6 +107,34 @@ class ChartsGallery extends StatelessWidget {
     GainBar(label: 'NVDA', amount: _usd(9300)),
     GainBar(label: 'AAPL', amount: _usd(3100)),
     GainBar(label: 'BND', amount: _usd(-600)),
+  ];
+
+  static final List<PercentColumn> _keptPercents = <PercentColumn>[
+    PercentColumn(
+      label: 'Apr',
+      value: Percent.fromPoints(Decimal.fromInt(41)),
+    ),
+    PercentColumn(
+      label: 'May',
+      value: Percent.fromPoints(Decimal.fromInt(44)),
+    ),
+    PercentColumn(
+      label: 'Jun',
+      value: Percent.fromPoints(Decimal.fromInt(-6)),
+    ),
+    PercentColumn(
+      label: 'Jul',
+      value: Percent.fromPoints(Decimal.fromInt(47)),
+    ),
+    PercentColumn(
+      label: 'Aug',
+      value: Percent.fromPoints(Decimal.fromInt(41)),
+    ),
+    PercentColumn(
+      label: 'Sep',
+      value: Percent.fromPoints(Decimal.fromInt(47)),
+      current: true,
+    ),
   ];
 
   static final List<DividendCell> _dividendCells = <DividendCell>[
@@ -297,6 +328,24 @@ class ChartsGallery extends StatelessWidget {
               period: 'in 2026',
               bars: <GainBar>[],
               emptyLabel: 'None recorded',
+            ),
+            const VSpace(Space.xxl),
+            const _Heading('PercentColumns'),
+            PercentColumns(
+              title: 'Kept',
+              period: 'share of money in',
+              missingLabel: 'Missing',
+              emptyLabel: 'None recorded',
+              columns: _keptPercents,
+            ),
+            const VSpace(Space.xxl),
+            const _Heading('PercentColumns · empty'),
+            const PercentColumns(
+              title: 'Kept',
+              period: 'share of money in',
+              missingLabel: 'Missing',
+              emptyLabel: 'None recorded',
+              columns: <PercentColumn>[],
             ),
             const VSpace(Space.xxl),
             const _Heading('DividendCalendar'),

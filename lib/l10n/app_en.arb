@@ -6415,5 +6415,11 @@
   "metalUnitGramSingular": "gram",
   "@metalUnitGramSingular": {"description": "X42b price basis, one gram."},
   "metalUnitOunceSingular": "ounce",
-  "@metalUnitOunceSingular": {"description": "X42b price basis, one ounce."}
+  "@metalUnitOunceSingular": {"description": "X42b price basis, one ounce."},
+  "x70OpenStep": "Open",
+  "@x70OpenStep": {"description": "X70 step row action for a screen reader."},
+  "x71TrendPeriod": "share of money in",
+  "@x71TrendPeriod": {"description": "X71 trend chart period."},
+  "x71TrendEmpty": "None recorded",
+  "@x71TrendEmpty": {"description": "X71 trend chart empty state."}
 }

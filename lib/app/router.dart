@@ -24,6 +24,7 @@ import 'package:go_router/go_router.dart';
 import '../data/speech/speech.dart';
 import '../design/design.dart';
 import '../domain/investments/allocation.dart';
+import '../domain/month_close/month_close.dart';
 import '../domain/numbers/net_worth_bridge.dart';
 import '../features/accounts/account_detail_models.dart';
 import '../features/accounts/account_draft.dart';
@@ -978,6 +979,20 @@ final class ContourRouter {
               gateway: _close,
               onClose: () => _closeOrHome(context),
               onSaved: () => context.push(AppRoute.monthSummary.path),
+              onOpenStep: (CloseStepKind kind) {
+                switch (kind) {
+                  case CloseStepKind.statements:
+                    context.push(AppRoute.importHub.path);
+                  case CloseStepKind.inbox:
+                    context.push(AppRoute.inbox.path);
+                  case CloseStepKind.valueUpdates:
+                    context.push(AppRoute.wealth.path);
+                  case CloseStepKind.openItems:
+                    break;
+                  case CloseStepKind.save:
+                    context.push(AppRoute.monthSummary.path);
+                }
+              },
             ),
           ),
         ),

@@ -319,10 +319,10 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 - Options. (a) Show the step and a five-part meter, with no time (built).
   (b) State "about 8 minutes" as the hero number. (c) Measure the close with
   test data and use the measured figure.
-- Preferred: (a) now, (c) at the acceptance run, which already measures "under
-  10 minutes". A fixed time in two places contradicts itself when the steps
-  change.
-- `DECISION-PENDING: X70-HERO-TIME`.
+- Decision (2026-12-09, P4-21). Option (a). The hero keeps "Step n of 5" and
+  the five-part meter. No time appears. A fixed time in two places
+  contradicts itself when the steps change. The acceptance run measures the
+  close; the measured figure does not replace the step and meter.
 
 ### X70-STEP-ACTIONS
 
@@ -333,9 +333,10 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   or the step screens (built). (b) Add one target per step and open it from the
   row. (c) Add a Continue that marks the step done, which would bypass the
   records.
-- Preferred: (b), with step 4 opening nothing until a screen exists. (c) would
-  store a claim the records do not support.
-- `DECISION-PENDING: X70-STEP-ACTIONS`.
+- Decision (2026-12-09, P4-21). Option (b). Step 1 opens X63, step 2 opens
+  X60, step 3 opens X40, step 5 opens X71, and step 4 opens nothing because no
+  screen exists. A row with a target has a chevron and a spoken "Open".
+  Option (c) would store a claim the records do not support.
 
 ### X71-TREND
 
@@ -345,9 +346,12 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 - Options. (a) List one row a month with the kept amount (built). (b) Add a
   percentage column chart to `lib/design/charts` with its goldens. (c) Show
   kept money in `PeriodBarChart`, which changes the measure.
-- Preferred: (b) as a design-system task. (a) is factual now; (c) would
-  mislabel the number.
-- `DECISION-PENDING: X71-TREND`.
+- Decision (2026-12-09, P4-21). Option (b). `PercentColumns` in
+  `lib/design/charts` draws signed kept shares from a zero line. A negative
+  month goes below the line, a missing month leaves a gap, and no table is
+  shown. The spoken label keeps every exact value. `KeptMonth` carries the
+  month's money in so the share is computable. Option (c) would mislabel the
+  number.
 
 ## Decided
 

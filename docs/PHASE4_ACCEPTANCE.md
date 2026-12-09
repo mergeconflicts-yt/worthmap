@@ -50,8 +50,8 @@ on 2026-12-09. No device or simulator run is claimed.
   open. No release-readiness claim is made.
 - `P2-SPEND-NEXT-INCOME` and `X10-DUE-BASIS` stay open: the Home read has no
   next-income date.
-- `GL-TIMELINE-HEIGHT`, `X70-HERO-TIME`, `X70-STEP-ACTIONS` and `X71-TREND`
-  stay open.
+- `GL-TIMELINE-HEIGHT` stays open. `X70-HERO-TIME`, `X70-STEP-ACTIONS` and
+  `X71-TREND` are closed on 9 December 2026.
 - `X83-SCHEDULE`, `X83-RESTORE-PROJECTIONS`, `X83-RESTORE-SCHEMA` and
   `X83-RESTORE-POINTER` stay open.
 - `PRECIOUS-METAL-PRICE-SOURCE` stays open; the form records a manual price.

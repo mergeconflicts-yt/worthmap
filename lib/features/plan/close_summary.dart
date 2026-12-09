@@ -14,13 +14,19 @@ import '../../core/percent.dart';
 
 /// One month of the kept trend.
 final class KeptMonth {
-  const KeptMonth({required this.month, this.kept});
+  const KeptMonth({required this.month, this.kept, this.moneyIn});
 
   /// The first day of the month.
   final LocalDate month;
 
   /// Kept that month, or null when Missing.
   final Money? kept;
+
+  /// Money in that month, or null when Missing. It gives the kept share.
+  final Money? moneyIn;
+
+  /// Kept as a share of money in, or null when Missing or money in is zero.
+  Percent? get keptPercent => keptShare(moneyIn, kept);
 }
 
 /// One category with its spending.
@@ -107,7 +113,7 @@ MonthSummary prepareMonthSummary({
         );
   final trend = <KeptMonth>[
     ...earlierMonths,
-    KeptMonth(month: month, kept: kept),
+    KeptMonth(month: month, kept: kept, moneyIn: moneyIn),
   ];
   return MonthSummary(
     month: month,

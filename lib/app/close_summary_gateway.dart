@@ -81,7 +81,13 @@ final class SqlCloseSummaryGateway implements CloseSummaryGateway {
           earlierMoney,
           _moneyOrNull(earlierSpending.moneyOutMinor),
         );
-        trend.add(KeptMonth(month: earlier, kept: earlierKept));
+        trend.add(
+          KeptMonth(
+            month: earlier,
+            kept: earlierKept,
+            moneyIn: earlierMoney,
+          ),
+        );
         if (back == 1) {
           previousMoneyIn = earlierMoney;
           previousKept = earlierKept;

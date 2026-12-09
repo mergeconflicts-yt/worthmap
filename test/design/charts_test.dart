@@ -1,7 +1,9 @@
 import 'package:contour/core/dates.dart';
 import 'package:contour/core/money.dart';
+import 'package:contour/core/percent.dart';
 import 'package:contour/design/design.dart';
 import 'package:contour/l10n/generated/app_localizations.dart';
+import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -530,6 +532,94 @@ void main() {
       await tester.drag(find.byType(GlyphTimeline), const Offset(-200, 0));
       await tester.pumpAndSettle();
       expect(position.pixels, greaterThan(0));
+    });
+  });
+
+  group('PercentColumns', () {
+    List<PercentColumn> columns() => <PercentColumn>[
+          PercentColumn(
+            label: 'Apr',
+            value: Percent.fromPoints(Decimal.fromInt(41)),
+          ),
+          PercentColumn(
+            label: 'May',
+            value: Percent.fromPoints(Decimal.fromInt(44)),
+          ),
+          PercentColumn(
+            label: 'Jun',
+            value: Percent.fromPoints(Decimal.fromInt(-6)),
+          ),
+          PercentColumn(
+            label: 'Jul',
+            value: Percent.fromPoints(Decimal.fromInt(47)),
+          ),
+          PercentColumn(
+            label: 'Aug',
+            value: Percent.fromPoints(Decimal.fromInt(42)),
+          ),
+          PercentColumn(
+            label: 'Sep',
+            value: Percent.fromPoints(Decimal.fromInt(49)),
+            current: true,
+          ),
+        ];
+
+    Widget chart({bool hidden = false, List<PercentColumn>? items}) => _wrap(
+          PercentColumns(
+            title: 'Kept',
+            period: 'share of money in',
+            missingLabel: 'Missing',
+            emptyLabel: 'None recorded',
+            columns: items ?? columns(),
+          ),
+          hidden: hidden,
+        );
+
+    testWidgets('draws signed shares and keeps the exact spoken label',
+        (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(chart());
+      await tester.pumpAndSettle();
+
+      expect(find.text('47.0%'), findsOneWidget);
+      expect(find.text('-6.0%'), findsOneWidget);
+      expect(find.byType(PercentColumns), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Sep 49.0%')), findsOneWidget);
+      expect(find.text('Show as table'.toUpperCase()), findsNothing);
+      handle.dispose();
+    });
+
+    testWidgets('a missing month leaves a gap and says Missing',
+        (tester) async {
+      final handle = tester.ensureSemantics();
+      final items = <PercentColumn>[
+        for (final column in columns())
+          column.label == 'Jun'
+              ? const PercentColumn(label: 'Jun', value: null)
+              : column,
+      ];
+      await tester.pumpWidget(chart(items: items));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Missing'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Jun Missing')), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('the hidden state keeps the shape and masks the values',
+        (tester) async {
+      await tester.pumpWidget(chart(hidden: true));
+      await tester.pumpAndSettle();
+
+      expect(find.text('41.0%'), findsNothing);
+      expect(find.byType(PercentColumns), findsOneWidget);
+    });
+
+    testWidgets('an empty trend names None recorded', (tester) async {
+      await tester.pumpWidget(chart(items: const <PercentColumn>[]));
+      await tester.pumpAndSettle();
+
+      expect(find.text('None recorded'), findsOneWidget);
     });
   });
 }

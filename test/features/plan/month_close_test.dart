@@ -75,10 +75,12 @@ MonthSummary _summary() => MonthSummary(
         KeptMonth(
           month: LocalDate(2026, 8, 1),
           kept: Money.fromMinor(336000, Currency.usd),
+          moneyIn: Money.fromMinor(820000, Currency.usd),
         ),
         KeptMonth(
           month: LocalDate(2026, 9, 1),
           kept: Money.fromMinor(388000, Currency.usd),
+          moneyIn: Money.fromMinor(820000, Currency.usd),
         ),
       ],
       netWorth: Money.fromMinor(18233200, Currency.usd),
@@ -128,6 +130,41 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(gateway.skipped, <CloseStepKind>[CloseStepKind.statements]);
+  });
+
+  testWidgets('X70 opens the screen of each step', (tester) async {
+    await _size(tester);
+    final opened = <CloseStepKind>[];
+    await tester.pumpWidget(
+      _app(
+        X70Close(
+          gateway: FakeCloseGateway(view: _view()),
+          onClose: () {},
+          onSaved: () {},
+          onOpenStep: opened.add,
+          view: _view(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.textContaining('Import statements'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Clear the Inbox'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Update values'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Check open items'));
+    await tester.pumpAndSettle();
+
+    expect(opened, <CloseStepKind>[
+      CloseStepKind.statements,
+      CloseStepKind.inbox,
+      CloseStepKind.valueUpdates,
+    ]);
+    final rows = tester.widgetList<SelectRow>(find.byType(SelectRow)).toList();
+    expect(rows[0].chevron, isTrue);
+    expect(rows[3].chevron, isFalse);
   });
 
   testWidgets('X70 continues to the summary with steps still open',

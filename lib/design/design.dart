@@ -12,6 +12,7 @@ export 'charts/dividend_calendar.dart';
 export 'charts/gain_bars.dart';
 export 'charts/glyph_timeline.dart';
 export 'charts/multi_line_chart.dart';
+export 'charts/percent_columns.dart';
 export 'charts/period_bar_chart.dart';
 export 'charts/ring_chart.dart';
 export 'charts/ring_meter.dart';

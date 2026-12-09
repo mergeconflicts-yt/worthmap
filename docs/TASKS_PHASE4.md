@@ -1085,9 +1085,9 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   (2 tests).
 - Status (2026-12-02): the X70 and X71 screens are built (`CLOSE-SCREENS`).
   X70 lists the five steps with Skip and opens X71 on the save step; X71 shows
-  the kept number, the six-month kept list and the facts, and its "Save and
-  finish" writes the progress row and one revision. The Home row opens X70
-  while a close is open. Tests: the screens (4) and eight goldens. Open:
+  the kept number, the six-month percent columns and the facts, and its "Save
+  and finish" writes the progress row and one revision. The Home row opens X70
+  while a close is open. Tests: the screens (4) and eight goldens. Closed:
   `X70-HERO-TIME`, `X70-STEP-ACTIONS`, `X71-TREND`.
 
 ### P4-22 — Private recovery (X83)
