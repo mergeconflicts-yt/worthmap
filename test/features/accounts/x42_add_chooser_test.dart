@@ -77,6 +77,8 @@ void main() {
     expect(find.text('Investments'), findsOneWidget);
     expect(find.text('Broker account'), findsOneWidget);
     expect(find.text('Shares, funds and cash'), findsOneWidget);
+    expect(find.text('Gold and silver'), findsOneWidget);
+    expect(find.text('Weight and purity'), findsOneWidget);
     expect(find.text('Card bill'), findsOneWidget);
   });
 
@@ -97,6 +99,25 @@ void main() {
 
     await tester.tap(find.text('Broker account'));
     expect(picked, AccountKind.brokerage);
+  });
+
+  testWidgets('X42 returns the gold and silver type', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(600, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    AccountKind? picked;
+    await tester.pumpWidget(
+      _wrap(
+        X42AddChooser(
+          gateway: _Fake(const <AccountSummary>[]),
+          onClose: () {},
+          onPick: (kind) => picked = kind,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Gold and silver'));
+    expect(picked, AccountKind.preciousMetal);
   });
 
   testWidgets('X42 returns the chosen type and closes', (tester) async {

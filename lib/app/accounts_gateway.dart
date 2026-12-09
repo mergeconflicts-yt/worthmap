@@ -16,9 +16,11 @@ import 'package:decimal/decimal.dart';
 
 import '../core/dates.dart';
 import '../core/ids.dart';
+import '../core/money.dart';
 import '../data/db/command_repository.dart';
 import '../data/repositories/accounts.dart';
 import '../data/repositories/write_plan.dart';
+import '../domain/values/value_projection.dart';
 import '../features/accounts/account_models.dart';
 
 /// P14 + the single command writer behind the C01 port.
@@ -32,7 +34,8 @@ final class SqlAccountsGateway
         PensionGateway,
         CardGateway,
         LoanGateway,
-        VehicleGateway {
+        VehicleGateway,
+        PreciousMetalGateway {
   SqlAccountsGateway({
     required this.accounts,
     required this.commands,
@@ -290,6 +293,115 @@ final class SqlAccountsGateway
       kind: AccountKind.vehicle,
       currencyCode: setup.currencyCode,
       balanceMinor: setup.valueMinor,
+    );
+  }
+
+  /// SPEC 6.6, 9.2, X42b: gold or silver, its valuation anchor and its
+  /// weight-and-price rule.
+  ///
+  /// Value = weight x purity x the price per unit. A missing price writes no
+  /// anchor, so the value is Missing, never zero. Gold and silver never count
+  /// as cash you can use (SPEC 4.2).
+  @override
+  Future<AccountSummary> createPreciousMetal(PreciousMetalSetup setup) async {
+    if (setup.weight <= Decimal.zero) {
+      throw ArgumentError.value(setup.weight, 'weight', 'Must be positive');
+    }
+    if (setup.purity <= Decimal.zero || setup.purity > Decimal.one) {
+      throw ArgumentError.value(
+        setup.purity,
+        'purity',
+        'Must be above zero and at most one',
+      );
+    }
+    final priceMinor = setup.pricePerUnitMinor;
+    if (priceMinor != null && priceMinor <= 0) {
+      throw ArgumentError.value(
+        priceMinor,
+        'pricePerUnitMinor',
+        'Must be positive',
+      );
+    }
+
+    final accountId = newId();
+    final anchorId = newId();
+    final operationId = newId();
+    final todayDate = today();
+    final currency = Currency.of(setup.currencyCode);
+    final price =
+        priceMinor == null ? null : Money.fromMinor(priceMinor, currency);
+    final projected = projectWeightAndPrice(
+      weight: setup.weight,
+      purity: setup.purity,
+      pricePerUnit: price,
+      asOf: todayDate,
+    );
+    final amount = projected is EstimatedValue ? projected.amount : null;
+
+    final create = accounts.planCreateAccount(
+      id: accountId,
+      name: setup.name,
+      type: AccountKind.preciousMetal.databaseType,
+      currency: setup.currencyCode,
+      isLiquid: false,
+      includeInNetWorth: setup.includeInNetWorth,
+    );
+    final opening = amount == null
+        ? null
+        : accounts.planSetOpeningBalance(
+            accountId: accountId,
+            anchorId: anchorId,
+            date: todayDate.toString(),
+            balanceMinor: amount.minor,
+            currency: setup.currencyCode,
+          );
+    final rule = accounts.planSaveRule(
+      id: newId(),
+      accountId: accountId,
+      method: 'weightPrice',
+      parametersJson: jsonEncode(<String, Object?>{
+        'v': 1,
+        'weight': setup.weight.toString(),
+        'unit': setup.unit.jsonValue,
+        'purity': setup.purity.toString(),
+        if (priceMinor != null) 'pricePerUnitMinor': priceMinor,
+        if (priceMinor != null) 'currency': setup.currencyCode,
+      }),
+    );
+    final combined = WritePlan(
+      changes: <ChangeLogEntry>[
+        ...create.changes,
+        if (opening != null) ...opening.changes,
+        ...rule.changes,
+      ],
+      apply: () async {
+        await create.apply();
+        await opening?.apply();
+        await rule.apply();
+      },
+    );
+    await commands.prepare(
+      operationId: operationId,
+      commandType: 'account.createPreciousMetal',
+      draftId: newId(),
+      formType: 'preciousMetal',
+      payloadJson: '{"v":1}',
+      payloadVersion: 1,
+      codecVersion: 1,
+      schemaVersion: 1,
+    );
+    await commands.execute(
+      operationId: operationId,
+      changes: combined.changes,
+      effects: combined.apply,
+      resultJson: '{}',
+    );
+    return AccountSummary(
+      id: accountId,
+      name: setup.name,
+      kind: AccountKind.preciousMetal,
+      currencyCode: setup.currencyCode,
+      balanceMinor: amount?.minor,
     );
   }
 

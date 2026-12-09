@@ -5158,3 +5158,26 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
 - Preferred. (a). The choice is real and survives a restart; the card stays
   as the reference draws it. (c) is a false claim. `DECISION-PENDING:
   X83-SCHEDULE`.
+
+### PRECIOUS-METAL-FORM
+
+- Finding (2026-12-09, P4-03). `docs/spec/spec-screens.md` says gold and
+  silver wait for its form, and `docs/TASKS_PHASE4.md` lists the form as
+  remaining Phase 4 work. SPEC 17.1 lists all asset types, and SPEC 6.6 gives
+  the fields (weight, unit, purity; optional price source or manual price).
+- Decision. Build the form now. The X42 Investments group holds Broker
+  account and Gold and silver. The form writes the account, an optional
+  dated anchor and one `weightPrice` rule in one command.
+- Purity is the fraction of pure metal, above zero and at most one (0.999 is
+  99.9%). The value is weight x purity x the price per unit (SPEC 9.2). The
+  unit is grams or ounces, and the price is for the selected unit; changing
+  the unit does not convert the price.
+- A missing price writes no anchor and no `pricePerUnitMinor`. The value is
+  Missing, never zero (SPEC 4.3, 4.9). The rule stays, so a later price can
+  value the item.
+- The account name is required. The SPEC 6.6 row names weight, unit and
+  purity only, but the account table requires a name (DATABASE_DESIGN 4.1).
+- Open. A public metal price source waits for the public price path; this
+  slice records a manual price only (`PRECIOUS-METAL-PRICE-SOURCE`). Bonds,
+  recurring deposits and the shares-from-work account form stay open under
+  `SPEC-SYNC-001` and P4-09.

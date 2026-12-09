@@ -13,6 +13,7 @@ import 'package:contour/features/accounts/card_setup_controller.dart';
 import 'package:contour/features/accounts/deposit_setup_controller.dart';
 import 'package:contour/features/accounts/loan_setup_controller.dart';
 import 'package:contour/features/accounts/pension_setup_controller.dart';
+import 'package:contour/features/accounts/precious_metal_setup_controller.dart';
 import 'package:contour/features/accounts/vehicle_setup_controller.dart';
 import 'package:contour/features/accounts/x41_account_detail.dart';
 import 'package:contour/features/accounts/x41b_update_value_sheet.dart';
@@ -25,6 +26,7 @@ import 'package:contour/features/accounts/x42b_card_editor.dart';
 import 'package:contour/features/accounts/x42b_deposit_editor.dart';
 import 'package:contour/features/accounts/x42b_loan_editor.dart';
 import 'package:contour/features/accounts/x42b_pension_editor.dart';
+import 'package:contour/features/accounts/x42b_precious_metal_editor.dart';
 import 'package:contour/features/accounts/x42b_vehicle_editor.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -384,6 +386,25 @@ VehicleSetupController _vehicleDraft() {
     controller.pressKey(key);
   }
   return controller;
+}
+
+final class _PreciousMetalGateway implements PreciousMetalGateway {
+  @override
+  Future<AccountSummary> createPreciousMetal(
+    PreciousMetalSetup setup,
+  ) async =>
+      throw UnimplementedError();
+}
+
+PreciousMetalSetupController _metalDraft() {
+  return PreciousMetalSetupController(
+    gateway: _PreciousMetalGateway(),
+    today: LocalDate(2026, 10, 13),
+  )
+    ..setName('Gold')
+    ..setWeight('10')
+    ..setPurity('0.999')
+    ..setPrice('70');
 }
 
 final class _PensionGateway implements PensionGateway {
@@ -869,6 +890,40 @@ void main() {
           find.byType(MaterialApp),
           matchesGoldenFile(
             'screens_x42b_vehicle_${theme.$1}_${scale}x.png',
+          ),
+        );
+      });
+
+      testWidgets('gold and silver editor ${theme.$1} ${scale}x',
+          (tester) async {
+        await loadContourFonts();
+        await tester.binding.setSurfaceSize(
+          Size(420, scale == 1.0 ? 2100 : 3000),
+        );
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        final controller = _metalDraft();
+        addTearDown(controller.dispose);
+
+        await tester.pumpWidget(
+          goldenApp(
+            theme: theme.$2,
+            section: Section.wealth,
+            textScale: scale,
+            child: X42bPreciousMetalEditor(
+              gateway: _PreciousMetalGateway(),
+              today: LocalDate(2026, 10, 13),
+              controller: controller,
+              onClose: () {},
+              onSaved: (_) {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile(
+            'screens_x42b_precious_metal_${theme.$1}_${scale}x.png',
           ),
         );
       });

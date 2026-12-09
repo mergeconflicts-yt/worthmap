@@ -321,9 +321,17 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
     `LoanGateway.createLoan` writes the account, the owed anchor and the
     `loan_details` row with the decimal rate. `SCHEMA-LOAN-RATE` fixed the
     rate check first. Tests: the form (6), two vault cases, and four goldens.
-  - Remaining: the gold and silver form (it needs the projection read), the
-    broker form (it needs `G03`), shares from work (P4-09), and the
-    Investments group.
+  - Status (2026-12-09): the gold and silver form is built
+    (`precious_metal_setup_controller.dart`,
+    `x42b_precious_metal_editor.dart`): weight, unit, purity, an optional
+    price per unit, the value today from the P4-01 projection, and the net
+    worth switch. `PreciousMetalGateway.createPreciousMetal` writes the
+    account, the optional anchor and the `weightPrice` rule in one command
+    (DECISIONS `PRECIOUS-METAL-FORM`). X42's Investments group now holds
+    Broker account and Gold and silver. Tests: the draft (5), the vault
+    (2), the widget (5) and four goldens.
+  - Remaining: bonds and recurring deposits (data model open,
+    SPEC-SYNC-001), and the shares-from-work account form (P4-09).
 
 ### P4-04 — Account detail family (X41, X41c–X41f, X41b)
 
