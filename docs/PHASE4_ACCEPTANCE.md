@@ -33,7 +33,7 @@ or Android run is claimed.
 | TWR and XIRR fixtures pass (13.12) | **met** | `test/domain/returns/returns_test.dart`, `xirr_test.dart` and `decimal_math_test.dart`; `test/features/investments/x43g_returns_test.dart`. |
 | A local snapshot restores with identical totals | **met** | `test/data/restore_totals_test.dart` writes the eight Appendix A position accounts, reads You own $197,462.26, You owe $9,640.00 and net worth $187,822.26, snapshots, adds an account, restores, and reads the same three totals. `test/data/restore_test.dart` (10) and `test/app/recovery_gateway_test.dart` (4) also pass. |
 | An interrupted restore keeps a valid generation | **not met** | The switch journal and its two reconciliation tests pass. F20-E process-kill proof was not run; it needs fault injection on iOS and Android. |
-| Monthly close takes under 10 minutes with test data | **not met** | No timing measurement exists. X70/X71 have widget tests and goldens only. |
+| Monthly close takes under 10 minutes with test data | **not met** | No timed session was run. The kit is ready in `docs/TIMING_CLOSE_TEST.md` (test data, stopwatch rules, pass limit, result table). The item closes after one session under 10:00 with no help. |
 | All AGENTS 4 commands pass | **met with two exceptions** | See the command table. `build_runner` is not available and integration tests did not run. |
 
 ## Screens and flows
