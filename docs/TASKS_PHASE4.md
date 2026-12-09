@@ -1198,9 +1198,11 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   and `integration_test/phase4_position_test.dart` is added. Phase 4 is not
   accepted. Met: investment events, attribution, interest and contribution
   projections, TWR and XIRR, the restore total comparison, the Section 4
-  sweep, and the local commands. Not met: the Home user test, the close
-  timing and the interrupted-restore device proof. P4-22 and the gold and
-  silver form are merged on `main`.
+  sweep, and the local commands. The integration suite passes on the iPhone 18
+  Pro simulator (iOS 27.0). Not met: the Home user test, the close timing and
+  the F20-E interrupted-restore fault injection. Android is not run: no
+  Android SDK on this host. P4-22 and the gold and silver form are merged on
+  `main`.
 - Evidence: the report with command logs and the device note.
 
 ## Phase 4 exit criteria

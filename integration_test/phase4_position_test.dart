@@ -58,15 +58,22 @@ void main() {
     await _until(tester, find.text('NET WORTH'));
 
     // Wealth reads the new account and groups it under Cash and bank.
-    await tester.tap(find.text('Wealth').last);
     await tester.pumpAndSettle();
-    await _until(tester, find.text('You own'));
+    final wealthTab = find.descendant(
+      of: find.byType(AppTabBar),
+      matching: find.text('Wealth'),
+    );
+    await _until(tester, wealthTab);
+    await tester.tap(wealthTab);
+    await tester.pumpAndSettle();
+    await _until(tester, find.text('YOU OWN'));
     expect(find.text('Cash and bank'), findsOneWidget);
 
     // The type tile opens the cash and bank detail.
     await tester.tap(find.text('Cash and bank'));
     await tester.pumpAndSettle();
-    expect(find.text('Cash and bank'), findsWidgets);
+    expect(find.text('Bank'), findsWidgets);
+    expect(find.textContaining('1,000'), findsWidgets);
   });
 }
 

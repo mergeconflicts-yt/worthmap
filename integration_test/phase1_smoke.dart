@@ -17,6 +17,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(MaterialApp), findsOneWidget);
-    expect(find.text('Contour'), findsOneWidget);
+    expect(find.text('CONTOUR'), findsOneWidget);
+    expect(find.text('Know your money in 3 seconds.'), findsOneWidget);
   });
 }
