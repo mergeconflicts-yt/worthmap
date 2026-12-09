@@ -1,8 +1,8 @@
 # AGENTS.md — Rules for AI agents working on Contour
 
-Version 1.4 — 29 November 2026. How every AI agent and human developer works in this repository. Read all of it before the first change.
+Version 1.5 — 9 December 2026. How every AI agent and human developer works in this repository. Read all of it before the first change.
 
-Changes in 1.4: one task, one branch, one pull request (section 8).
+Changes in 1.5: every task starts directly on `main`; no task branch is required (section 8).
 
 ## 1. Read these first, in this order
 
@@ -76,19 +76,19 @@ flutter test --tags golden            # golden tests (light, dark, scale 1.0 and
 flutter test integration_test         # on a simulator or emulator, before a phase is accepted
 ```
 
-- Update goldens on purpose only: `flutter test --tags golden --update-goldens`. Check every changed image and explain it in the pull request.
+- Update goldens on purpose only: `flutter test --tags golden --update-goldens`. Check every changed image and explain it in the commit message.
 - Never update goldens to pass a test you do not understand.
 
 ## 5. Workflow for every task
 
 1. Understand. Read the task, SPEC.md sections, DESIGN.md components and the Fxx journey in `docs/flows/USAGE_FLOWS_REFERENCE.md` (with its correction gates and component gaps). Open `docs/screens/<id>.png` and its description in `docs/screens/SCREENS.md`. Screenshots are absent in this checkout; use `docs/screens/SCREENS.md` and record the missing reference in `docs/DECISIONS.md` (SCREEN-REFERENCES).
-2. Plan. Create the task branch from `main` (section 8) and write a short plan in the pull request: changes, files, tests. One feature or one fix per pull request.
+2. Plan. Work directly on `main` (section 8) and write a short plan in the commit message: changes, files, tests. One feature or one fix per task.
 3. Test first for domain logic. Use Appendix A data and SPEC.md 13 test values.
 4. Build with existing components and templates. If something is missing, follow DESIGN.md 10 (find, compose, variant, token, component).
 5. Strings go to l10n, in SPEC.md Appendix B words.
 6. Run all section 4 commands.
 7. Check the screen against its screenshot and `docs/screens/SCREENS.md` at scale 1.0, light mode. Then dark mode and scale 2.0.
-8. Open the pull request with the section 8 checklist.
+8. Commit and push to `main` with the section 8 checklist.
 
 If the task conflicts with section 2 or a number definition is unclear, stop and ask (section 9).
 
@@ -161,13 +161,13 @@ If the task conflicts with section 2 or a number definition is unclear, stop and
 - [ ] Current phase acceptance tests pass (SPEC.md 17).
 - [ ] `docs/DECISIONS.md` updated for any decision or conflict.
 
-## 8. Pull requests and commits
+## 8. Commits and review
 
-- One task, one branch, one pull request. Start every task on a new branch from the current `main`; never commit task work straight to `main`. Several tasks may run in parallel, each on its own branch (and its own `git worktree` when they touch the same files).
-- Branch name: `<type>/<area>-<short-name>` with type `feat`, `fix`, `chore`, `docs`, `test` or `release`: `feat/investments-realised-gain`, `docs/g03-closed`. One area per branch; a shared file (section 10) still gets its own small branch.
-- When the task is done and all section 4 commands pass, push the branch and open the pull request. Do not merge your own work (section 10). Rebase on `origin/main` before the pull request, not after review.
+- Every task starts directly on `main`. Do not create a task branch.
+- One task, one series of commits. Keep each task separate. A shared file (section 10) gets its own small commit.
+- When the task is done and all section 4 commands pass, commit and push to `main`. Pull the latest `origin/main` before the commit.
 - Commits: imperative, short first line, with the area: `investments: add realised gain per sale (SPEC 13.13)`.
-- Pull request description: what and why; SPEC.md and DESIGN.md sections; screen id; your build next to the reference screenshot (light and dark); test list; this checklist:
+- The commit message holds what and why; SPEC.md and DESIGN.md sections; screen id; test list; this checklist:
 
 ```
 - [ ] Uses a layout template and existing components only (or adds them in lib/design with goldens)
@@ -179,14 +179,14 @@ If the task conflicts with section 2 or a number definition is unclear, stop and
 - [ ] Unit, golden, and lint checks pass
 ```
 
-- One reviewer agent of the right role (section 10) approves before merge.
+- One reviewer agent of the right role (section 10) reviews before the push to `main`.
 
 ## 9. When something is unclear
 
 - Do not guess a number definition, product rule or privacy behaviour.
-- Write the question in the pull request and in `docs/DECISIONS.md` "Open questions", with the options and your preferred one.
+- Write the question in the commit message and in `docs/DECISIONS.md` "Open questions", with the options and your preferred one.
 - If you must continue, choose the option that is more private, more factual and easier to undo. Mark the code `// DECISION-PENDING: <id>`.
-- Change SPEC.md, DESIGN.md or this file only in their own pull request, with the reason. Never with feature code.
+- Change SPEC.md, DESIGN.md or this file only in its own commit, with the reason. Never with feature code.
 
 ## 10. Agent roles
 
@@ -203,7 +203,7 @@ If the task conflicts with section 2 or a number definition is unclear, stop and
 | Reviewer: privacy and security | Network policy, logs, secure storage, permissions, dependencies | Approve its own work |
 
 - One agent edits a file at a time. Claim the task and its folders in the task tracker first.
-- Shared files (`pubspec.yaml`, router, `tokens.json`, database schema) change only in small, separate pull requests.
+- Shared files (`pubspec.yaml`, router, `tokens.json`, database schema) change only in small, separate commits.
 
 ## 11. Platforms
 
@@ -226,7 +226,7 @@ If the task conflicts with section 2 or a number definition is unclear, stop and
 - Write advice, warnings or judgements in any string.
 - Commit real personal data, statements, payslips or keys.
 - Edit generated files, or update goldens without reviewing the images.
-- Merge without a reviewer of the right role.
+- Push without a reviewer of the right role.
 
 IMP:
 Reply using ASD-STE100 Simplified Technical English style
