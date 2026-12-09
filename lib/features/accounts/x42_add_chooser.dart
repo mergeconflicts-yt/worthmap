@@ -21,9 +21,9 @@ final class _Group {
 
 /// SPEC 6.6: the groups the forms cover today.
 ///
-/// Investments ships the Broker account form only. Bonds, recurring deposits,
-/// gold and silver, and shares from work have no form yet, so they add no row
-/// (P4-03 remaining; SPEC-SYNC-001).
+/// Investments ships the Broker account and Gold and silver forms. Bonds,
+/// recurring deposits and shares from work have no form yet, so they add no
+/// row (P4-03 remaining; SPEC-SYNC-001).
 const List<_Group> _groups = <_Group>[
   _Group(AccountGroup.cash, <AccountKind>[
     AccountKind.bank,
@@ -31,6 +31,7 @@ const List<_Group> _groups = <_Group>[
   ]),
   _Group(AccountGroup.investments, <AccountKind>[
     AccountKind.brokerage,
+    AccountKind.preciousMetal,
   ]),
   _Group(AccountGroup.retirement, <AccountKind>[
     AccountKind.pension,
@@ -132,6 +133,7 @@ class X42AddChooser extends StatelessWidget {
         AccountKind.cash => l.accountTypeCash,
         AccountKind.card => l.accountTypeCard,
         AccountKind.brokerage => l.x42TypeBrokerage,
+        AccountKind.preciousMetal => l.x42TypePreciousMetal,
         AccountKind.deposit => l.accountTypeDeposit,
         AccountKind.pension => l.accountTypePension,
         AccountKind.property => l.accountTypeProperty,
@@ -140,7 +142,6 @@ class X42AddChooser extends StatelessWidget {
         AccountKind.moneyBorrowed => l.accountTypeMoneyBorrowed,
         AccountKind.moneyLent => l.accountTypeMoneyLent,
         AccountKind.other => l.accountTypeOther,
-        _ => l.accountTypeOther,
       };
 
   static String _typeHint(AppLocalizations l, AccountKind kind) =>
@@ -149,6 +150,7 @@ class X42AddChooser extends StatelessWidget {
         AccountKind.cash => l.x42HintCash,
         AccountKind.card => l.x42HintCard,
         AccountKind.brokerage => l.x42HintBrokerage,
+        AccountKind.preciousMetal => l.x42HintPreciousMetal,
         AccountKind.deposit => l.x42HintDeposit,
         AccountKind.pension => l.x42HintPension,
         AccountKind.property => l.x42HintProperty,
@@ -156,6 +158,6 @@ class X42AddChooser extends StatelessWidget {
         AccountKind.loan => l.x42HintLoan,
         AccountKind.moneyBorrowed => l.x42HintBorrowed,
         AccountKind.moneyLent => l.x42HintLent,
-        _ => l.x42HintOther,
+        AccountKind.other => l.x42HintOther,
       };
 }

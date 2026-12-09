@@ -367,6 +367,64 @@ abstract interface class VehicleGateway {
   Future<AccountSummary> createVehicle(VehicleSetup setup);
 }
 
+/// SPEC 9.2 `weightPrice`: the unit the price is stated in.
+enum WeightUnit {
+  gram('g'),
+  ounce('oz');
+
+  const WeightUnit(this.jsonValue);
+
+  /// The stored value in the valuation rule.
+  final String jsonValue;
+}
+
+/// SPEC 6.6, X42b: gold or silver, its weight and its value method.
+///
+/// Weight x purity x the price per unit gives the value (SPEC 9.2). The
+/// price is optional: without one the value is Missing, never zero.
+final class PreciousMetalSetup {
+  const PreciousMetalSetup({
+    required this.name,
+    required this.currencyCode,
+    required this.weight,
+    required this.unit,
+    required this.purity,
+    this.pricePerUnitMinor,
+    this.includeInNetWorth = true,
+  });
+
+  final String name;
+  final String currencyCode;
+
+  /// The entered weight, above zero.
+  final Decimal weight;
+  final WeightUnit unit;
+
+  /// The fraction of pure metal in the item (0.999 is 99.9%).
+  final Decimal purity;
+
+  /// The price of one [unit] in minor units of [currencyCode]. Null when no
+  /// price is recorded, so the value stays Missing.
+  final int? pricePerUnitMinor;
+
+  final bool includeInNetWorth;
+}
+
+/// SPEC 6.6: the gold and silver save port.
+abstract interface class PreciousMetalGateway {
+  Future<AccountSummary> createPreciousMetal(PreciousMetalSetup setup);
+}
+
+/// The placeholder gold and silver gateway before the composition mounts the
+/// vault.
+final class UnavailablePreciousMetalGateway implements PreciousMetalGateway {
+  const UnavailablePreciousMetalGateway();
+
+  @override
+  Future<AccountSummary> createPreciousMetal(PreciousMetalSetup setup) async =>
+      throw const AccountsError(AccountsErrorCode.notWired);
+}
+
 /// The account data port. One call is one commit boundary group.
 abstract interface class AccountsGateway {
   /// Accounts by name. A closed or unreadable store returns an

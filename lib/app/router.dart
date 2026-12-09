@@ -38,6 +38,7 @@ import '../features/accounts/x42b_card_editor.dart';
 import '../features/accounts/x42b_deposit_editor.dart';
 import '../features/accounts/x42b_loan_editor.dart';
 import '../features/accounts/x42b_pension_editor.dart';
+import '../features/accounts/x42b_precious_metal_editor.dart';
 import '../features/accounts/x42b_vehicle_editor.dart';
 import '../features/add/payment_draft.dart';
 import '../features/add/payment_models.dart';
@@ -222,6 +223,7 @@ final class ContourRouter {
     CardGateway? cards,
     LoanGateway? loans,
     VehicleGateway? vehicles,
+    PreciousMetalGateway? preciousMetals,
     AccountDetailGateway? accountDetails,
     AccountDraftStore? accountDrafts,
     PaymentsGateway? payments,
@@ -275,6 +277,8 @@ final class ContourRouter {
         _cards = cards ?? const UnavailableCardGateway(),
         _loans = loans ?? const UnavailableLoanGateway(),
         _vehicles = vehicles ?? const UnavailableVehicleGateway(),
+        _preciousMetals =
+            preciousMetals ?? const UnavailablePreciousMetalGateway(),
         _accountDetails =
             accountDetails ?? const UnavailableAccountDetailGateway(),
         _accountDrafts = accountDrafts,
@@ -368,6 +372,9 @@ final class ContourRouter {
 
   /// The vehicle port for X42b. The default is the unavailable state.
   final VehicleGateway _vehicles;
+
+  /// The gold and silver port for X42b. The default is the unavailable state.
+  final PreciousMetalGateway _preciousMetals;
 
   /// The X41 port. The default is the factual unavailable state.
   final AccountDetailGateway _accountDetails;
@@ -631,6 +638,18 @@ final class ContourRouter {
                 X42bVehicleEditor(
                   gateway: _vehicles,
                   currencyCode: _mainCurrency,
+                  onClose: () => _closeOrHome(context),
+                  onSaved: (AccountSummary account) => context.pop(account),
+                ),
+              );
+            }
+            if (kind == AccountKind.preciousMetal) {
+              return _screenScaffold(
+                AppRoute.accountEditor,
+                X42bPreciousMetalEditor(
+                  gateway: _preciousMetals,
+                  currencyCode: _mainCurrency,
+                  today: paymentToday(),
                   onClose: () => _closeOrHome(context),
                   onSaved: (AccountSummary account) => context.pop(account),
                 ),

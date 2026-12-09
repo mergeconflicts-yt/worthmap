@@ -1018,6 +1018,7 @@ final class AppComposition {
       cards: accountsGateway,
       loans: accountsGateway,
       vehicles: accountsGateway,
+      preciousMetals: accountsGateway,
       accountDetails: accountDetailGateway,
       cashFlow: cashFlowGateway,
       owe: oweGateway,
