@@ -5117,3 +5117,44 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   `lib/features/home/x10_home.dart`, `lib/app/home_gateway.dart`,
   `lib/app/router.dart`, `test/features/home/x10_home_test.dart`; the device
   test opens Investments from the Home tile.
+
+### X83-RESTORE
+
+- Decision (2026-12-09, P4-22; SPEC 14; SYSTEM_DESIGN 13.2;
+  DATABASE_DESIGN 10; `CLOSED-G11`). A restore reads the sealed container
+  with the recovery key, validates the SQLite header, `integrity_check`,
+  `foreign_key_check`, the `db_state` row and the supported schema, and
+  stages a separate copy. The active file is untouched until the person
+  confirms.
+- On confirm the staged copy gets a fresh `db_epoch`, `network_enabled = 0`
+  and one more `network_policy_epoch`. Pending `local_jobs` are cancelled,
+  a submitted or running `operation_intent` with no receipt is cancelled,
+  and a `parsing` import becomes `sourceNeeded` (`CLOSED-G11`). The active
+  file is renamed aside, the staged file is renamed into place, its WAL and
+  SHM sidecars are removed, and the new file is checked again. A failed
+  check puts the previous file back. A valid restore retires the previous
+  file after the check. A small journal next to the active file records an
+  unfinished switch; the next start puts the previous file back when the
+  active file is absent.
+- No row is merged. No export, share, folder chooser or cross-device path
+  exists. The screen opens X83 only from Settings.
+- Open. F20-E interruption proof and PF-01 stay device gates (they are not
+  closed by this change). The restored disposable projections are the
+  snapshot's; a separate projection rebuild is not part of this slice
+  (`X83-RESTORE-PROJECTIONS`). A snapshot from an older schema is refused
+  (`unsupportedSchema`); a versioned staging migration lands with the
+  migration gate, and no destructive downgrade runs (`X83-RESTORE-SCHEMA`).
+  The full device-control manifest and active-pointer format from
+  DATABASE_DESIGN 10 are not in this slice (`X83-RESTORE-POINTER`).
+
+### X83-SCHEDULE
+
+- Finding (2026-12-09, P4-22; SCREENS X83 shows the weekly toggle on). No
+  background runner exists in this build. A fixed "on" state would claim a
+  job that does not run.
+- Options. (a) Store the person's weekly choice now, default off, and add
+  the runner with the background worker. (b) Hide the schedule card until
+  the runner exists. (c) Show the toggle on with no runner.
+- Preferred. (a). The choice is real and survives a restart; the card stays
+  as the reference draws it. (c) is a false claim. `DECISION-PENDING:
+  X83-SCHEDULE`.

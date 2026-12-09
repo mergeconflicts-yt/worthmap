@@ -68,6 +68,7 @@ export 'components/surfaces/unavailable_card.dart';
 export 'components/surfaces/widget_edit_bar.dart';
 export 'components/surfaces/widget_section.dart';
 export 'components/surfaces/widget_slot.dart';
+export 'format/byte_text.dart';
 export 'format/date_text.dart';
 export 'format/fit_number.dart';
 export 'format/hero_value.dart';

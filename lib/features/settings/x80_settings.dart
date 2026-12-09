@@ -21,6 +21,7 @@ class X80Settings extends StatelessWidget {
     required this.onClose,
     this.currencyCode = 'USD',
     this.onMainNumber,
+    this.onRecovery,
     super.key,
   });
 
@@ -32,6 +33,9 @@ class X80Settings extends StatelessWidget {
 
   /// Opens X13, the main number on Home.
   final VoidCallback? onMainNumber;
+
+  /// Opens X83, private recovery.
+  final VoidCallback? onRecovery;
 
   @override
   Widget build(BuildContext context) {
@@ -221,6 +225,8 @@ class X80Settings extends StatelessWidget {
                 name: l.x80Recovery,
                 line: l.x80RecoveryLine,
                 value: l.x80RecoveryValueDate,
+                semanticLabel: l.x80Recovery,
+                onTap: onRecovery,
               ),
               row(
                 icon: AppIcons.shield,
