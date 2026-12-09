@@ -1200,8 +1200,7 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   projections, TWR and XIRR, and the local commands. Not met: the Home user
   test, the full Appendix A screen sweep, the restore total comparison, the
   close timing and the interrupted-restore device proof. P4-22 and the gold
-  and silver form are built on unmerged branches; merge them before the
-  final run.
+  and silver form are merged on `main`.
 - Evidence: the report with command logs and the device note.
 
 ## Phase 4 exit criteria
