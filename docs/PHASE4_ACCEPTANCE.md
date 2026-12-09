@@ -25,7 +25,7 @@ or Android run is claimed.
 
 | Item | State | Evidence |
 |---|---|---|
-| Users understand Home in 3–5 seconds | **not met** | No user test was run. X10, X11, X13 and X14 have widget tests and goldens; no timing or comprehension result exists. |
+| Users understand Home in 3–5 seconds | **not met** | No user test was run. The five-session kit is ready in `docs/USABILITY_HOME_TEST.md` (script, five-second questions, tasks, pass rule, privacy, result table). The item closes only after five people fill the table. |
 | Every section 4 number matches the Appendix A fixture | **met** | The Section 4 sweep below lists every printed Appendix A number with its screen and its asserting test. `test/acceptance/appendix_a_numbers_test.dart` holds the printed totals and proves their arithmetic. The date-relative demo seed is not used as the fixture. |
 | A recorded buy, sell and dividend match the Appendix A cost basis, realised gain and dividend totals | **met** | `test/domain/investments/event_draft_test.dart`, `sale_ledger_test.dart`, `dividends_test.dart`, `invested_test.dart`; `test/data/investments_test.dart`; `test/features/investments/c04_event_test.dart` and `c04_gateway_test.dart`. |
 | Attribution adds up | **met** | `test/domain/numbers/net_worth_bridge_test.dart` and `net_worth_parts_test.dart` (the four parts add up; a missing part is Missing, never a residual). |

@@ -1202,7 +1202,8 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   Pro simulator (iOS 27.0). Not met: the Home user test, the close timing and
   the F20-E interrupted-restore fault injection. Android is not run: no
   Android SDK on this host. P4-22 and the gold and silver form are merged on
-  `main`.
+  `main`. The Home user test kit is `docs/USABILITY_HOME_TEST.md`; it needs
+  five people.
 - Evidence: the report with command logs and the device note.
 
 ## Phase 4 exit criteria
