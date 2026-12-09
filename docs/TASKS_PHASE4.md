@@ -1194,6 +1194,16 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
 - Evidence: the report with command logs and the device note. Reviewer:
   product and finance + design and accessibility + privacy and security.
 
+- Status (2026-12-09): the report is written (`docs/PHASE4_ACCEPTANCE.md`)
+  and `integration_test/phase4_position_test.dart` is added. Phase 4 is not
+  accepted. Met: investment events, attribution, interest and contribution
+  projections, TWR and XIRR, and the local commands. Not met: the Home user
+  test, the full Appendix A screen sweep, the restore total comparison, the
+  close timing and the interrupted-restore device proof. P4-22 and the gold
+  and silver form are built on unmerged branches; merge them before the
+  final run.
+- Evidence: the report with command logs and the device note.
+
 ## Phase 4 exit criteria
 
 - SPEC 17.1 "Accept when" items pass with evidence, or are named as not met.
