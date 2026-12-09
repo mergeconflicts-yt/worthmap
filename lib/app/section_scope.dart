@@ -67,6 +67,7 @@ Section sectionForRoute(AppRoute route) {
     AppRoute.importHub ||
     AppRoute.history ||
     AppRoute.settings ||
+    AppRoute.recovery ||
     AppRoute.privacy ||
     AppRoute.gallery =>
       Section.home,

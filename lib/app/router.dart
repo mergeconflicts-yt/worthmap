@@ -81,6 +81,7 @@ import '../features/plan/x71_summary.dart';
 import '../features/search/search_models.dart';
 import '../features/search/x15_search.dart';
 import '../features/settings/x80_settings.dart';
+import '../features/settings/x83_backup.dart';
 import '../features/settings/x86_privacy.dart';
 import '../features/spending/c02_schedule_editor.dart';
 import '../features/spending/c03_rule_editor.dart';
@@ -112,6 +113,7 @@ import 'equity_gateway.dart';
 import 'import_intake.dart';
 import 'payments_gateway.dart';
 import 'portfolio_gateway.dart';
+import 'recovery_gateway.dart';
 import 'section_scope.dart';
 
 /// The Phase 1 route paths. Screen ids per SPEC 5.4 and SCREENS.md.
@@ -135,6 +137,7 @@ enum AppRoute {
   transferAdd('/x26', 'X26'),
   voiceCapture('/x24', 'X24'),
   settings('/x80', 'X80'),
+  recovery('/x83', 'X83'),
   inbox('/x60', 'X60'),
   importHub('/x63', 'X63'),
   spending('/x30', 'X30'),
@@ -252,6 +255,8 @@ final class ContourRouter {
     ImportFileIntake? importFiles,
     ImportPasswordVault? importPasswords,
     SearchGateway? search,
+    RecoveryGateway? recovery,
+    Future<void> Function()? onRestored,
     Future<NetWorthBridgeResult?> Function()? netWorthBridge,
     String? initialLocation,
     Widget? gallery,
@@ -307,12 +312,20 @@ final class ContourRouter {
         _importFiles = importFiles ?? const PlatformImportFileIntake(),
         _importPasswords = importPasswords,
         _search = search ?? const UnavailableSearchGateway(),
+        _recovery = recovery ?? const UnavailableRecoveryGateway(),
+        _onRestored = onRestored,
         _netWorthBridge = netWorthBridge;
 
   final LockGate _gate;
 
   /// X15: the local search read.
   final SearchGateway _search;
+
+  /// X83: the local recovery read and writes.
+  final RecoveryGateway _recovery;
+
+  /// Runs after a restore switches the active database.
+  final Future<void> Function()? _onRestored;
 
   /// X40b: the net worth bridge for the current month.
   final Future<NetWorthBridgeResult?> Function()? _netWorthBridge;
@@ -1305,6 +1318,19 @@ final class ContourRouter {
               onClose: () => _closeOrHome(context),
               currencyCode: _mainCurrency,
               onMainNumber: () => _openMainNumber(context),
+              onRecovery: () => context.push(AppRoute.recovery.path),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoute.recovery.path,
+          name: AppRoute.recovery.screenId,
+          builder: (context, state) => _screenScaffold(
+            AppRoute.recovery,
+            X83Backup(
+              gateway: _recovery,
+              onBack: () => _closeOrHome(context),
+              onRestored: _onRestored,
             ),
           ),
         ),

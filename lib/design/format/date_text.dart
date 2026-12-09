@@ -124,3 +124,44 @@ String formatWeekdayShort(LocalDate date) {
   const names = <String>['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   return names[DateTime.utc(date.year, date.month, date.day).weekday - 1];
 }
+
+const List<String> _weekdaysShort = <String>[
+  'Mon',
+  'Tue',
+  'Wed',
+  'Thu',
+  'Fri',
+  'Sat',
+  'Sun',
+];
+
+const List<String> _weekdaysLong = <String>[
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
+
+/// DESIGN 4: a date with its weekday, for example "Sun 11 Oct".
+String formatWeekdayDate(DateTime date) {
+  final local = LocalDate(date.year, date.month, date.day);
+  return '${_weekdaysShort[date.weekday - 1]} ${formatDate(local, DateStyle.short)}';
+}
+
+/// DESIGN 4: a sentence date with its weekday, for example
+/// "Sunday, 11 Oct".
+String formatWeekdaySentenceDate(DateTime date) {
+  final local = LocalDate(date.year, date.month, date.day);
+  return '${_weekdaysLong[date.weekday - 1]}, ${formatDate(local, DateStyle.short)}';
+}
+
+/// DESIGN 4: a local clock time, for example "9:02 am".
+String formatClock(DateTime time) {
+  final hour = time.hour % 12 == 0 ? 12 : time.hour % 12;
+  final minute = time.minute.toString().padLeft(2, '0');
+  final half = time.hour < 12 ? 'am' : 'pm';
+  return '$hour:$minute $half';
+}

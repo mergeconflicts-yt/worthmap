@@ -18,6 +18,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../core/ids.dart';
 import '../../data/backup/backup_exclusions_native.dart';
+import '../../data/backup/restore.dart';
 import '../../data/db/db.dart';
 import '../../data/keys/keys.dart';
 import '../../data/keys/secure_key_store.dart';
@@ -27,6 +28,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../app.dart';
 import '../composition/app_composition.dart';
 import '../main_currency.dart';
+import '../recovery_gateway.dart';
 import '../router.dart';
 
 /// Opens the persistent vault and starts the real app.
@@ -49,6 +51,7 @@ class _RealAppBootstrapState extends State<RealAppBootstrap> {
   String _keyHex = '';
   String _currency = 'USD';
   late MainCurrencyStore _currencyStore;
+  late SecureKeyStore _store;
 
   /// SCREENS X13: the Home main number. A notifier so the sheet changes the
   /// hero without a restart; the store keeps it across restarts.
@@ -94,6 +97,7 @@ class _RealAppBootstrapState extends State<RealAppBootstrap> {
     assert(kDebugMode, 'The real simulator app is a debug-only path');
     try {
       final store = await SecureKeyStore.load(SecureStorageApiImpl());
+      _store = store;
       final key = await _readOrCreateKey(store);
       _keyHex = _hex(key.bytes);
       final path = widget.vaultPath ?? await _vaultPath();
@@ -104,7 +108,10 @@ class _RealAppBootstrapState extends State<RealAppBootstrap> {
       _mainNumberStore = HomeMainNumberStore.at(File(path).parent.path);
       _mainNumber.value = _mainNumberStore!.read() ?? defaultHomeMainNumber;
       await _excludeFromBackup(path);
-      return await _build();
+      await reconcileInterruptedRestore(path);
+      final router = await _build();
+      await _deletePreviousFile(path);
+      return router;
     } on Object catch (error) {
       // Debug diagnostics only: the type and a safe code. Never a key, an
       // amount or a file content (AGENTS 2.6).
@@ -135,8 +142,44 @@ class _RealAppBootstrapState extends State<RealAppBootstrap> {
       initialLocation: initialLocation,
       homeMainNumber: _mainNumber,
       onHomeMainNumberChanged: _saveMainNumber,
+      recovery: (Vault vault) => SqlRecoveryGateway(
+        db: vault.database,
+        dbPath: _path,
+        directory: Directory('${File(_path).parent.path}/recovery'),
+        keyStore: _store,
+        clockUtc: () => DateTime.now().toUtc(),
+        newId: _newId,
+        closeActive: vault.close,
+        flushKeyStore: _store.flush,
+      ),
+      onRestored: _reopenAfterRestore,
       onVault: (Vault vault) => _vault = vault,
     );
+  }
+
+  /// Reopens the app over the restored database. The gateway already closed
+  /// the old vault, so this build opens the new file.
+  Future<void> _reopenAfterRestore() async {
+    _vault = null;
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _router = _build(initialLocation: AppRoute.settings.path);
+    });
+  }
+
+  /// Removes the previous file after the active one opened. A failed delete
+  /// keeps the file; the next start tries again.
+  Future<void> _deletePreviousFile(String path) async {
+    try {
+      final previous = File('$path.previous');
+      if (previous.existsSync()) {
+        await previous.delete();
+      }
+    } on Object {
+      // A leftover file is not read; no content is logged (AGENTS 2.6).
+    }
   }
 
   /// Saves the X13 choice. The notifier already moved the Home hero.

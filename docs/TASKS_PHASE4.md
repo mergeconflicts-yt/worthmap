@@ -68,7 +68,8 @@ backup":
     X41f); X40b, X46, X47, X48, X49 and X44 are built.
   - The whole investments model: securities, holdings, lots, investment
     transactions, realised gain, quotes and FX.
-  - The X43 family, X89, X11–X15, X70, X71 and X83.
+  - The X43 family, X89, X11–X15, X70 and X71 (all built after this
+    28 November status; X83 is built on 9 December).
 - Schema: the reference DDL already holds `accounts`, `balance_anchors`,
   `current_balance_anchors`, `securities`, `price_quotes`, `current_quotes`,
   `manual_quotes`, `fx_observations`, `holdings`, `investment_transactions`,
@@ -1100,6 +1101,22 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   (`SNAPSHOT-LIST`): the directory is the source of truth, a label comes from
   the authenticated header, eight newest are kept and a delete by label
   removes one (7 tests). Remaining: restore and the X83 screen.
+- Status (2026-12-09, complete for the debug path): the restore and the X83
+  screen are built. `lib/data/backup/restore.dart` opens and validates a
+  sealed snapshot, stages a copy, writes a fresh epoch and network-off
+  policy, cancels pending jobs and receipt-less intents, marks a parsing
+  import `sourceNeeded`, writes a switch journal, switches the active file,
+  restores the previous file on failure and reconciles an interrupted switch
+  at startup (10 tests; DECISIONS `X83-RESTORE`).
+  `lib/app/recovery_gateway.dart` creates the independent recovery key at
+  the first snapshot, lists the eight newest and maps typed failures
+  (4 tests). `lib/features/settings/x83_backup.dart` is X83: the last
+  snapshot hero, the schedule card, the snapshot list, make and restore with
+  the replacement confirmation, and the cannot-do card (6 tests, four
+  goldens). The X80 Safety row opens X83. A saved month close requests one
+  snapshot and a failed snapshot keeps the close (`CLOSED-G10`). Open:
+  `X83-SCHEDULE` (the weekly runner), `X83-RESTORE-PROJECTIONS`, F20-E device
+  interruption proof and PF-01.
 - Depends on: P4-21, `G11`. Blocks P4-23.
 - Owner: Data builder + Feature builder.
 - Contract: encrypted snapshot in app-private storage, excluded from OS

@@ -33,6 +33,7 @@ final class SqlCloseScreenGateway implements CloseScreenGateway {
     required this.newId,
     required this.newOperationId,
     this.currencyCode = 'USD',
+    this.onSaved,
   });
 
   final CloseCoverageGateway coverage;
@@ -45,6 +46,10 @@ final class SqlCloseScreenGateway implements CloseScreenGateway {
   final String Function() newId;
   final String Function() newOperationId;
   final String currencyCode;
+
+  /// Requests one recovery snapshot after the close commits. A snapshot
+  /// failure keeps the close (`CLOSED-G10`, `CLOSED-G11`).
+  final Future<void> Function()? onSaved;
 
   @override
   Future<CloseScreenView?> load() async {
@@ -158,6 +163,12 @@ final class SqlCloseScreenGateway implements CloseScreenGateway {
       resultJson: '{"close":"$key"}',
       operationId: operationId,
     );
+    try {
+      await onSaved?.call();
+    } on Object {
+      // A snapshot failure is a separate local state and never undoes the
+      // saved close (`CLOSED-G10`).
+    }
   }
 
   Future<void> _run({

@@ -74,6 +74,7 @@ import '../payments_read_gateway.dart';
 import '../plan_gateway.dart';
 import '../portfolio_gateway.dart';
 import '../portfolio_history_source.dart';
+import '../recovery_gateway.dart';
 import '../repeating_gateway.dart';
 import '../returns_screen_gateway.dart';
 import '../router.dart';
@@ -108,6 +109,8 @@ final class AppComposition {
     String? initialLocation,
     ValueNotifier<HomeMainNumber>? homeMainNumber,
     Future<void> Function(HomeMainNumber value)? onHomeMainNumberChanged,
+    RecoveryGateway Function(Vault vault)? recovery,
+    Future<void> Function()? onRestored,
   }) async {
     assert(kDebugMode, 'The app composition is a debug-only path');
     final today = _localToday();
@@ -135,6 +138,8 @@ final class AppComposition {
       );
     }
     final db = opened.database;
+    final recoveryGateway =
+        recovery?.call(opened) ?? const UnavailableRecoveryGateway();
     onVault?.call(opened);
     final rows =
         await db.customSelect('SELECT COUNT(*) AS n FROM accounts').getSingle();
@@ -911,6 +916,9 @@ final class AppComposition {
       newId: nextId,
       newOperationId: nextId,
       currencyCode: mainCurrency,
+      onSaved: () async {
+        await recoveryGateway.makeSnapshot();
+      },
     );
     final homeGateway = SqlHomeGateway(
       accounts: accounts,
@@ -1044,6 +1052,8 @@ final class AppComposition {
       wealth: wealthGateway,
       plan: planGateway,
       search: SqlSearchGateway(db: db, today: () => today),
+      recovery: recoveryGateway,
+      onRestored: onRestored,
       netWorthBridge: netWorthBridgeGateway.load,
       imports: importGateway,
       // The demo import is synthetic. The real entry mounts the platform
