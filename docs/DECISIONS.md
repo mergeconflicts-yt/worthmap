@@ -2104,6 +2104,13 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   seven-column grid drew cells about 1.5 times taller than wide. A cell now
   starts at `size.calendarCell` (48) and grows with the text scale, so 2.0
   stays at 96. The rest of this entry stands.
+- Calendar text at 2.0 (2026-12-11, DESIGN 6.7, 7.1). The weekday header and
+  the month marks use one length for the whole grid (three letters at 1.0,
+  two in a phone column at 2.0), so a row never mixes forms. When a day holds
+  more than three events the glyphs give way before the "+N" count, which
+  stays visible. The range start keeps its month mark, so the first visible
+  month is named when the window starts mid-month; DESIGN 6.7 names only the
+  first day of a month, and this is the one deliberate addition.
 
 - Amounts. X50 keeps cents ("−$17.99"), unlike X30 and X40 which round to
   whole units for their layouts. `MoneyText(trimZeroFraction: true)` drops
