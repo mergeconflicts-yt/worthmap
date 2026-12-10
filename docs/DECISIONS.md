@@ -184,6 +184,22 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   must show the linked asset. Until then the card shows one real number and
   one Missing row, never a guessed pair.
 
+- `X50-MONTH-PICKER` (2026-12-11, owner question). X50 shows a rolling
+  45-day window from today (SPEC 6.10, F14, `P4-PLAN`). It has no month or
+  year picker, unlike a diary calendar. The gateway reads occurrences only
+  for that window.
+- Options. (a) Keep the forward window with no picker, and keep the month
+  title, the end date and the in-grid month mark as the only orientation.
+  (b) Add a month or year picker that moves the window; it needs a SPEC 6.10
+  rule for the range and a gateway read for the new range. (c) Add a full
+  browsable calendar with past actual payments mixed with Expected days;
+  that needs a definition for what a day means in each state and is new
+  scope.
+- Preferred. (a) for v1. Browsing is a v1.1 item: (b) is the smaller change,
+  (c) needs a product definition first. A picker is a new control row and
+  adds no decision the person needs today.
+- DECISION-PENDING: X50-MONTH-PICKER.
+
 ### P4-RULE-STORAGE
 
 - Decision (2026-11-28, owner). Schema version 10 adds three authored
