@@ -2084,6 +2084,10 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   on the first day of a month, today outlined, past days in `text.secondary`.
   A day with events is a button that opens the X51 sheet. Amounts stay out of
   the cells, as DESIGN 6.7 says.
+- Superseded 2026-12-11 (DESIGN 2.7): the 72 pt height was not a token, and a
+  seven-column grid drew cells about 1.5 times taller than wide. A cell now
+  starts at `size.calendarCell` (48) and grows with the text scale, so 2.0
+  stays at 96. The rest of this entry stands.
 
 - Amounts. X50 keeps cents ("−$17.99"), unlike X30 and X40 which round to
   whole units for their layouts. `MoneyText(trimZeroFraction: true)` drops
