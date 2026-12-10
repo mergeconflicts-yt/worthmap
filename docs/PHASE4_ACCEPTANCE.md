@@ -1,9 +1,9 @@
-# Contour — Phase 4 acceptance (position slice, 2026-12-09)
+# Contour — Phase 4 acceptance (position slice, 2026-12-11)
 
 Scope: SPEC 17.1 Phase 4. Evidence was produced on macOS (Flutter test VM)
 and on the iPhone 18 Pro simulator (iOS 27.0), from `main` after the P4-22
-recovery and P4-03 gold and silver merges on 2026-12-09. No physical device
-or Android run is claimed.
+recovery and P4-03 gold and silver merges on 2026-12-09, and after the F20-E
+fault matrix on 2026-12-11. No physical device or Android run is claimed.
 
 ## Commands
 
@@ -17,9 +17,9 @@ or Android run is claimed.
 | `dart run custom_lint` | pass, no issues |
 | `dart run tool/check_tokens.dart` | OK |
 | `dart run tool/check_contrast.dart` | OK, 545 pairs |
-| `flutter test` | pass, 2106 tests |
+| `flutter test` | pass, 2107 tests |
 | `flutter test --tags golden` | pass, 389 goldens |
-| `flutter test integration_test` | pass on iPhone 18 Pro simulator (iOS 27.0): 3 tests, 1:36. Android not run: no Android SDK on this host. |
+| `flutter test integration_test` | pass on iPhone 18 Pro simulator (iOS 27.0): 8 tests in 3 files, 1:42, including the 6 F20-E fault cases. Android not run: no Android SDK on this host. |
 
 ## SPEC 17.1 "Accept when"
 
@@ -32,9 +32,9 @@ or Android run is claimed.
 | Interest and contribution projections match fixtures | **met** | `test/domain/values/value_projection_test.dart` (interest, contribution, weight and price, depreciation; 26 tests). |
 | TWR and XIRR fixtures pass (13.12) | **met** | `test/domain/returns/returns_test.dart`, `xirr_test.dart` and `decimal_math_test.dart`; `test/features/investments/x43g_returns_test.dart`. |
 | A local snapshot restores with identical totals | **met** | `test/data/restore_totals_test.dart` writes the eight Appendix A position accounts, reads You own $197,462.26, You owe $9,640.00 and net worth $187,822.26, snapshots, adds an account, restores, and reads the same three totals. `test/data/restore_test.dart` (10) and `test/app/recovery_gateway_test.dart` (4) also pass. |
-| An interrupted restore keeps a valid generation | **not met** | The switch journal and its two reconciliation tests pass. F20-E process-kill proof was not run; it needs fault injection on iOS and Android. |
+| An interrupted restore keeps a valid generation | **partly met** | The switch journal, its two reconciliation tests and the F20-E fault matrix pass on the iOS simulator (6 steps, `integration_test/phase4_restore_fault_test.dart`; plan and result sheet in `docs/RESTORE_INTERRUPTION_TEST.md`). Not run: Android (no SDK on this host) and a process kill on a physical device. |
 | Monthly close takes under 10 minutes with test data | **not met** | No timed session was run. The kit is ready in `docs/TIMING_CLOSE_TEST.md` (test data, stopwatch rules, pass limit, result table). The item closes after one session under 10:00 with no help. |
-| All AGENTS 4 commands pass | **met with two exceptions** | See the command table. `build_runner` is not available and integration tests did not run. |
+| All AGENTS 4 commands pass | **met with two exceptions** | See the command table. `build_runner` is not available and the integration tests did not run on Android. |
 
 ## Screens and flows
 
@@ -91,16 +91,18 @@ up. The demo seed is date-relative, so it is not the fixture for this table.
 
 ## Conclusion
 
-Phase 4 is **not accepted** yet. The base code passes every local check, and
-the domain, investment, attribution, projection and returns items have
-evidence. Four accept items are not met: the Home user test, the full
-Appendix A screen sweep, the restore total comparison, and the close timing.
-The interrupted-restore device proof also stays open.
+Phase 4 is **not accepted** yet. The base code passes every local check, the
+Section 4 sweep and the restore total comparison have evidence, and the F20-E
+fault matrix passes on the iOS simulator. Two accept items are still not met:
+the Home user test and the close timing. The interrupted-restore item stays
+partly met: the Android half and a process kill on a physical device were not
+run.
 
 The next steps are:
 
-1. Add an Appendix A total comparison to the restore test.
-2. Run the Home user test with five users.
-3. Measure the five-step close with test data.
-4. Run `flutter test integration_test` on iOS and Android, including
-   `integration_test/phase4_position_test.dart` and the F20-E fault injection.
+1. Run the Home user test with five users (`docs/USABILITY_HOME_TEST.md`).
+2. Measure the five-step close with test data (`docs/TIMING_CLOSE_TEST.md`).
+3. Run `flutter test integration_test` on Android, including
+   `integration_test/phase4_restore_fault_test.dart` (no SDK on this host).
+4. Run the F20-E process-kill proof on a physical device
+   (`docs/RESTORE_INTERRUPTION_TEST.md`).

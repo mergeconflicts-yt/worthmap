@@ -108,7 +108,12 @@ class _RealAppBootstrapState extends State<RealAppBootstrap> {
       _mainNumberStore = HomeMainNumberStore.at(File(path).parent.path);
       _mainNumber.value = _mainNumberStore!.read() ?? defaultHomeMainNumber;
       await _excludeFromBackup(path);
-      await reconcileInterruptedRestore(path);
+      await reconcileInterruptedRestore(
+        path,
+        stagingDirectory: restoreStagingDirectory(
+          Directory('${File(path).parent.path}/recovery'),
+        ),
+      );
       final router = await _build();
       await _deletePreviousFile(path);
       return router;

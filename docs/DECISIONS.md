@@ -5151,6 +5151,32 @@ SPEC.md, DESIGN.md or AGENTS.md; it records the item here.
   The full device-control manifest and active-pointer format from
   DATABASE_DESIGN 10 are not in this slice (`X83-RESTORE-POINTER`).
 
+### RESTORE-FAULT-SEAM
+
+- Decision (2026-12-11, F20-E; SPEC 14; `CLOSED-G11`). `SnapshotRestorer`
+  takes an optional `onSwitchStep` callback. It runs after each durable
+  switch step: journal written, previous file deleted, active file renamed,
+  sidecars deleted, staged file renamed, and the new file verified. A test
+  throws `RestoreInterruption(step)`, which stops the switch with the journal
+  and every file as a process kill would leave them. The switch does not roll
+  back on this exception; an ordinary failure still does.
+- Why. `CLOSED-G11` needs fault injection at every durable step, and a
+  process kill cannot be scripted from inside the test process. The callback
+  is the smallest seam that reaches each step.
+- Release paths pass null, so the callback adds no behaviour, no file and no
+  log. The seam lives in `lib/data/backup/restore.dart` and has no platform
+  import.
+- The staged copy is a plaintext database in `recovery/restore`. A start
+  deletes those files (`reconcileInterruptedRestore` takes the staging folder
+  from the app composition), a rollback clears them, and a refused snapshot
+  deletes its copy in `prepare`. No content is read and no path is logged.
+- A stop after the pointer switch keeps a complete `.previous` file next to
+  the active file. Startup keeps the active generation and never opens
+  `.previous`; the next start deletes it, and a later restore deletes it
+  too. The file is app-private and holds no network or export path.
+- Evidence: `integration_test/phase4_restore_fault_test.dart`; the plan and
+  the result sheet are in `docs/RESTORE_INTERRUPTION_TEST.md`.
+
 ### X83-SCHEDULE
 
 - Finding (2026-12-09, P4-22; SCREENS X83 shows the weekly toggle on). No

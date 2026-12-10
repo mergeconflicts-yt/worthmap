@@ -1123,8 +1123,11 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   the replacement confirmation, and the cannot-do card (6 tests, four
   goldens). The X80 Safety row opens X83. A saved month close requests one
   snapshot and a failed snapshot keeps the close (`CLOSED-G10`). Open:
-  `X83-SCHEDULE` (the weekly runner), `X83-RESTORE-PROJECTIONS`, F20-E device
-  interruption proof and PF-01.
+  `X83-SCHEDULE` (the weekly runner), `X83-RESTORE-PROJECTIONS`, the Android
+  and process-kill halves of F20-E, and PF-01. The F20-E fault matrix passes
+  on the iOS simulator (6 steps,
+  `integration_test/phase4_restore_fault_test.dart`;
+  `docs/RESTORE_INTERRUPTION_TEST.md`).
 - Depends on: P4-21, `G11`. Blocks P4-23.
 - Owner: Data builder + Feature builder.
 - Contract: encrypted snapshot in app-private storage, excluded from OS
@@ -1205,6 +1208,14 @@ Shared files (`router.dart`, `tokens.json`, `pubspec.yaml`, database schema,
   `main`. The Home user test kit is `docs/USABILITY_HOME_TEST.md`; it needs
   five people. The close timing kit is `docs/TIMING_CLOSE_TEST.md`; it needs
   one timed session.
+- Status (2026-12-11): the F20-E fault matrix is added
+  (`integration_test/phase4_restore_fault_test.dart`, 6 steps) and passes on
+  the iPhone 18 Pro simulator (iOS 27.0); the full integration suite runs 8
+  tests in 3 files in 1:42. The startup reconcile now also deletes the
+  plaintext staged copy and the rollback clears it. The plan and the result
+  sheet are in `docs/RESTORE_INTERRUPTION_TEST.md`. The report conclusion is
+  corrected to match the table. Android and a process kill on a physical
+  device stay open.
 - Evidence: the report with command logs and the device note.
 
 ## Phase 4 exit criteria

@@ -89,27 +89,87 @@ final class RestorePreview {
 /// The journal of one switch. Its presence means a restore did not finish.
 const String restoreJournalSuffix = '.restore-journal';
 
+/// The restorer's staging folder inside the private recovery directory.
+///
+/// One layout for the restorer and for the startup cleanup. A stopped switch
+/// leaves a plaintext database here (`RESTORE-FAULT-SEAM`).
+Directory restoreStagingDirectory(Directory recoveryDirectory) =>
+    Directory('${recoveryDirectory.path}/restore');
+
+/// A durable point in the switch. F20-E uses it to stop the switch where a
+/// process kill would. A release path names no step.
+enum RestoreSwitchStep {
+  /// The journal file exists; the active file is still the old generation.
+  journalWritten,
+
+  /// A previous recovery file, if any, is gone.
+  previousDeleted,
+
+  /// The active file is renamed to the previous recovery name.
+  activeRenamed,
+
+  /// The sidecars of the active path are gone.
+  sidecarsDeleted,
+
+  /// The staged generation now holds the active path.
+  stagedRenamed,
+
+  /// The new active file passed its integrity check.
+  verified,
+}
+
+/// Stops a switch at a step, as a process kill would. It is not a restore
+/// error: the switch does not roll back and the journal stays.
+final class RestoreInterruption implements Exception {
+  const RestoreInterruption(this.step);
+
+  final RestoreSwitchStep step;
+
+  @override
+  String toString() => 'RestoreInterruption(${step.name})';
+}
+
 /// Reconciles a switch that stopped before it finished.
 ///
 /// Called before the vault opens. When the active file is absent and the
 /// previous file exists, the previous file goes back. The journal is removed
 /// in every path; no content is read and nothing is logged.
-Future<void> reconcileInterruptedRestore(String dbPath) async {
+///
+/// [stagingDirectory] is the restorer's private staging folder. A stopped
+/// switch leaves a plaintext staged copy there, and that copy is never
+/// needed again because `prepare` stages a fresh one. A start deletes the
+/// files; a failure leaves them for the next start.
+Future<void> reconcileInterruptedRestore(
+  String dbPath, {
+  Directory? stagingDirectory,
+}) async {
   final journal = File('$dbPath$restoreJournalSuffix');
-  if (!journal.existsSync()) {
-    return;
+  if (journal.existsSync()) {
+    final active = File(dbPath);
+    final previous = File('$dbPath.previous');
+    try {
+      if (!active.existsSync() && previous.existsSync()) {
+        await previous.rename(dbPath);
+      }
+      if (journal.existsSync()) {
+        await journal.delete();
+      }
+    } on Object {
+      // The journal stays, so the next start tries again.
+    }
   }
-  final active = File(dbPath);
-  final previous = File('$dbPath.previous');
-  try {
-    if (!active.existsSync() && previous.existsSync()) {
-      await previous.rename(dbPath);
+  if (stagingDirectory != null) {
+    try {
+      if (stagingDirectory.existsSync()) {
+        for (final entity in stagingDirectory.listSync()) {
+          if (entity is File) {
+            entity.deleteSync();
+          }
+        }
+      }
+    } on Object {
+      // A leftover staged copy stays; the next prepare deletes it.
     }
-    if (journal.existsSync()) {
-      await journal.delete();
-    }
-  } on Object {
-    // The journal stays, so the next start tries again.
   }
 }
 
@@ -121,6 +181,7 @@ final class SnapshotRestorer {
     required this.keyStore,
     required this.newEpoch,
     this.freeBytes,
+    this.onSwitchStep,
   });
 
   /// The active database file.
@@ -136,8 +197,13 @@ final class SnapshotRestorer {
   /// The free bytes of the volume, or null when it cannot be measured.
   final Future<int?> Function()? freeBytes;
 
+  /// Test only. Called after each durable switch step; a test throws
+  /// [RestoreInterruption] to stop the switch as a crash would. A release
+  /// path must pass null (DECISIONS `RESTORE-FAULT-SEAM`).
+  final Future<void> Function(RestoreSwitchStep step)? onSwitchStep;
+
   /// The staging directory inside the recovery directory.
-  Directory get _stagingDirectory => Directory('${directory.path}/restore');
+  Directory get _stagingDirectory => restoreStagingDirectory(directory);
 
   /// Opens and validates one snapshot, then stages it. Writes only the
   /// staging copy; the active database is untouched.
@@ -194,7 +260,14 @@ final class SnapshotRestorer {
       throw const RestoreException(RestoreError.stagingFailed);
     }
 
-    final read = _inspect(staged.path);
+    final _StagedRead read;
+    try {
+      read = _inspect(staged.path);
+    } on RestoreException {
+      // A refused copy is a plaintext database. It must not stay.
+      await _deleteQuietly(staged);
+      rethrow;
+    }
     final created = container.statSync().modified.millisecondsSinceEpoch;
     return RestorePreview(
       label: label,
@@ -239,19 +312,28 @@ final class SnapshotRestorer {
 
     try {
       await journal.writeAsString('1', flush: true);
+      await _switchStep(RestoreSwitchStep.journalWritten);
       if (previous.existsSync()) {
         await previous.delete();
       }
+      await _switchStep(RestoreSwitchStep.previousDeleted);
       if (active.existsSync()) {
         await active.rename(previous.path);
       }
+      await _switchStep(RestoreSwitchStep.activeRenamed);
       _deleteSidecars(dbPath);
+      await _switchStep(RestoreSwitchStep.sidecarsDeleted);
       await staged.rename(dbPath);
+      await _switchStep(RestoreSwitchStep.stagedRenamed);
 
       final check = _inspect(dbPath);
       if (check.integrity != 'ok') {
         throw const RestoreException(RestoreError.switchFailed);
       }
+      await _switchStep(RestoreSwitchStep.verified);
+    } on RestoreInterruption {
+      // A stopped switch keeps the journal and every file as it is.
+      rethrow;
     } on RestoreException {
       await _rollBack(previous);
       rethrow;
@@ -370,6 +452,12 @@ final class SnapshotRestorer {
       }
     }
     await _deleteQuietly(File('$dbPath$restoreJournalSuffix'));
+    await _clearStaging();
+  }
+
+  /// Runs the fault injector, if a test set one. Nothing happens in release.
+  Future<void> _switchStep(RestoreSwitchStep step) async {
+    await onSwitchStep?.call(step);
   }
 
   File _stagedFile(String label) =>

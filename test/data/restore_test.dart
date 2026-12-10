@@ -237,6 +237,9 @@ void main() {
         ),
       ),
     );
+
+    // The refused copy is a plaintext database; it must not stay.
+    expect(Directory('${recovery.path}/restore').listSync(), isEmpty);
   });
 
   test('a non-database container is refused', () async {
@@ -342,6 +345,22 @@ void main() {
     expect(await File(path).readAsString(), 'active');
     expect(File('$path.previous').existsSync(), isTrue);
     expect(File('$path$restoreJournalSuffix').existsSync(), isFalse);
+  });
+
+  test('startup removes an abandoned staged copy', () async {
+    final folder = await Directory.systemTemp.createTemp('contour-staging-');
+    addTearDown(() => folder.delete(recursive: true));
+    final path = '${folder.path}/vault.sqlite';
+    await File(path).writeAsString('active');
+    final staging = Directory('${folder.path}/recovery/restore');
+    await staging.create(recursive: true);
+    await File('${staging.path}/snap-1.sqlite').writeAsString('plain');
+
+    await reconcileInterruptedRestore(path, stagingDirectory: staging);
+
+    expect(staging.existsSync(), isTrue);
+    expect(staging.listSync(), isEmpty);
+    expect(await File(path).readAsString(), 'active');
   });
 
   test('a missing snapshot is a typed outcome', () async {
