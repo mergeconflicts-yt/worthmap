@@ -61,8 +61,13 @@ class SymbolCalendar extends StatelessWidget {
     final tokens = context.tokens;
     final l = AppLocalizations.of(context);
     final colours = ChartColours.of(context, ChartTone.onCard);
-    final cellHeight =
-        MediaQuery.textScalerOf(context).scale(1) > 1.3 ? 96.0 : 72.0;
+    // DESIGN 2.7: a cell is `size.calendarCell` high (48), and it grows with
+    // the text size so the month mark, the day number and the glyph row stay
+    // inside it (DESIGN 7.1, text up to 2.0).
+    final cellHeight = math.max(
+      SizeTokens.calendarCell,
+      SizeTokens.calendarCell * MediaQuery.textScalerOf(context).scale(1),
+    );
     final byDay = <String, List<CalendarMark>>{};
     for (final entry in entries) {
       byDay
